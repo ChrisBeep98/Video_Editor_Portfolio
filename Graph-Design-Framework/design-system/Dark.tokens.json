@@ -1,0 +1,1684 @@
+{
+    "brand":  {
+                  "dark":  {
+                               "$type":  "color",
+                               "$value":  {
+                                              "colorSpace":  "srgb",
+                                              "components":  [
+                                                                 0.1843000054359436,
+                                                                 0.20389999449253082,
+                                                                 0.21570000052452087
+                                                             ],
+                                              "alpha":  1,
+                                              "hex":  "#2F3437"
+                                          },
+                               "$extensions":  {
+                                                   "com.figma.variableId":  "VariableID:40:114",
+                                                   "com.figma.scopes":  [
+                                                                            "ALL_SCOPES"
+                                                                        ]
+                                               }
+                           },
+                  "yellow":  {
+                                 "$type":  "color",
+                                 "$value":  {
+                                                "colorSpace":  "srgb",
+                                                "components":  [
+                                                                   0.94901960784313721,
+                                                                   0.8,
+                                                                   0.36078431372549019
+                                                               ],
+                                                "alpha":  1,
+                                                "hex":  "#F2CC5C"
+                                            },
+                                 "$extensions":  {
+                                                     "com.figma.variableId":  "VariableID:40:115",
+                                                     "com.figma.scopes":  [
+                                                                              "ALL_SCOPES"
+                                                                          ]
+                                                 }
+                             },
+                  "Logo-Main-color":  {
+                                          "$type":  "color",
+                                          "$value":  {
+                                                         "colorSpace":  "srgb",
+                                                         "components":  [
+                                                                            1,
+                                                                            1,
+                                                                            1
+                                                                        ],
+                                                         "alpha":  1,
+                                                         "hex":  "#FFFFFF"
+                                                     },
+                                          "$extensions":  {
+                                                              "com.figma.variableId":  "VariableID:1319:9882",
+                                                              "com.figma.scopes":  [
+                                                                                       "ALL_SCOPES"
+                                                                                   ]
+                                                          }
+                                      },
+                  "Logo-Secondary-color":  {
+                                               "$type":  "color",
+                                               "$value":  {
+                                                              "colorSpace":  "srgb",
+                                                              "components":  [
+                                                                                 0.3843137323856354,
+                                                                                 0.4274509847164154,
+                                                                                 0.4470588266849518
+                                                                             ],
+                                                              "alpha":  1,
+                                                              "hex":  "#626D72"
+                                                          },
+                                               "$extensions":  {
+                                                                   "com.figma.variableId":  "VariableID:1575:5365",
+                                                                   "com.figma.scopes":  [
+                                                                                            "ALL_SCOPES"
+                                                                                        ]
+                                                               }
+                                           },
+                  "blue":  {
+                               "$type":  "color",
+                               "$value":  {
+                                              "colorSpace":  "srgb",
+                                              "components":  [
+                                                                 0.56862745098039214,
+                                                                 0.68235294117647061,
+                                                                 1
+                                                             ],
+                                              "alpha":  1,
+                                              "hex":  "#91AEFF"
+                                          },
+                               "$extensions":  {
+                                                   "com.figma.variableId":  "VariableID:40:113",
+                                                   "com.figma.scopes":  [
+                                                                            "ALL_SCOPES"
+                                                                        ]
+                                               }
+                           }
+              },
+    "surface-BG":  {
+                       "1":  {
+                                 "$type":  "color",
+                                 "$value":  {
+                                                "colorSpace":  "srgb",
+                                                "components":  [
+                                                                   0.066666666666666666,
+                                                                   0.0784313725490196,
+                                                                   0.10588235294117647
+                                                               ],
+                                                "alpha":  1,
+                                                "hex":  "#11141B"
+                                            },
+                                 "$extensions":  {
+                                                     "com.figma.variableId":  "VariableID:40:116",
+                                                     "com.figma.scopes":  [
+                                                                              "ALL_SCOPES"
+                                                                          ]
+                                                 }
+                             },
+                       "2":  {
+                                 "$type":  "color",
+                                 "$value":  {
+                                                "colorSpace":  "srgb",
+                                                "components":  [
+                                                                   0.090196078431372548,
+                                                                   0.11372549019607843,
+                                                                   0.16078431372549021
+                                                               ],
+                                                "alpha":  1,
+                                                "hex":  "#171D29"
+                                            },
+                                 "$extensions":  {
+                                                     "com.figma.variableId":  "VariableID:40:117",
+                                                     "com.figma.scopes":  [
+                                                                              "ALL_SCOPES"
+                                                                          ]
+                                                 }
+                             },
+                       "3":  {
+                                 "$type":  "color",
+                                 "$value":  {
+                                                "colorSpace":  "srgb",
+                                                "components":  [
+                                                                   0.13333333333333333,
+                                                                   0.17254901960784313,
+                                                                   0.23921568627450981
+                                                               ],
+                                                "alpha":  1,
+                                                "hex":  "#222C3D"
+                                            },
+                                 "$extensions":  {
+                                                     "com.figma.variableId":  "VariableID:40:118",
+                                                     "com.figma.scopes":  [
+                                                                              "ALL_SCOPES"
+                                                                          ]
+                                                 }
+                             },
+                       "4":  {
+                                 "$type":  "color",
+                                 "$value":  {
+                                                "colorSpace":  "srgb",
+                                                "components":  [
+                                                                   0.18823529411764706,
+                                                                   0.24313725490196078,
+                                                                   0.33333333333333331
+                                                               ],
+                                                "alpha":  1,
+                                                "hex":  "#303E55"
+                                            },
+                                 "$extensions":  {
+                                                     "com.figma.variableId":  "VariableID:40:119",
+                                                     "com.figma.scopes":  [
+                                                                              "ALL_SCOPES"
+                                                                          ]
+                                                 }
+                             },
+                       "base":  {
+                                    "$type":  "color",
+                                    "$value":  {
+                                                   "colorSpace":  "srgb",
+                                                   "components":  [
+                                                                      0.035294117647058823,
+                                                                      0.047058823529411764,
+                                                                      0.070588235294117646
+                                                                  ],
+                                                   "alpha":  1,
+                                                   "hex":  "#090C12"
+                                               },
+                                    "$extensions":  {
+                                                        "com.figma.variableId":  "VariableID:40:120",
+                                                        "com.figma.scopes":  [
+                                                                                 "ALL_SCOPES"
+                                                                             ]
+                                                    }
+                                },
+                       "base-Opacity":  {
+                                            "$type":  "color",
+                                            "$value":  {
+                                                           "colorSpace":  "srgb",
+                                                           "components":  [
+                                                                              0.062745098039215685,
+                                                                              0.086274509803921567,
+                                                                              0.13333333333333333
+                                                                          ],
+                                                           "alpha":  0.800000011920929,
+                                                           "hex":  "#101622"
+                                                       },
+                                            "$extensions":  {
+                                                                "com.figma.variableId":  "VariableID:41:6803",
+                                                                "com.figma.scopes":  [
+                                                                                         "ALL_SCOPES"
+                                                                                     ]
+                                                            }
+                                        }
+                   },
+    "text":  {
+                 "disabled":  {
+                                  "$type":  "color",
+                                  "$value":  {
+                                                 "colorSpace":  "srgb",
+                                                 "components":  [
+                                                                    0.29019607843137257,
+                                                                    0.32156862745098042,
+                                                                    0.37647058823529411
+                                                                ],
+                                                 "alpha":  1,
+                                                 "hex":  "#4A5260"
+                                             },
+                                  "$extensions":  {
+                                                      "com.figma.variableId":  "VariableID:40:121",
+                                                      "com.figma.scopes":  [
+                                                                               "ALL_SCOPES"
+                                                                           ]
+                                                  }
+                              },
+                 "hint":  {
+                              "$type":  "color",
+                              "$value":  {
+                                             "colorSpace":  "srgb",
+                                             "components":  [
+                                                                0.7803921568627451,
+                                                                0.81568627450980391,
+                                                                0.87058823529411766
+                                                            ],
+                                             "alpha":  1,
+                                             "hex":  "#C7D0DE"
+                                         },
+                              "$extensions":  {
+                                                  "com.figma.variableId":  "VariableID:40:122",
+                                                  "com.figma.scopes":  [
+                                                                           "ALL_SCOPES"
+                                                                       ]
+                                              }
+                          },
+                 "primary":  {
+                                 "$type":  "color",
+                                 "$value":  {
+                                                "colorSpace":  "srgb",
+                                                "components":  [
+                                                                   0.95294117647058818,
+                                                                   0.9137254901960784,
+                                                                   0.8
+                                                               ],
+                                                "alpha":  1,
+                                                "hex":  "#F3E9CC"
+                                            },
+                                 "$extensions":  {
+                                                     "com.figma.variableId":  "VariableID:40:124",
+                                                     "com.figma.scopes":  [
+                                                                              "ALL_SCOPES"
+                                                                          ]
+                                                 }
+                             },
+                 "secondary":  {
+                                   "$type":  "color",
+                                   "$value":  {
+                                                  "colorSpace":  "srgb",
+                                                  "components":  [
+                                                                     0.75686274509803919,
+                                                                     0.78431372549019607,
+                                                                     0.82745098039215681
+                                                                 ],
+                                                  "alpha":  1,
+                                                  "hex":  "#C1C8D3"
+                                              },
+                                   "$extensions":  {
+                                                       "com.figma.variableId":  "VariableID:40:125",
+                                                       "com.figma.scopes":  [
+                                                                                "ALL_SCOPES"
+                                                                            ]
+                                                   }
+                               },
+                 "muted":  {
+                               "$type":  "color",
+                               "$value":  {
+                                              "colorSpace":  "srgb",
+                                              "components":  [
+                                                                 0.58823529411764708,
+                                                                 0.61960784313725492,
+                                                                 0.66666666666666663
+                                                             ],
+                                              "alpha":  1,
+                                              "hex":  "#969EAA"
+                                          },
+                               "$extensions":  {
+                                                   "com.figma.variableId":  "VariableID:40:123",
+                                                   "com.figma.scopes":  [
+                                                                            "ALL_SCOPES"
+                                                                        ]
+                                               }
+                           },
+                 "primary-Reverted":  {
+                                          "$type":  "color",
+                                          "$value":  {
+                                                         "colorSpace":  "srgb",
+                                                         "components":  [
+                                                                            0.10199999809265137,
+                                                                            0.11760000139474869,
+                                                                            0.12939999997615814
+                                                                        ],
+                                                         "alpha":  1,
+                                                         "hex":  "#1A1E21"
+                                                     },
+                                          "$extensions":  {
+                                                              "com.figma.variableId":  "VariableID:1319:10110",
+                                                              "com.figma.scopes":  [
+                                                                                       "ALL_SCOPES"
+                                                                                   ]
+                                                          }
+                                      },
+                 "Blue-Vivid":  {
+                                    "$type":  "color",
+                                    "$value":  {
+                                                   "colorSpace":  "srgb",
+                                                   "components":  [
+                                                                      0.68627450980392157,
+                                                                      0.76470588235294112,
+                                                                      1
+                                                                  ],
+                                                   "alpha":  1,
+                                                   "hex":  "#AFC3FF"
+                                               },
+                                    "$extensions":  {
+                                                        "com.figma.variableId":  "VariableID:40:333",
+                                                        "com.figma.scopes":  [
+                                                                                 "ALL_SCOPES"
+                                                                             ]
+                                                    }
+                                },
+                 "White-100":  {
+                                   "$type":  "color",
+                                   "$value":  {
+                                                  "colorSpace":  "srgb",
+                                                  "components":  [
+                                                                     1,
+                                                                     1,
+                                                                     1
+                                                                 ],
+                                                  "alpha":  1,
+                                                  "hex":  "#FFFFFF"
+                                              },
+                                   "$extensions":  {
+                                                       "com.figma.variableId":  "VariableID:58:77",
+                                                       "com.figma.scopes":  [
+                                                                                "ALL_SCOPES"
+                                                                            ]
+                                                   }
+                               },
+                 "Black-100":  {
+                                   "$type":  "color",
+                                   "$value":  {
+                                                  "colorSpace":  "srgb",
+                                                  "components":  [
+                                                                     0.10199999809265137,
+                                                                     0.11760000139474869,
+                                                                     0.12939999997615814
+                                                                 ],
+                                                  "alpha":  1,
+                                                  "hex":  "#1A1E21"
+                                              },
+                                   "$extensions":  {
+                                                       "com.figma.variableId":  "VariableID:261:12948",
+                                                       "com.figma.scopes":  [
+                                                                                "ALL_SCOPES"
+                                                                            ]
+                                                   }
+                               }
+             },
+    "border-Strokes":  {
+                           "default":  {
+                                           "$type":  "color",
+                                           "$value":  {
+                                                          "colorSpace":  "srgb",
+                                                          "components":  [
+                                                                             0.17647058823529413,
+                                                                             0.21568627450980393,
+                                                                             0.28235294117647058
+                                                                         ],
+                                                          "alpha":  0.4000000059604645,
+                                                          "hex":  "#2D3748"
+                                                      },
+                                           "$extensions":  {
+                                                               "com.figma.variableId":  "VariableID:40:126",
+                                                               "com.figma.scopes":  [
+                                                                                        "ALL_SCOPES"
+                                                                                    ]
+                                                           }
+                                       },
+                           "Hover":  {
+                                         "$type":  "color",
+                                         "$value":  {
+                                                        "colorSpace":  "srgb",
+                                                        "components":  [
+                                                                           0.396078431372549,
+                                                                           0.45098039215686275,
+                                                                           0.54509803921568623
+                                                                       ],
+                                                        "alpha":  0.4000000059604645,
+                                                        "hex":  "#65738B"
+                                                    },
+                                         "$extensions":  {
+                                                             "com.figma.variableId":  "VariableID:1023:7194",
+                                                             "com.figma.scopes":  [
+                                                                                      "ALL_SCOPES"
+                                                                                  ]
+                                                         }
+                                     },
+                           "focus":  {
+                                         "$type":  "color",
+                                         "$value":  {
+                                                        "colorSpace":  "srgb",
+                                                        "components":  [
+                                                                           0.56862745098039214,
+                                                                           0.68235294117647061,
+                                                                           1
+                                                                       ],
+                                                        "alpha":  1,
+                                                        "hex":  "#91AEFF"
+                                                    },
+                                         "$extensions":  {
+                                                             "com.figma.variableId":  "VariableID:40:127",
+                                                             "com.figma.scopes":  [
+                                                                                      "ALL_SCOPES"
+                                                                                  ]
+                                                         }
+                                     },
+                           "input":  {
+                                         "$type":  "color",
+                                         "$value":  {
+                                                        "colorSpace":  "srgb",
+                                                        "components":  [
+                                                                           0.18823529411764706,
+                                                                           0.23137254901960785,
+                                                                           0.30588235294117649
+                                                                       ],
+                                                        "alpha":  0.699999988079071,
+                                                        "hex":  "#303B4E"
+                                                    },
+                                         "$extensions":  {
+                                                             "com.figma.variableId":  "VariableID:40:128",
+                                                             "com.figma.scopes":  [
+                                                                                      "ALL_SCOPES"
+                                                                                  ]
+                                                         }
+                                     },
+                           "input _ Hover":  {
+                                                 "$type":  "color",
+                                                 "$value":  {
+                                                                "colorSpace":  "srgb",
+                                                                "components":  [
+                                                                                   0.32156862745098042,
+                                                                                   0.3843137254901961,
+                                                                                   0.47843137254901963
+                                                                               ],
+                                                                "alpha":  0.699999988079071,
+                                                                "hex":  "#52627A"
+                                                            },
+                                                 "$extensions":  {
+                                                                     "com.figma.variableId":  "VariableID:2735:10108",
+                                                                     "com.figma.scopes":  [
+                                                                                              "ALL_SCOPES"
+                                                                                          ]
+                                                                 }
+                                             },
+                           "strong":  {
+                                          "$type":  "color",
+                                          "$value":  {
+                                                         "colorSpace":  "srgb",
+                                                         "components":  [
+                                                                            0.27058823529411763,
+                                                                            0.32549019607843138,
+                                                                            0.41568627450980394
+                                                                        ],
+                                                         "alpha":  1,
+                                                         "hex":  "#45536A"
+                                                     },
+                                          "$extensions":  {
+                                                              "com.figma.variableId":  "VariableID:40:129",
+                                                              "com.figma.scopes":  [
+                                                                                       "ALL_SCOPES"
+                                                                                   ]
+                                                          }
+                                      }
+                       },
+    "action":  {
+                   "destructive":  {
+                                       "$type":  "color",
+                                       "$value":  {
+                                                      "colorSpace":  "srgb",
+                                                      "components":  [
+                                                                         0.9373000264167786,
+                                                                         0.26669999957084656,
+                                                                         0.26669999957084656
+                                                                     ],
+                                                      "alpha":  1,
+                                                      "hex":  "#EF4444"
+                                                  },
+                                       "$extensions":  {
+                                                           "com.figma.variableId":  "VariableID:40:130",
+                                                           "com.figma.scopes":  [
+                                                                                    "ALL_SCOPES"
+                                                                                ]
+                                                       }
+                                   },
+                   "destructive-hover":  {
+                                             "$type":  "color",
+                                             "$value":  {
+                                                            "colorSpace":  "srgb",
+                                                            "components":  [
+                                                                               0.9725000262260437,
+                                                                               0.4431000053882599,
+                                                                               0.4431000053882599
+                                                                           ],
+                                                            "alpha":  1,
+                                                            "hex":  "#F87171"
+                                                        },
+                                             "$extensions":  {
+                                                                 "com.figma.variableId":  "VariableID:40:131",
+                                                                 "com.figma.scopes":  [
+                                                                                          "ALL_SCOPES"
+                                                                                      ]
+                                                             }
+                                         },
+                   "destructive-text":  {
+                                            "$type":  "color",
+                                            "$value":  {
+                                                           "colorSpace":  "srgb",
+                                                           "components":  [
+                                                                              1,
+                                                                              1,
+                                                                              1
+                                                                          ],
+                                                           "alpha":  1,
+                                                           "hex":  "#FFFFFF"
+                                                       },
+                                            "$extensions":  {
+                                                                "com.figma.variableId":  "VariableID:40:132",
+                                                                "com.figma.scopes":  [
+                                                                                         "ALL_SCOPES"
+                                                                                     ]
+                                                            }
+                                        },
+                   "focus-ring":  {
+                                      "$type":  "color",
+                                      "$value":  {
+                                                     "colorSpace":  "srgb",
+                                                     "components":  [
+                                                                        0.56862745098039214,
+                                                                        0.68235294117647061,
+                                                                        1
+                                                                    ],
+                                                     "alpha":  1,
+                                                     "hex":  "#91AEFF"
+                                                 },
+                                      "$extensions":  {
+                                                          "com.figma.variableId":  "VariableID:40:133",
+                                                          "com.figma.scopes":  [
+                                                                                   "ALL_SCOPES"
+                                                                               ]
+                                                      }
+                                  },
+                   "link":  {
+                                "$type":  "color",
+                                "$value":  {
+                                               "colorSpace":  "srgb",
+                                               "components":  [
+                                                                  0.68627450980392157,
+                                                                  0.76470588235294112,
+                                                                  1
+                                                              ],
+                                               "alpha":  1,
+                                               "hex":  "#AFC3FF"
+                                           },
+                                "$extensions":  {
+                                                    "com.figma.variableId":  "VariableID:40:134",
+                                                    "com.figma.scopes":  [
+                                                                             "ALL_SCOPES"
+                                                                         ]
+                                                }
+                            },
+                   "link-hover":  {
+                                      "$type":  "color",
+                                      "$value":  {
+                                                     "colorSpace":  "srgb",
+                                                     "components":  [
+                                                                        0.82352941176470584,
+                                                                        0.87058823529411766,
+                                                                        1
+                                                                    ],
+                                                     "alpha":  1,
+                                                     "hex":  "#D2DEFF"
+                                                 },
+                                      "$extensions":  {
+                                                          "com.figma.variableId":  "VariableID:40:135",
+                                                          "com.figma.scopes":  [
+                                                                                   "ALL_SCOPES"
+                                                                               ]
+                                                      }
+                                  },
+                   "primary-bg":  {
+                                      "$type":  "color",
+                                      "$value":  {
+                                                     "colorSpace":  "srgb",
+                                                     "components":  [
+                                                                        0.56862745098039214,
+                                                                        0.68235294117647061,
+                                                                        1
+                                                                    ],
+                                                     "alpha":  1,
+                                                     "hex":  "#91AEFF"
+                                                 },
+                                      "$extensions":  {
+                                                          "com.figma.variableId":  "VariableID:40:136",
+                                                          "com.figma.scopes":  [
+                                                                                   "ALL_SCOPES"
+                                                                               ]
+                                                      }
+                                  },
+                   "primary-hover":  {
+                                         "$type":  "color",
+                                         "$value":  {
+                                                        "colorSpace":  "srgb",
+                                                        "components":  [
+                                                                           0.71372549019607845,
+                                                                           0.78431372549019607,
+                                                                           1
+                                                                       ],
+                                                        "alpha":  1,
+                                                        "hex":  "#B6C8FF"
+                                                    },
+                                         "$extensions":  {
+                                                             "com.figma.variableId":  "VariableID:40:137",
+                                                             "com.figma.scopes":  [
+                                                                                      "ALL_SCOPES"
+                                                                                  ]
+                                                         }
+                                     },
+                   "primary-subtle-hover":  {
+                                                "$type":  "color",
+                                                "$value":  {
+                                                               "colorSpace":  "srgb",
+                                                               "components":  [
+                                                                                  0.13859999179840088,
+                                                                                  0.13859999179840088,
+                                                                                  0.14139999449253082
+                                                                              ],
+                                                               "alpha":  1,
+                                                               "hex":  "#232324"
+                                                           },
+                                                "$extensions":  {
+                                                                    "com.figma.variableId":  "VariableID:40:138",
+                                                                    "com.figma.scopes":  [
+                                                                                             "ALL_SCOPES"
+                                                                                         ]
+                                                                }
+                                            },
+                   "Primary-Medium-hover":  {
+                                                "$type":  "color",
+                                                "$value":  {
+                                                               "colorSpace":  "srgb",
+                                                               "components":  [
+                                                                                  0.148499995470047,
+                                                                                  0.148499995470047,
+                                                                                  0.15150000154972076
+                                                                              ],
+                                                               "alpha":  1,
+                                                               "hex":  "#262627"
+                                                           },
+                                                "$extensions":  {
+                                                                    "com.figma.variableId":  "VariableID:1023:7661",
+                                                                    "com.figma.scopes":  [
+                                                                                             "ALL_SCOPES"
+                                                                                         ]
+                                                                }
+                                            },
+                   "Primary-Strong-hover":  {
+                                                "$type":  "color",
+                                                "$value":  {
+                                                               "colorSpace":  "srgb",
+                                                               "components":  [
+                                                                                  0.17820000648498535,
+                                                                                  0.17820000648498535,
+                                                                                  0.1817999929189682
+                                                                              ],
+                                                               "alpha":  1,
+                                                               "hex":  "#2D2D2E"
+                                                           },
+                                                "$extensions":  {
+                                                                    "com.figma.variableId":  "VariableID:1126:13351",
+                                                                    "com.figma.scopes":  [
+                                                                                             "ALL_SCOPES"
+                                                                                         ]
+                                                                }
+                                            },
+                   "primary-subtle-active":  {
+                                                 "$type":  "color",
+                                                 "$value":  {
+                                                                "colorSpace":  "srgb",
+                                                                "components":  [
+                                                                                   0.1752631515264511,
+                                                                                   0.1752631515264511,
+                                                                                   0.18473684787750244
+                                                                               ],
+                                                                "alpha":  1,
+                                                                "hex":  "#2D2D2F"
+                                                            },
+                                                 "$extensions":  {
+                                                                     "com.figma.variableId":  "VariableID:40:139",
+                                                                     "com.figma.scopes":  [
+                                                                                              "ALL_SCOPES"
+                                                                                          ]
+                                                                 }
+                                             },
+                   "primary-text":  {
+                                        "$type":  "color",
+                                        "$value":  {
+                                                       "colorSpace":  "srgb",
+                                                       "components":  [
+                                                                          0.0392156862745098,
+                                                                          0.062745098039215685,
+                                                                          0.12549019607843137
+                                                                      ],
+                                                       "alpha":  1,
+                                                       "hex":  "#0A1020"
+                                                   },
+                                        "$extensions":  {
+                                                            "com.figma.variableId":  "VariableID:40:140",
+                                                            "com.figma.scopes":  [
+                                                                                     "ALL_SCOPES"
+                                                                                 ]
+                                                        }
+                                    },
+                   "secondary-bg":  {
+                                        "$type":  "color",
+                                        "$value":  {
+                                                       "colorSpace":  "srgb",
+                                                       "components":  [
+                                                                          0.7764706015586853,
+                                                                          0.7764706015586853,
+                                                                          0.7843137383460999
+                                                                      ],
+                                                       "alpha":  1,
+                                                       "hex":  "#C6C6C8"
+                                                   },
+                                        "$extensions":  {
+                                                            "com.figma.variableId":  "VariableID:40:141",
+                                                            "com.figma.scopes":  [
+                                                                                     "ALL_SCOPES"
+                                                                                 ]
+                                                        }
+                                    },
+                   "secondary-Strong":  {
+                                            "$type":  "color",
+                                            "$value":  {
+                                                           "colorSpace":  "srgb",
+                                                           "components":  [
+                                                                              0.7764706015586853,
+                                                                              0.7764706015586853,
+                                                                              0.7843137383460999
+                                                                          ],
+                                                           "alpha":  1,
+                                                           "hex":  "#C6C6C8"
+                                                       },
+                                            "$extensions":  {
+                                                                "com.figma.variableId":  "VariableID:1803:5541",
+                                                                "com.figma.scopes":  [
+                                                                                         "ALL_SCOPES"
+                                                                                     ]
+                                                            }
+                                        },
+                   "secondary-hover":  {
+                                           "$type":  "color",
+                                           "$value":  {
+                                                          "colorSpace":  "srgb",
+                                                          "components":  [
+                                                                             0.8156097531318665,
+                                                                             0.8156097531318665,
+                                                                             0.8243902325630188
+                                                                         ],
+                                                          "alpha":  1,
+                                                          "hex":  "#D0D0D2"
+                                                      },
+                                           "$extensions":  {
+                                                               "com.figma.variableId":  "VariableID:40:142",
+                                                               "com.figma.scopes":  [
+                                                                                        "ALL_SCOPES"
+                                                                                    ]
+                                                           }
+                                       },
+                   "secondary-text":  {
+                                          "$type":  "color",
+                                          "$value":  {
+                                                         "colorSpace":  "srgb",
+                                                         "components":  [
+                                                                            0.10199999809265137,
+                                                                            0.11760000139474869,
+                                                                            0.12939999997615814
+                                                                        ],
+                                                         "alpha":  1,
+                                                         "hex":  "#1A1E21"
+                                                     },
+                                          "$extensions":  {
+                                                              "com.figma.variableId":  "VariableID:40:143",
+                                                              "com.figma.scopes":  [
+                                                                                       "ALL_SCOPES"
+                                                                                   ]
+                                                          }
+                                      }
+               },
+    "accent":  {
+                   "border":  {
+                                  "$type":  "color",
+                                  "$value":  {
+                                                 "colorSpace":  "srgb",
+                                                 "components":  [
+                                                                    0.82745098039215681,
+                                                                    0.66274509803921566,
+                                                                    0.18431372549019609
+                                                                ],
+                                                 "alpha":  1,
+                                                 "hex":  "#D3A92F"
+                                             },
+                                  "$extensions":  {
+                                                      "com.figma.variableId":  "VariableID:40:144",
+                                                      "com.figma.scopes":  [
+                                                                               "ALL_SCOPES"
+                                                                           ]
+                                                  }
+                              },
+                   "main":  {
+                                "$type":  "color",
+                                "$value":  {
+                                               "colorSpace":  "srgb",
+                                               "components":  [
+                                                                  0.94901960784313721,
+                                                                  0.8,
+                                                                  0.36078431372549019
+                                                              ],
+                                               "alpha":  1,
+                                               "hex":  "#F2CC5C"
+                                           },
+                                "$extensions":  {
+                                                    "com.figma.variableId":  "VariableID:40:145",
+                                                    "com.figma.scopes":  [
+                                                                             "ALL_SCOPES"
+                                                                         ]
+                                                }
+                            },
+                   "surface-muted":  {
+                                         "$type":  "color",
+                                         "$value":  {
+                                                        "colorSpace":  "srgb",
+                                                        "components":  [
+                                                                           0.29019607843137257,
+                                                                           0.23529411764705882,
+                                                                           0.11372549019607843
+                                                                       ],
+                                                        "alpha":  0.10999999940395355,
+                                                        "hex":  "#4A3C1D"
+                                                    },
+                                         "$extensions":  {
+                                                             "com.figma.variableId":  "VariableID:40:146",
+                                                             "com.figma.scopes":  [
+                                                                                      "ALL_SCOPES"
+                                                                                  ]
+                                                         }
+                                     },
+                   "surface-strong":  {
+                                          "$type":  "color",
+                                          "$value":  {
+                                                         "colorSpace":  "srgb",
+                                                         "components":  [
+                                                                            0.82745098039215681,
+                                                                            0.66274509803921566,
+                                                                            0.18431372549019609
+                                                                        ],
+                                                         "alpha":  1,
+                                                         "hex":  "#D3A92F"
+                                                     },
+                                          "$extensions":  {
+                                                              "com.figma.variableId":  "VariableID:40:147",
+                                                              "com.figma.scopes":  [
+                                                                                       "ALL_SCOPES"
+                                                                                   ]
+                                                          }
+                                      },
+                   "surface-subtle":  {
+                                          "$type":  "color",
+                                          "$value":  {
+                                                         "colorSpace":  "srgb",
+                                                         "components":  [
+                                                                            0.12941176470588237,
+                                                                            0.10588235294117647,
+                                                                            0.054901960784313725
+                                                                        ],
+                                                         "alpha":  1,
+                                                         "hex":  "#211B0E"
+                                                     },
+                                          "$extensions":  {
+                                                              "com.figma.variableId":  "VariableID:40:148",
+                                                              "com.figma.scopes":  [
+                                                                                       "ALL_SCOPES"
+                                                                                   ]
+                                                          }
+                                      },
+                   "text-muted":  {
+                                      "$type":  "color",
+                                      "$value":  {
+                                                     "colorSpace":  "srgb",
+                                                     "components":  [
+                                                                        0.94901960784313721,
+                                                                        0.8,
+                                                                        0.36078431372549019
+                                                                    ],
+                                                     "alpha":  1,
+                                                     "hex":  "#F2CC5C"
+                                                 },
+                                      "$extensions":  {
+                                                          "com.figma.variableId":  "VariableID:40:149",
+                                                          "com.figma.scopes":  [
+                                                                                   "ALL_SCOPES"
+                                                                               ]
+                                                      }
+                                  },
+                   "text-strong":  {
+                                       "$type":  "color",
+                                       "$value":  {
+                                                      "colorSpace":  "srgb",
+                                                      "components":  [
+                                                                         1,
+                                                                         0.94509803921568625,
+                                                                         0.74901960784313726
+                                                                     ],
+                                                      "alpha":  1,
+                                                      "hex":  "#FFF1BF"
+                                                  },
+                                       "$extensions":  {
+                                                           "com.figma.variableId":  "VariableID:40:150",
+                                                           "com.figma.scopes":  [
+                                                                                    "ALL_SCOPES"
+                                                                                ]
+                                                       }
+                                   }
+               },
+    "status":  {
+                   "amber":  {
+                                 "border":  {
+                                                "$type":  "color",
+                                                "$value":  {
+                                                               "colorSpace":  "srgb",
+                                                               "components":  [
+                                                                                  0.9607999920845032,
+                                                                                  0.6195999979972839,
+                                                                                  0.04309999942779541
+                                                                              ],
+                                                               "alpha":  1,
+                                                               "hex":  "#F59E0B"
+                                                           },
+                                                "$extensions":  {
+                                                                    "com.figma.variableId":  "VariableID:40:151",
+                                                                    "com.figma.scopes":  [
+                                                                                             "ALL_SCOPES"
+                                                                                         ]
+                                                                }
+                                            },
+                                 "main":  {
+                                              "$type":  "color",
+                                              "$value":  {
+                                                             "colorSpace":  "srgb",
+                                                             "components":  [
+                                                                                0.9843000173568726,
+                                                                                0.7490000128746033,
+                                                                                0.1412000060081482
+                                                                            ],
+                                                             "alpha":  1,
+                                                             "hex":  "#FBBF24"
+                                                         },
+                                              "$extensions":  {
+                                                                  "com.figma.variableId":  "VariableID:40:152",
+                                                                  "com.figma.scopes":  [
+                                                                                           "ALL_SCOPES"
+                                                                                       ]
+                                                              }
+                                          },
+                                 "surface-muted":  {
+                                                       "$type":  "color",
+                                                       "$value":  {
+                                                                      "colorSpace":  "srgb",
+                                                                      "components":  [
+                                                                                         0.9898298978805542,
+                                                                                         0.8479212522506714,
+                                                                                         0.4813239574432373
+                                                                                     ],
+                                                                      "alpha":  0.5600000023841858,
+                                                                      "hex":  "#FCD87B"
+                                                                  },
+                                                       "$extensions":  {
+                                                                           "com.figma.variableId":  "VariableID:40:153",
+                                                                           "com.figma.scopes":  [
+                                                                                                    "ALL_SCOPES"
+                                                                                                ]
+                                                                       }
+                                                   },
+                                 "surface-strong":  {
+                                                        "$type":  "color",
+                                                        "$value":  {
+                                                                       "colorSpace":  "srgb",
+                                                                       "components":  [
+                                                                                          0.9922000169754028,
+                                                                                          0.9020000100135803,
+                                                                                          0.5411999821662903
+                                                                                      ],
+                                                                       "alpha":  1,
+                                                                       "hex":  "#FDE68A"
+                                                                   },
+                                                        "$extensions":  {
+                                                                            "com.figma.variableId":  "VariableID:40:154",
+                                                                            "com.figma.scopes":  [
+                                                                                                     "ALL_SCOPES"
+                                                                                                 ]
+                                                                        }
+                                                    },
+                                 "surface-subtle":  {
+                                                        "$type":  "color",
+                                                        "$value":  {
+                                                                       "colorSpace":  "srgb",
+                                                                       "components":  [
+                                                                                          0.4706000089645386,
+                                                                                          0.2078000009059906,
+                                                                                          0.058800000697374344
+                                                                                      ],
+                                                                       "alpha":  1,
+                                                                       "hex":  "#78350F"
+                                                                   },
+                                                        "$extensions":  {
+                                                                            "com.figma.variableId":  "VariableID:40:155",
+                                                                            "com.figma.scopes":  [
+                                                                                                     "ALL_SCOPES"
+                                                                                                 ]
+                                                                        }
+                                                    },
+                                 "text-Medium":  {
+                                                     "$type":  "color",
+                                                     "$value":  {
+                                                                    "colorSpace":  "srgb",
+                                                                    "components":  [
+                                                                                       0.9843000173568726,
+                                                                                       0.7490000128746033,
+                                                                                       0.1412000060081482
+                                                                                   ],
+                                                                    "alpha":  1,
+                                                                    "hex":  "#FBBF24"
+                                                                },
+                                                     "$extensions":  {
+                                                                         "com.figma.variableId":  "VariableID:40:156",
+                                                                         "com.figma.scopes":  [
+                                                                                                  "ALL_SCOPES"
+                                                                                              ]
+                                                                     }
+                                                 },
+                                 "text-strong":  {
+                                                     "$type":  "color",
+                                                     "$value":  {
+                                                                    "colorSpace":  "srgb",
+                                                                    "components":  [
+                                                                                       0.7059000134468079,
+                                                                                       0.3255000114440918,
+                                                                                       0.03530000150203705
+                                                                                   ],
+                                                                    "alpha":  1,
+                                                                    "hex":  "#B45309"
+                                                                },
+                                                     "$extensions":  {
+                                                                         "com.figma.variableId":  "VariableID:40:157",
+                                                                         "com.figma.scopes":  [
+                                                                                                  "ALL_SCOPES"
+                                                                                              ]
+                                                                     }
+                                                 }
+                             },
+                   "blue":  {
+                                "border":  {
+                                               "$type":  "color",
+                                               "$value":  {
+                                                              "colorSpace":  "srgb",
+                                                              "components":  [
+                                                                                 0.2078000009059906,
+                                                                                 0.733299970626831,
+                                                                                 0.9922000169754028
+                                                                             ],
+                                                              "alpha":  0.12999999523162842,
+                                                              "hex":  "#35BBFD"
+                                                          },
+                                               "$extensions":  {
+                                                                   "com.figma.variableId":  "VariableID:40:158",
+                                                                   "com.figma.scopes":  [
+                                                                                            "ALL_SCOPES"
+                                                                                        ]
+                                                               }
+                                           },
+                                "main":  {
+                                             "$type":  "color",
+                                             "$value":  {
+                                                            "colorSpace":  "srgb",
+                                                            "components":  [
+                                                                               0.21960000693798065,
+                                                                               0.7411999702453613,
+                                                                               0.9725000262260437
+                                                                           ],
+                                                            "alpha":  1,
+                                                            "hex":  "#38BDF8"
+                                                        },
+                                             "$extensions":  {
+                                                                 "com.figma.variableId":  "VariableID:40:159",
+                                                                 "com.figma.scopes":  [
+                                                                                          "ALL_SCOPES"
+                                                                                      ]
+                                                             }
+                                         },
+                                "surface-muted":  {
+                                                      "$type":  "color",
+                                                      "$value":  {
+                                                                     "colorSpace":  "srgb",
+                                                                     "components":  [
+                                                                                        0.21960784494876862,
+                                                                                        0.7411764860153198,
+                                                                                        0.9725490212440491
+                                                                                    ],
+                                                                     "alpha":  0.05000000074505806,
+                                                                     "hex":  "#38BDF8"
+                                                                 },
+                                                      "$extensions":  {
+                                                                          "com.figma.variableId":  "VariableID:40:160",
+                                                                          "com.figma.scopes":  [
+                                                                                                   "ALL_SCOPES"
+                                                                                               ]
+                                                                      }
+                                                  },
+                                "surface-strong":  {
+                                                       "$type":  "color",
+                                                       "$value":  {
+                                                                      "colorSpace":  "srgb",
+                                                                      "components":  [
+                                                                                         0.011800000444054604,
+                                                                                         0.41179999709129333,
+                                                                                         0.6313999891281128
+                                                                                     ],
+                                                                      "alpha":  1,
+                                                                      "hex":  "#0369A1"
+                                                                  },
+                                                       "$extensions":  {
+                                                                           "com.figma.variableId":  "VariableID:40:161",
+                                                                           "com.figma.scopes":  [
+                                                                                                    "ALL_SCOPES"
+                                                                                                ]
+                                                                       }
+                                                   },
+                                "surface-subtle":  {
+                                                       "$type":  "color",
+                                                       "$value":  {
+                                                                      "colorSpace":  "srgb",
+                                                                      "components":  [
+                                                                                         0.0471000000834465,
+                                                                                         0.29019999504089355,
+                                                                                         0.43140000104904175
+                                                                                     ],
+                                                                      "alpha":  1,
+                                                                      "hex":  "#0C4A6E"
+                                                                  },
+                                                       "$extensions":  {
+                                                                           "com.figma.variableId":  "VariableID:40:162",
+                                                                           "com.figma.scopes":  [
+                                                                                                    "ALL_SCOPES"
+                                                                                                ]
+                                                                       }
+                                                   },
+                                "text-Medium":  {
+                                                    "$type":  "color",
+                                                    "$value":  {
+                                                                   "colorSpace":  "srgb",
+                                                                   "components":  [
+                                                                                      0.12870846688747406,
+                                                                                      0.6978838443756104,
+                                                                                      0.9912915229797363
+                                                                                  ],
+                                                                   "alpha":  1,
+                                                                   "hex":  "#21B2FD"
+                                                               },
+                                                    "$extensions":  {
+                                                                        "com.figma.variableId":  "VariableID:40:163",
+                                                                        "com.figma.scopes":  [
+                                                                                                 "ALL_SCOPES"
+                                                                                             ]
+                                                                    }
+                                                },
+                                "text-strong":  {
+                                                    "$type":  "color",
+                                                    "$value":  {
+                                                                   "colorSpace":  "srgb",
+                                                                   "components":  [
+                                                                                      0.0471000000834465,
+                                                                                      0.29019999504089355,
+                                                                                      0.43140000104904175
+                                                                                  ],
+                                                                   "alpha":  1,
+                                                                   "hex":  "#0C4A6E"
+                                                               },
+                                                    "$extensions":  {
+                                                                        "com.figma.variableId":  "VariableID:40:164",
+                                                                        "com.figma.scopes":  [
+                                                                                                 "ALL_SCOPES"
+                                                                                             ]
+                                                                    }
+                                                }
+                            },
+                   "green":  {
+                                 "border":  {
+                                                "$type":  "color",
+                                                "$value":  {
+                                                               "colorSpace":  "srgb",
+                                                               "components":  [
+                                                                                  0.4030139148235321,
+                                                                                  0.8969860672950745,
+                                                                                  0.5848531723022461
+                                                                              ],
+                                                               "alpha":  0.11999999731779099,
+                                                               "hex":  "#67E595"
+                                                           },
+                                                "$extensions":  {
+                                                                    "com.figma.variableId":  "VariableID:40:165",
+                                                                    "com.figma.scopes":  [
+                                                                                             "ALL_SCOPES"
+                                                                                         ]
+                                                                }
+                                            },
+                                 "main":  {
+                                              "$type":  "color",
+                                              "$value":  {
+                                                             "colorSpace":  "srgb",
+                                                             "components":  [
+                                                                                0.29019999504089355,
+                                                                                0.8705999851226807,
+                                                                                0.5019999742507935
+                                                                            ],
+                                                             "alpha":  1,
+                                                             "hex":  "#4ADE80"
+                                                         },
+                                              "$extensions":  {
+                                                                  "com.figma.variableId":  "VariableID:40:166",
+                                                                  "com.figma.scopes":  [
+                                                                                           "ALL_SCOPES"
+                                                                                       ]
+                                                              }
+                                          },
+                                 "surface-muted":  {
+                                                       "$type":  "color",
+                                                       "$value":  {
+                                                                      "colorSpace":  "srgb",
+                                                                      "components":  [
+                                                                                         0.2862745225429535,
+                                                                                         0.8666666746139526,
+                                                                                         0.49803921580314636
+                                                                                     ],
+                                                                      "alpha":  0.03999999910593033,
+                                                                      "hex":  "#49DD7F"
+                                                                  },
+                                                       "$extensions":  {
+                                                                           "com.figma.variableId":  "VariableID:40:167",
+                                                                           "com.figma.scopes":  [
+                                                                                                    "ALL_SCOPES"
+                                                                                                ]
+                                                                       }
+                                                   },
+                                 "surface-strong":  {
+                                                        "$type":  "color",
+                                                        "$value":  {
+                                                                       "colorSpace":  "srgb",
+                                                                       "components":  [
+                                                                                          0.08240000158548355,
+                                                                                          0.5019999742507935,
+                                                                                          0.23919999599456787
+                                                                                      ],
+                                                                       "alpha":  1,
+                                                                       "hex":  "#15803D"
+                                                                   },
+                                                        "$extensions":  {
+                                                                            "com.figma.variableId":  "VariableID:40:168",
+                                                                            "com.figma.scopes":  [
+                                                                                                     "ALL_SCOPES"
+                                                                                                 ]
+                                                                        }
+                                                    },
+                                 "surface-subtle":  {
+                                                        "$type":  "color",
+                                                        "$value":  {
+                                                                       "colorSpace":  "srgb",
+                                                                       "components":  [
+                                                                                          0.07840000092983246,
+                                                                                          0.3255000114440918,
+                                                                                          0.17649999260902405
+                                                                                      ],
+                                                                       "alpha":  1,
+                                                                       "hex":  "#14532D"
+                                                                   },
+                                                        "$extensions":  {
+                                                                            "com.figma.variableId":  "VariableID:40:169",
+                                                                            "com.figma.scopes":  [
+                                                                                                     "ALL_SCOPES"
+                                                                                                 ]
+                                                                        }
+                                                    },
+                                 "text-Medium":  {
+                                                     "$type":  "color",
+                                                     "$value":  {
+                                                                    "colorSpace":  "srgb",
+                                                                    "components":  [
+                                                                                       0.2246486395597458,
+                                                                                       0.8953513503074646,
+                                                                                       0.47200000286102295
+                                                                                   ],
+                                                                    "alpha":  1,
+                                                                    "hex":  "#39E478"
+                                                                },
+                                                     "$extensions":  {
+                                                                         "com.figma.variableId":  "VariableID:40:170",
+                                                                         "com.figma.scopes":  [
+                                                                                                  "ALL_SCOPES"
+                                                                                              ]
+                                                                     }
+                                                 },
+                                 "text-strong":  {
+                                                     "$type":  "color",
+                                                     "$value":  {
+                                                                    "colorSpace":  "srgb",
+                                                                    "components":  [
+                                                                                       0.07840000092983246,
+                                                                                       0.3255000114440918,
+                                                                                       0.17649999260902405
+                                                                                   ],
+                                                                    "alpha":  1,
+                                                                    "hex":  "#14532D"
+                                                                },
+                                                     "$extensions":  {
+                                                                         "com.figma.variableId":  "VariableID:40:171",
+                                                                         "com.figma.scopes":  [
+                                                                                                  "ALL_SCOPES"
+                                                                                              ]
+                                                                     }
+                                                 }
+                             },
+                   "purple":  {
+                                  "border":  {
+                                                 "$type":  "color",
+                                                 "$value":  {
+                                                                "colorSpace":  "srgb",
+                                                                "components":  [
+                                                                                   0.5450999736785889,
+                                                                                   0.36079999804496765,
+                                                                                   0.9646999835968018
+                                                                               ],
+                                                                "alpha":  0.15000000596046448,
+                                                                "hex":  "#8B5CF6"
+                                                            },
+                                                 "$extensions":  {
+                                                                     "com.figma.variableId":  "VariableID:40:172",
+                                                                     "com.figma.scopes":  [
+                                                                                              "ALL_SCOPES"
+                                                                                          ]
+                                                                 }
+                                             },
+                                  "main":  {
+                                               "$type":  "color",
+                                               "$value":  {
+                                                              "colorSpace":  "srgb",
+                                                              "components":  [
+                                                                                 0.6549000144004822,
+                                                                                 0.5450999736785889,
+                                                                                 0.980400025844574
+                                                                             ],
+                                                              "alpha":  1,
+                                                              "hex":  "#A78BFA"
+                                                          },
+                                               "$extensions":  {
+                                                                   "com.figma.variableId":  "VariableID:40:173",
+                                                                   "com.figma.scopes":  [
+                                                                                            "ALL_SCOPES"
+                                                                                        ]
+                                                               }
+                                           },
+                                  "surface-muted":  {
+                                                        "$type":  "color",
+                                                        "$value":  {
+                                                                       "colorSpace":  "srgb",
+                                                                       "components":  [
+                                                                                          0.7963582873344421,
+                                                                                          0.7315658926963806,
+                                                                                          0.9884341359138489
+                                                                                      ],
+                                                                       "alpha":  0.05999999865889549,
+                                                                       "hex":  "#CBBBFC"
+                                                                   },
+                                                        "$extensions":  {
+                                                                            "com.figma.variableId":  "VariableID:40:174",
+                                                                            "com.figma.scopes":  [
+                                                                                                     "ALL_SCOPES"
+                                                                                                 ]
+                                                                        }
+                                                    },
+                                  "surface-strong":  {
+                                                         "$type":  "color",
+                                                         "$value":  {
+                                                                        "colorSpace":  "srgb",
+                                                                        "components":  [
+                                                                                           0.42750000953674316,
+                                                                                           0.15690000355243683,
+                                                                                           0.8510000109672546
+                                                                                       ],
+                                                                        "alpha":  1,
+                                                                        "hex":  "#6D28D9"
+                                                                    },
+                                                         "$extensions":  {
+                                                                             "com.figma.variableId":  "VariableID:40:175",
+                                                                             "com.figma.scopes":  [
+                                                                                                      "ALL_SCOPES"
+                                                                                                  ]
+                                                                         }
+                                                     },
+                                  "surface-subtle":  {
+                                                         "$type":  "color",
+                                                         "$value":  {
+                                                                        "colorSpace":  "srgb",
+                                                                        "components":  [
+                                                                                           0.2980000078678131,
+                                                                                           0.1137000024318695,
+                                                                                           0.5842999815940857
+                                                                                       ],
+                                                                        "alpha":  1,
+                                                                        "hex":  "#4C1D95"
+                                                                    },
+                                                         "$extensions":  {
+                                                                             "com.figma.variableId":  "VariableID:40:176",
+                                                                             "com.figma.scopes":  [
+                                                                                                      "ALL_SCOPES"
+                                                                                                  ]
+                                                                         }
+                                                     },
+                                  "text-Medium":  {
+                                                      "$type":  "color",
+                                                      "$value":  {
+                                                                     "colorSpace":  "srgb",
+                                                                     "components":  [
+                                                                                        0.6587925553321838,
+                                                                                        0.48689359426498413,
+                                                                                        0.9531064033508301
+                                                                                    ],
+                                                                     "alpha":  1,
+                                                                     "hex":  "#A87CF3"
+                                                                 },
+                                                      "$extensions":  {
+                                                                          "com.figma.variableId":  "VariableID:40:177",
+                                                                          "com.figma.scopes":  [
+                                                                                                   "ALL_SCOPES"
+                                                                                               ]
+                                                                      }
+                                                  },
+                                  "text-strong":  {
+                                                      "$type":  "color",
+                                                      "$value":  {
+                                                                     "colorSpace":  "srgb",
+                                                                     "components":  [
+                                                                                        0.2980392277240753,
+                                                                                        0.11372549086809158,
+                                                                                        0.5843137502670288
+                                                                                    ],
+                                                                     "alpha":  1,
+                                                                     "hex":  "#4C1D95"
+                                                                 },
+                                                      "$extensions":  {
+                                                                          "com.figma.variableId":  "VariableID:40:178",
+                                                                          "com.figma.scopes":  [
+                                                                                                   "ALL_SCOPES"
+                                                                                               ]
+                                                                      }
+                                                  }
+                              },
+                   "red":  {
+                               "border":  {
+                                              "$type":  "color",
+                                              "$value":  {
+                                                             "colorSpace":  "srgb",
+                                                             "components":  [
+                                                                                0.9373000264167786,
+                                                                                0.26669999957084656,
+                                                                                0.26669999957084656
+                                                                            ],
+                                                             "alpha":  0.20999999344348907,
+                                                             "hex":  "#EF4444"
+                                                         },
+                                              "$extensions":  {
+                                                                  "com.figma.variableId":  "VariableID:40:179",
+                                                                  "com.figma.scopes":  [
+                                                                                           "ALL_SCOPES"
+                                                                                       ]
+                                                              }
+                                          },
+                               "main":  {
+                                            "$type":  "color",
+                                            "$value":  {
+                                                           "colorSpace":  "srgb",
+                                                           "components":  [
+                                                                              0.9725000262260437,
+                                                                              0.4431000053882599,
+                                                                              0.4431000053882599
+                                                                          ],
+                                                           "alpha":  1,
+                                                           "hex":  "#F87171"
+                                                       },
+                                            "$extensions":  {
+                                                                "com.figma.variableId":  "VariableID:40:180",
+                                                                "com.figma.scopes":  [
+                                                                                         "ALL_SCOPES"
+                                                                                     ]
+                                                            }
+                                        },
+                               "surface-muted":  {
+                                                     "$type":  "color",
+                                                     "$value":  {
+                                                                    "colorSpace":  "srgb",
+                                                                    "components":  [
+                                                                                       1,
+                                                                                       0.2884615361690521,
+                                                                                       0.2884615361690521
+                                                                                   ],
+                                                                    "alpha":  0.09000000357627869,
+                                                                    "hex":  "#FF4A4A"
+                                                                },
+                                                     "$extensions":  {
+                                                                         "com.figma.variableId":  "VariableID:40:181",
+                                                                         "com.figma.scopes":  [
+                                                                                                  "ALL_SCOPES"
+                                                                                              ]
+                                                                     }
+                                                 },
+                               "surface-strong":  {
+                                                      "$type":  "color",
+                                                      "$value":  {
+                                                                     "colorSpace":  "srgb",
+                                                                     "components":  [
+                                                                                        0.7254999876022339,
+                                                                                        0.10980000346899033,
+                                                                                        0.10980000346899033
+                                                                                    ],
+                                                                     "alpha":  1,
+                                                                     "hex":  "#B91C1C"
+                                                                 },
+                                                      "$extensions":  {
+                                                                          "com.figma.variableId":  "VariableID:40:182",
+                                                                          "com.figma.scopes":  [
+                                                                                                   "ALL_SCOPES"
+                                                                                               ]
+                                                                      }
+                                                  },
+                               "surface-subtle":  {
+                                                      "$type":  "color",
+                                                      "$value":  {
+                                                                     "colorSpace":  "srgb",
+                                                                     "components":  [
+                                                                                        0.49799999594688416,
+                                                                                        0.1137000024318695,
+                                                                                        0.1137000024318695
+                                                                                    ],
+                                                                     "alpha":  1,
+                                                                     "hex":  "#7F1D1D"
+                                                                 },
+                                                      "$extensions":  {
+                                                                          "com.figma.variableId":  "VariableID:40:183",
+                                                                          "com.figma.scopes":  [
+                                                                                                   "ALL_SCOPES"
+                                                                                               ]
+                                                                      }
+                                                  },
+                               "text-Medium":  {
+                                                   "$type":  "color",
+                                                   "$value":  {
+                                                                  "colorSpace":  "srgb",
+                                                                  "components":  [
+                                                                                     0.9369999766349792,
+                                                                                     0.3630000352859497,
+                                                                                     0.3630000352859497
+                                                                                 ],
+                                                                  "alpha":  1,
+                                                                  "hex":  "#EF5D5D"
+                                                              },
+                                                   "$extensions":  {
+                                                                       "com.figma.variableId":  "VariableID:40:184",
+                                                                       "com.figma.scopes":  [
+                                                                                                "ALL_SCOPES"
+                                                                                            ]
+                                                                   }
+                                               },
+                               "text-strong":  {
+                                                   "$type":  "color",
+                                                   "$value":  {
+                                                                  "colorSpace":  "srgb",
+                                                                  "components":  [
+                                                                                     0.49799999594688416,
+                                                                                     0.1137000024318695,
+                                                                                     0.1137000024318695
+                                                                                 ],
+                                                                  "alpha":  1,
+                                                                  "hex":  "#7F1D1D"
+                                                              },
+                                                   "$extensions":  {
+                                                                       "com.figma.variableId":  "VariableID:40:185",
+                                                                       "com.figma.scopes":  [
+                                                                                                "ALL_SCOPES"
+                                                                                            ]
+                                                                   }
+                                               }
+                           }
+               },
+    "overlay":  {
+                    "backdrop":  {
+                                     "$type":  "color",
+                                     "$value":  {
+                                                    "colorSpace":  "srgb",
+                                                    "components":  [
+                                                                       0,
+                                                                       0,
+                                                                       0
+                                                                   ],
+                                                    "alpha":  0.6000000238418579,
+                                                    "hex":  "#000000"
+                                                },
+                                     "$extensions":  {
+                                                         "com.figma.variableId":  "VariableID:40:194",
+                                                         "com.figma.scopes":  [
+                                                                                  "ALL_SCOPES"
+                                                                              ]
+                                                     }
+                                 },
+                    "tooltip-bg":  {
+                                       "$type":  "color",
+                                       "$value":  {
+                                                      "colorSpace":  "srgb",
+                                                      "components":  [
+                                                                         0.26269999146461487,
+                                                                         0.2980000078678131,
+                                                                         0.33730000257492065
+                                                                     ],
+                                                      "alpha":  1,
+                                                      "hex":  "#434C56"
+                                                  },
+                                       "$extensions":  {
+                                                           "com.figma.variableId":  "VariableID:40:195",
+                                                           "com.figma.scopes":  [
+                                                                                    "ALL_SCOPES"
+                                                                                ]
+                                                       }
+                                   }
+                },
+    "$extensions":  {
+                        "com.figma.modeName":  "Dark"
+                    }
+}
