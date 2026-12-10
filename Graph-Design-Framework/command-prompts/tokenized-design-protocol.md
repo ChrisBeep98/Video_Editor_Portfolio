@@ -6,7 +6,7 @@ Use the design-system tokens from the first implementation step. The portfolio a
 
 - Theme colors: `design-system/Light.tokens.json` and `design-system/Dark.tokens.json`.
 - Shared foundations: `design-system/Foundations.tokens.json`.
-- Visual inspection: the app's future `/design-system` route. The owner has asked to provide its visual direction before implementation.
+- Visual inspection: the app's `/design-system` route, which reads the shared JSON inventory in Light and Dark modes.
 - Direction and proposal status: `project-context/sections/design-system/Design-System.md` and `project-context/context.md`.
 
 ## Quick reference

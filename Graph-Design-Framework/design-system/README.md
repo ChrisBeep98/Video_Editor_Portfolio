@@ -4,7 +4,7 @@ These files are the design-token source for the portfolio application:
 
 - `Light.tokens.json` and `Dark.tokens.json` hold the existing semantic color exports for each theme.
 - `Foundations.tokens.json` holds shared typography, gradients, spacing, layout, shape, elevation, motion, component, and accessibility tokens.
-- The app's future `/design-system` route will display these values. Its layout and visual design are intentionally waiting for the owner's direction.
+- The app's `/design-system` route displays these values from the JSON source files.
 
 The inherited `brand.dark`, `brand.Logo-Main-color`, and `brand.Logo-Secondary-color` entries are retained in the color exports for source history, but the preview marks them as pending. They are not approved portfolio brand tokens and must not be migrated as such. The status ramps (including blue/amber status colors) remain separate semantic roles.
 

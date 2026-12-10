@@ -17,7 +17,7 @@ Read section notes only when they exist. Do not assume a session note, scrollyte
 ## Current project direction
 
 - Editorial screening room for a video editor. The actual work leads; motion follows edit logic and supports the footage.
-- Current proposals: Gondens display, Poppins reading/UI, cool blue-white Light, near-black Dark, cobalt and amber accents.
+- Current direction: Harmera display (commercial license pending), Poppins reading/UI, cool blue-white Light, near-black Dark, cobalt and amber accents.
 - The design-system foundation values are proposals until explicitly approved.
 - Do not invent a name, biography, client, award, result, service, credit, or project description.
 - Target stack selected: Next.js App Router, React, TypeScript, Tailwind CSS v4, and one global Lenis provider. GSAP/ScrollTrigger are available for meaningful scenes. The app and supplied media do not exist yet; deployment/rendering mode, project routes, languages, and media host remain to be decided.

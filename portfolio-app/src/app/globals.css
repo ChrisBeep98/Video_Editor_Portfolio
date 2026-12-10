@@ -1,1 +1,20 @@
 @import "tailwindcss";
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+
+:root {
+  --font-reading: "Poppins", system-ui, sans-serif;
+  --page-gutter: clamp(1.25rem, 5vw, 4rem);
+  --section-space: clamp(5rem, 11vw, 10rem);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--font-reading); }
+button, a { font: inherit; }
+button:focus-visible, a:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--color-action-focus-ring);
+  outline-offset: 4px;
+}
+::selection { background: var(--color-brand-blue); color: white; }

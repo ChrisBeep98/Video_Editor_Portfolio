@@ -5,7 +5,7 @@ description: Audits consistency between portfolio UI, its approved design tokens
 
 # UI Tokenization & Design System Guardian
 
-Use this skill to audit or refactor the portfolio UI. The app scaffold is in `portfolio-app/` and targets Next.js App Router, React, TypeScript, Tailwind CSS v4, and global Lenis. Tailwind utilities and CSS token aliases are being integrated; inspect the real generated CSS before using a token class. The `/design-system` route is pending the owner's visual direction.
+Use this skill to audit or refactor the portfolio UI. The app is in `portfolio-app/` and targets Next.js App Router, React, TypeScript, Tailwind CSS v4, and global Lenis. The `/design-system` route reads the shared JSON inventory and exposes its token families in Light and Dark modes.
 
 ## Sources of truth
 

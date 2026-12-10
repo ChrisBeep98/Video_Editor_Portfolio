@@ -16,7 +16,7 @@ The portfolio should feel like a considered screening room and an editorâ€™
 - `WorkFlow-Docs/Design-Agent-Skills/`: reusable design and motion methods. Preserve these skills; adapt project-specific application through context and the director.
 - `command-prompts/`: reusable workflows.
 - `design-system/`: Light/Dark color exports plus shared foundation tokens; proposals remain provisional until approved and checked against the eventual app.
-- `portfolio-app/`: Next.js/React app with Tailwind v4 and global Lenis. Its `/design-system` route is pending the owner's design direction.
+- `portfolio-app/`: Next.js/React app with Tailwind v4 and global Lenis. Its `/design-system` route reads the shared token JSON and presents Light/Dark foundations.
 - `_archive/`: historical source material only. Do not treat old portfolio/portfolio artifacts as portfolio direction.
 
 ## Portfolio principles

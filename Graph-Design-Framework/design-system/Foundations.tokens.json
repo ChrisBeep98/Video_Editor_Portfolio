@@ -3,7 +3,7 @@
   "$description": "Shared, app-agnostic design tokens for the video editor portfolio. Values are proposals until approved. Theme colors stay in Light.tokens.json and Dark.tokens.json.",
   "typography": {
     "family": {
-      "display": { "$type": "fontFamily", "$value": "Gondens", "$description": "Editorial headlines. Use the local font file when licensing permits." },
+      "display": { "$type": "fontFamily", "$value": "Harmera", "$description": "Editorial condensed display. Includes Spanish accents and numbers; commercial license from Pian45 Studio required before commercial launch." },
       "reading": { "$type": "fontFamily", "$value": "Poppins", "$description": "Reading text and interface." },
       "data": { "$type": "fontFamily", "$value": "ui-monospace, SFMono-Regular, Menlo, monospace", "$description": "Technical labels and metadata fallback; final font is pending." }
     },
@@ -13,11 +13,14 @@
       "semibold": { "$type": "fontWeight", "$value": 600 }
     },
     "scale": {
-      "display-3xl": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(4rem, 12vw, 9rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 1.12, "letterSpacing": "0em" } },
-      "display-2xl": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(3.5rem, 9vw, 7rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 1.16, "letterSpacing": "0em" } },
-      "display-xl": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(3rem, 7vw, 5rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 1.22, "letterSpacing": "0em" } },
-      "heading-lg": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(2.25rem, 5vw, 3.5rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 1.28, "letterSpacing": "0em" } },
-      "heading-md": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(1.75rem, 3vw, 2.5rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 1.35, "letterSpacing": "0em" } },
+      "display-6xl": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(8rem, 28vw, 28rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 0.82, "letterSpacing": "0.014em" }, "$description": "Colosal: escala monumental a pantalla completa (hasta 28rem), con tracking sutil para compensar la compresión de Harmera." },
+      "display-5xl": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(6.5rem, 20vw, 19rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 0.84, "letterSpacing": "0.012em" }, "$description": "Gigante: portadas de proyecto, declaraciones de apertura y cartel principal." },
+      "display-4xl": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(5rem, 14vw, 13rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 0.85, "letterSpacing": "0.01em" }, "$description": "Póster: titulares hero de alto impacto y cierres editoriales." },
+      "display-3xl": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(3.75rem, 10vw, 8.5rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 0.86, "letterSpacing": "0.008em" } },
+      "display-2xl": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(3.25rem, 8vw, 6.75rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 0.88, "letterSpacing": "0.008em" } },
+      "display-xl": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(2.75rem, 6vw, 4.75rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 0.9, "letterSpacing": "0.007em" } },
+      "heading-lg": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(2.125rem, 4.5vw, 3.375rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 0.92, "letterSpacing": "0.006em" } },
+      "heading-md": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(1.75rem, 3vw, 2.5rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 0.95, "letterSpacing": "0.005em" } },
       "body-lg": { "$type": "typography", "$value": { "fontFamily": "{typography.family.reading}", "fontSize": "1.125rem", "fontWeight": "{typography.weight.regular}", "lineHeight": 1.75, "letterSpacing": "0em" } },
       "body-md": { "$type": "typography", "$value": { "fontFamily": "{typography.family.reading}", "fontSize": "1rem", "fontWeight": "{typography.weight.regular}", "lineHeight": 1.75, "letterSpacing": "0em" } },
       "body-sm": { "$type": "typography", "$value": { "fontFamily": "{typography.family.reading}", "fontSize": "0.875rem", "fontWeight": "{typography.weight.regular}", "lineHeight": 1.7, "letterSpacing": "0em" } },
