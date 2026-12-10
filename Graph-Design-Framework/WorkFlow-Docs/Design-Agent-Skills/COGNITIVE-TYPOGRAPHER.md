@@ -19,7 +19,7 @@ Whenever you build a UI component involving reading (Headings, Paragraphs, Artic
 ## 1. THE LAWS OF TRACKING (Letter-Spacing)
 Text density alters perception. You must mathematically adjust letter-spacing based on font size and weight.
 
-*   **Massive Display Headlines (H1s > 4rem):** MUST use negative tracking (e.g., `tracking-tighter` or `letter-spacing: -0.04em`). The letters must feel like a unified, solid object.
+*   **Massive Display Headlines (Harmera Display / > 4rem):** Wait and inspect the typeface anatomy instead of forcing `-0.04em`. Harmera is a condensed unicase display face (`capHeight 680/1000`, tight sidebearings), so massive sizes (`display-xl` to `display-6xl`) MUST use tight line-height (`0.82`–`0.95`) and calibrated positive tracking (`+0.005em` to `+0.012em`, `0.01em` on `display-6xl`) with `word-spacing: 0.06em` so tall verticals never collide into an unreadable block.
 *   **Subheadings & Overlines (Small caps):** MUST use positive tracking (e.g., `tracking-widest` or `letter-spacing: 0.1em`). Uppercase tiny text needs air to be legible.
 *   **Body Text (Paragraphs):** Natural or slightly relaxed (e.g., `tracking-normal` to `letter-spacing: 0.01em`). Never compress body text.
 
@@ -36,12 +36,14 @@ Do not rely solely on standard media query breakpoints for typography sizing. Te
     *   **Minimum:** The smallest the text can be (in `rem`)
     *   **Preferred:** Scales with viewport width (in `vw`)
     *   **Maximum:** The largest the text can be (in `rem`)
-*   **Current token values (defined in `globals.css`):**
-    *   `.text-display`: `clamp(3rem, 5vw, 6rem)`
-    *   `.text-h1`: `clamp(2rem, 4.5vw, 3.5rem)`
-    *   `.text-h3`: `clamp(1.5rem, 3vw, 2.25rem)`
-    *   `.text-h4`: `clamp(1.25rem, 2.5vw, 1.75rem)`
-    *   `.text-h5`: `clamp(1.125rem, 2vw, 1.375rem)`
+*   **Current display & heading token values (defined in `Foundations.tokens.json` & `portfolio-app/src/app/globals.css`):**
+    *   `.text-display-6xl`: `clamp(6.8rem, 3.5rem + 18vw, 28rem)` (`line-height: 0.82`, `letter-spacing: 0.01em`)
+    *   `.text-display-5xl`: `clamp(5.6rem, 3rem + 14.5vw, 22rem)`
+    *   `.text-display-4xl`: `clamp(4.6rem, 2.5rem + 11.5vw, 17rem)`
+    *   `.text-display-3xl`: `clamp(3.75rem, 2.1rem + 8.6vw, 12.5rem)`
+    *   `.text-display-2xl`: `clamp(3rem, 1.75rem + 6.4vw, 8.75rem)`
+    *   `.text-display-xl` / `.text-display-lg`: `clamp(2.5rem, 1.5rem + 4.4vw, 6rem)` / `clamp(2.125rem, 1.35rem + 3.2vw, 4.5rem)`
+    *   `.text-heading-lg` / `.text-heading-md` / `.text-heading-sm`: `clamp(1.75rem, 1.15rem + 2.4vw, 3.25rem)` / `clamp(1.375rem, 1rem + 1.5vw, 2.25rem)` / `clamp(1.125rem, 0.95rem + 0.8vw, 1.5rem)`
 *   **Body/Label tokens** use fixed `rem` values (do NOT scale with viewport — correct for readability).
 
 ## 4. THE LAW OF MEASURE (Optimal Line Length)

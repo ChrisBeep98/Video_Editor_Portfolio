@@ -7,7 +7,7 @@
 - Use an editorial screening-room direction; footage keeps its original grade.
 
 ## Proposed for review
-- Gondens for display and Poppins for reading/UI; a system monospace fallback for data.
+- Harmera for display (unicase condensed, optical weights/spacing) and Poppins for reading/UI (Light `300` primary + `400`/`500`/`600` scale); a system monospace fallback for data.
 - Cool blue-white Light and near-black Dark surfaces, with cobalt and amber accents.
 - Purposeful image masks, oversized editorial type, and motion paced like an edit.
 - The shared spacing, layout, gradients, shape, elevation, and motion values in `design-system/Foundations.tokens.json`.

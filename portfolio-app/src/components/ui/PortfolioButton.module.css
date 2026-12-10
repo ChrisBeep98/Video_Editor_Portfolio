@@ -1,0 +1,452 @@
+.btnBase {
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  border: 0;
+  background: none;
+  font-family: inherit;
+}
+
+.btnBase:focus-visible {
+  outline: var(--accessibility-focus-outline-width) solid var(--color-action-focus-ring);
+  outline-offset: var(--spacing-static-1);
+  box-shadow: var(--components-button-focus-ring);
+}
+
+.btnTextRoll {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.btnTextRoll > span {
+  grid-area: 1 / 1;
+  transition: transform var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.btnTextRoll > span:last-child {
+  transform: translateY(115%);
+}
+
+.btnSheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    color-mix(in srgb, white 52%, transparent) 48%,
+    transparent 72%
+  );
+  transform: translateX(-125%);
+  transition: transform var(--motion-duration-fast) var(--motion-easing-standard);
+  pointer-events: none;
+}
+
+.btnPlainArrow {
+  display: inline-block;
+  transition: transform var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.capsulePrimary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-static-4);
+  min-height: var(--components-button-min-height);
+  padding: var(--spacing-static-1) var(--spacing-static-2) var(--spacing-static-1) var(--spacing-static-6);
+  border-radius: var(--shape-radius-pill);
+  background: var(--active-btn-gradient, var(--gradient-mask-capsule));
+  color: var(--color-text-black-100) !important;
+  font-size: var(--typography-scale-label-font-size);
+  font-weight: var(--typography-weight-semibold);
+  letter-spacing: var(--typography-scale-label-letter-spacing);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px color-mix(in srgb, white 22%, transparent), var(--elevation-3);
+  transition:
+    transform var(--motion-duration-micro) var(--motion-easing-snap),
+    box-shadow var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.capsulePrimary .btnTextRoll {
+  padding-block: 0.1rem;
+}
+
+.btnCapsuleArrow {
+  position: relative;
+  display: grid;
+  width: 2.15rem;
+  aspect-ratio: 1;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--shape-radius-pill);
+  background: var(--color-text-black-100);
+  color: var(--color-text-white-100);
+  transition: transform var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.btnCapsuleArrow > span {
+  grid-area: 1 / 1;
+  transition: transform var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.btnCapsuleArrow > span:last-child {
+  transform: translate(-120%, 120%);
+}
+
+.capsulePrimary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, white 40%, transparent), var(--elevation-5);
+}
+
+.capsulePrimary:hover .btnSheen {
+  transform: translateX(130%);
+}
+
+.capsulePrimary:hover .btnTextRoll > span:first-child {
+  transform: translateY(-115%);
+}
+
+.capsulePrimary:hover .btnTextRoll > span:last-child {
+  transform: translateY(0);
+}
+
+.capsulePrimary:hover .btnCapsuleArrow {
+  transform: scale(1.08);
+}
+
+.capsulePrimary:hover .btnCapsuleArrow > span:first-child {
+  transform: translate(120%, -120%);
+}
+
+.capsulePrimary:hover .btnCapsuleArrow > span:last-child {
+  transform: translate(0, 0);
+}
+
+.capsuleRing {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-static-4);
+  min-height: var(--components-button-min-height);
+  padding: var(--components-button-padding-block) var(--spacing-static-6);
+  border: var(--shape-border-width-strong) solid transparent;
+  border-radius: var(--shape-radius-pill);
+  background-image:
+    linear-gradient(
+      var(--btn-ring-surface, var(--color-bg-primary)),
+      var(--btn-ring-surface, var(--color-bg-primary))
+    ),
+    var(--active-btn-gradient, var(--gradient-mask-capsule));
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  color: var(--btn-ring-ink, var(--color-text-primary)) !important;
+  font-size: var(--typography-scale-label-font-size);
+  font-weight: var(--typography-scale-label-font-weight);
+  letter-spacing: var(--typography-scale-label-letter-spacing);
+  overflow: hidden;
+  transition:
+    transform var(--motion-duration-micro) var(--motion-easing-snap),
+    color var(--motion-duration-micro) var(--motion-easing-snap),
+    box-shadow var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.btnRingCurtain {
+  position: absolute;
+  inset: 0;
+  background: var(--active-btn-gradient, var(--gradient-mask-capsule));
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path var(--motion-duration-fast) var(--motion-easing-standard);
+  z-index: 0;
+}
+
+.capsuleRing .btnTextRoll,
+.btnRingDot {
+  position: relative;
+  z-index: 1;
+}
+
+.btnRingDot {
+  width: 0.55rem;
+  aspect-ratio: 1;
+  border-radius: var(--shape-radius-pill);
+  background: var(--active-btn-gradient, var(--gradient-mask-capsule));
+  transition:
+    transform var(--motion-duration-micro) var(--motion-easing-snap),
+    background-color var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.capsuleRing:hover {
+  transform: translateY(-2px);
+  color: var(--color-text-black-100) !important;
+  box-shadow: var(--elevation-3);
+}
+
+.capsuleRing:hover .btnRingCurtain {
+  clip-path: inset(0);
+}
+
+.capsuleRing:hover .btnTextRoll > span:first-child {
+  transform: translateY(-115%);
+}
+
+.capsuleRing:hover .btnTextRoll > span:last-child {
+  transform: translateY(0);
+}
+
+.capsuleRing:hover .btnRingDot {
+  transform: scale(1.45);
+  background: var(--color-text-black-100);
+}
+
+.whiteIvory {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-static-3);
+  min-height: var(--components-button-min-height);
+  padding: var(--components-button-padding-block) var(--spacing-static-6) var(--components-button-padding-block) var(--spacing-static-4);
+  border: var(--shape-border-width-default) solid color-mix(in srgb, var(--color-text-primary) 16%, transparent);
+  border-radius: var(--shape-radius-pill);
+  background: var(--color-text-white-100);
+  color: var(--color-text-black-100) !important;
+  font-size: var(--typography-scale-label-font-size);
+  font-weight: var(--typography-weight-medium);
+  letter-spacing: var(--typography-scale-label-letter-spacing);
+  box-shadow: var(--elevation-2);
+  transition:
+    transform var(--motion-duration-micro) var(--motion-easing-snap),
+    box-shadow var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.btnWhiteDot {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--shape-radius-pill);
+  background: var(--color-text-black-100);
+  color: var(--color-text-white-100);
+  transform: scale(0.38);
+  transition:
+    transform var(--motion-duration-micro) var(--motion-easing-snap),
+    background-color var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.btnWhiteDot i {
+  font-style: normal;
+  font-size: 0.72rem;
+  opacity: 0;
+  transition: opacity var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.whiteIvory:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--elevation-4);
+}
+
+.whiteIvory:hover .btnWhiteDot {
+  transform: scale(1);
+  background: var(--color-brand-blue);
+}
+
+.whiteIvory:hover .btnWhiteDot i {
+  opacity: 1;
+}
+
+.whiteIvory:hover .btnTextRoll > span:first-child {
+  transform: translateY(-115%);
+}
+
+.whiteIvory:hover .btnTextRoll > span:last-child {
+  transform: translateY(0);
+}
+
+.whiteGlass {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-static-4);
+  min-height: var(--components-button-min-height);
+  padding: var(--components-button-padding-block) var(--spacing-static-6);
+  border: var(--shape-border-width-default) solid
+    color-mix(in srgb, var(--color-text-white-100) 75%, var(--color-border-strong));
+  border-radius: var(--shape-radius-pill);
+  background: color-mix(in srgb, var(--color-text-white-100) 92%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--color-text-black-100) !important;
+  font-size: var(--typography-scale-label-font-size);
+  font-weight: var(--typography-weight-medium);
+  letter-spacing: var(--typography-scale-label-letter-spacing);
+  overflow: hidden;
+  box-shadow: var(--elevation-2);
+  transition:
+    transform var(--motion-duration-micro) var(--motion-easing-snap),
+    box-shadow var(--motion-duration-micro) var(--motion-easing-snap),
+    background-color var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.whiteGlass:hover {
+  transform: translateY(-3px);
+  background: var(--color-text-white-100);
+  box-shadow: var(--elevation-4);
+}
+
+.whiteGlass:hover .btnSheen {
+  transform: translateX(130%);
+}
+
+.whiteGlass:hover .btnTextRoll > span:first-child {
+  transform: translateY(-115%);
+}
+
+.whiteGlass:hover .btnTextRoll > span:last-child {
+  transform: translateY(0);
+}
+
+.whiteGlass:hover .btnPlainArrow {
+  transform: translateY(2px);
+}
+
+.secondaryCurtain {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-static-3);
+  min-height: var(--components-button-min-height);
+  padding: var(--components-button-padding-block) var(--spacing-static-6);
+  border: var(--shape-border-width-default) solid var(--color-border-strong);
+  border-radius: var(--components-button-radius);
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary) !important;
+  font-size: var(--typography-scale-label-font-size);
+  font-weight: var(--typography-scale-label-font-weight);
+  letter-spacing: var(--typography-scale-label-letter-spacing);
+  overflow: hidden;
+  transition:
+    transform var(--motion-duration-micro) var(--motion-easing-snap),
+    border-color var(--motion-duration-micro) var(--motion-easing-snap),
+    color var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.btnCurtainBg {
+  position: absolute;
+  inset: 0;
+  background: var(--color-action-primary-bg);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--motion-duration-micro) var(--motion-easing-snap);
+  z-index: 0;
+}
+
+.btnCurtainIndex,
+.secondaryCurtain .btnTextRoll,
+.secondaryCurtain .btnPlainArrow {
+  position: relative;
+  z-index: 1;
+}
+
+.btnCurtainIndex {
+  color: var(--color-brand-amber);
+  font-size: var(--typography-scale-timecode-font-size);
+  transition:
+    color var(--motion-duration-micro) var(--motion-easing-snap),
+    transform var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.secondaryCurtain:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-action-primary-bg);
+  color: var(--color-action-primary-text) !important;
+}
+
+.secondaryCurtain:hover .btnCurtainBg {
+  clip-path: inset(0);
+}
+
+.secondaryCurtain:hover .btnCurtainIndex {
+  color: var(--color-action-primary-text);
+  transform: translateX(-2px);
+}
+
+.secondaryCurtain:hover .btnTextRoll > span:first-child {
+  transform: translateY(-115%);
+}
+
+.secondaryCurtain:hover .btnTextRoll > span:last-child {
+  transform: translateY(0);
+}
+
+.secondaryCurtain:hover .btnPlainArrow {
+  transform: translateX(3px);
+}
+
+.editorialRule {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-static-3);
+  min-height: var(--components-button-min-height);
+  padding-block: var(--spacing-static-2);
+  color: var(--color-text-primary) !important;
+  font-size: var(--typography-scale-label-font-size);
+  font-weight: var(--typography-scale-label-font-weight);
+  letter-spacing: var(--typography-scale-label-letter-spacing);
+  transition:
+    transform var(--motion-duration-micro) var(--motion-easing-snap),
+    color var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.btnRuleLine {
+  position: absolute;
+  right: 0;
+  bottom: 0.35rem;
+  left: 0;
+  height: var(--shape-border-width-strong);
+  background: var(--color-brand-amber);
+  transform-origin: right center;
+  transition:
+    transform var(--motion-duration-micro) var(--motion-easing-snap),
+    background-color var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.editorialRule:hover {
+  color: var(--color-brand-blue) !important;
+  transform: translateY(-1px);
+}
+
+.editorialRule:hover .btnTextRoll > span:first-child {
+  transform: translateY(-115%);
+}
+
+.editorialRule:hover .btnTextRoll > span:last-child {
+  transform: translateY(0);
+}
+
+.editorialRule:hover .btnPlainArrow {
+  transform: translate(2px, -2px);
+  color: var(--color-brand-amber);
+}
+
+.editorialRule:hover .btnRuleLine {
+  background: var(--color-brand-blue);
+  transform: scaleX(0.65);
+}
+
+.focusRingActive {
+  outline: var(--accessibility-focus-outline-width) solid var(--color-action-focus-ring);
+  outline-offset: var(--spacing-static-1);
+  box-shadow: var(--components-button-focus-ring);
+}
+
+.sizeHero {
+  min-height: 3.5rem;
+  padding-inline: var(--spacing-static-8);
+  font-size: var(--typography-scale-body-sm-font-size);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btnBase,
+  .btnBase * {
+    transition-duration: var(--motion-duration-reduced) !important;
+  }
+}

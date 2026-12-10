@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
+import { PortfolioButton } from "@/components/ui/PortfolioButton";
 import styles from "./DesignSystemExperience.module.css";
 
 type Token = {
@@ -693,35 +694,24 @@ function ButtonsLab({ tokens }: { tokens: FlatToken[] }) {
           <div className={styles.capsuleStageButtons}>
             <div className={styles.btnSpecimenBlock}>
               <small>01 / CÁPSULA GRADIENTE (TEXT-ROLL + SHEEN + ORBE)</small>
-              <a
-                className={`${styles.btnCapsulePrimary} ${isHeroSize ? styles.btnSizeHero : ""}`}
+              <PortfolioButton
+                variant="capsule-primary"
+                size={isHeroSize ? "hero" : "standard"}
                 href="#gradients"
               >
-                <span className={styles.btnSheen} aria-hidden="true" />
-                <span className={styles.btnTextRoll}>
-                  <span>Ver reel completo</span>
-                  <span aria-hidden="true">Ver reel completo</span>
-                </span>
-                <span className={styles.btnCapsuleArrow} aria-hidden="true">
-                  <span>↗</span>
-                  <span>↗</span>
-                </span>
-              </a>
+                Ver reel completo
+              </PortfolioButton>
             </div>
 
             <div className={styles.btnSpecimenBlock}>
               <small>02 / HALO CÁPSULA (BORDE VIVO + CORTINA)</small>
-              <a
-                className={`${styles.btnCapsuleRing} ${isHeroSize ? styles.btnSizeHero : ""}`}
+              <PortfolioButton
+                variant="capsule-ring"
+                size={isHeroSize ? "hero" : "standard"}
                 href="#type"
               >
-                <span className={styles.btnRingCurtain} aria-hidden="true" />
-                <span className={styles.btnTextRoll}>
-                  <span>Explorar proyectos</span>
-                  <span aria-hidden="true">Explorar proyectos</span>
-                </span>
-                <span className={styles.btnRingDot} aria-hidden="true" />
-              </a>
+                Explorar proyectos
+              </PortfolioButton>
             </div>
           </div>
 
@@ -738,33 +728,24 @@ function ButtonsLab({ tokens }: { tokens: FlatToken[] }) {
           <div className={styles.whiteStageBody}>
             <div className={styles.btnSpecimenBlock}>
               <small>03 / WHITE IVORY (EXPANSIÓN DE PUNTO + ROLL)</small>
-              <a
-                className={`${styles.btnWhiteIvory} ${isHeroSize ? styles.btnSizeHero : ""}`}
+              <PortfolioButton
+                variant="white-ivory"
+                size={isHeroSize ? "hero" : "standard"}
                 href="#foundations"
               >
-                <span className={styles.btnWhiteDot} aria-hidden="true">
-                  <i>↗</i>
-                </span>
-                <span className={styles.btnTextRoll}>
-                  <span>Agendar edición</span>
-                  <span aria-hidden="true">Agendar edición</span>
-                </span>
-              </a>
+                Agendar edición
+              </PortfolioButton>
             </div>
 
             <div className={styles.btnSpecimenBlock}>
               <small>04 / WHITE GLASS (REFLEJO ESPECULAR + ELEVACIÓN)</small>
-              <a
-                className={`${styles.btnWhiteGlass} ${isHeroSize ? styles.btnSizeHero : ""}`}
+              <PortfolioButton
+                variant="white-glass"
+                size={isHeroSize ? "hero" : "standard"}
                 href="#motion"
               >
-                <span className={styles.btnSheen} aria-hidden="true" />
-                <span className={styles.btnTextRoll}>
-                  <span>Descargar dossier</span>
-                  <span aria-hidden="true">Descargar dossier</span>
-                </span>
-                <span className={styles.btnPlainArrow} aria-hidden="true">↓</span>
-              </a>
+                Descargar dossier
+              </PortfolioButton>
             </div>
           </div>
           <small className={styles.whiteStageNote}>
@@ -776,46 +757,38 @@ function ButtonsLab({ tokens }: { tokens: FlatToken[] }) {
       <div className={styles.secondaryButtonsGrid}>
         <article className={styles.secondaryBtnCard}>
           <small>05 / SECUNDARIO · CORTINA COBALT (CLIP-PATH)</small>
-          <a
-            className={`${styles.btnSecondaryCurtain} ${isHeroSize ? styles.btnSizeHero : ""}`}
+          <PortfolioButton
+            variant="secondary-curtain"
+            size={isHeroSize ? "hero" : "standard"}
             href="#color"
+            indexTag="01"
           >
-            <span className={styles.btnCurtainBg} aria-hidden="true" />
-            <span className={styles.btnCurtainIndex}>01</span>
-            <span className={styles.btnTextRoll}>
-              <span>Ver ficha técnica</span>
-              <span aria-hidden="true">Ver ficha técnica</span>
-            </span>
-            <span className={styles.btnPlainArrow} aria-hidden="true">→</span>
-          </a>
+            Ver ficha técnica
+          </PortfolioButton>
         </article>
 
         <article className={styles.secondaryBtnCard}>
           <small>06 / SECUNDARIO · TRAZO EDITORIAL (RULE SWAP)</small>
-          <a
-            className={`${styles.btnEditorialRule} ${isHeroSize ? styles.btnSizeHero : ""}`}
+          <PortfolioButton
+            variant="editorial-rule"
+            size={isHeroSize ? "hero" : "standard"}
             href="#accessibility"
           >
-            <span className={styles.btnTextRoll}>
-              <span>Créditos &amp; equipo</span>
-              <span aria-hidden="true">Créditos &amp; equipo</span>
-            </span>
-            <span className={styles.btnPlainArrow} aria-hidden="true">↗</span>
-            <span className={styles.btnRuleLine} aria-hidden="true" />
-          </a>
+            Créditos &amp; equipo
+          </PortfolioButton>
         </article>
 
         <article className={styles.secondaryBtnCard}>
           <small>07 / FOCO TECLADO ({getVal(a11yTokens, "focus-outline-width")} · 3PX)</small>
-          <a
-            className={`${styles.btnWhiteIvory} ${styles.btnFocusRingActive} ${isHeroSize ? styles.btnSizeHero : ""}`}
+          <PortfolioButton
+            variant="white-ivory"
+            size={isHeroSize ? "hero" : "standard"}
+            arrow="↵"
+            focusRingPreview
             href="#buttons"
           >
-            <span className={styles.btnWhiteDot} aria-hidden="true">
-              <i>↵</i>
-            </span>
-            <span>Foco visible</span>
-          </a>
+            Foco visible
+          </PortfolioButton>
         </article>
       </div>
     </div>

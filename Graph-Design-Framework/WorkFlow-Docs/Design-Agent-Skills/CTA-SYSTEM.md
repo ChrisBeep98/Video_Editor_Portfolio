@@ -1,23 +1,26 @@
 ---
 name: CTA System
-description: Sistema de CTAs de las páginas de producto de portfolio — componentes PrimaryCta/SecondaryCta, reglas de label (≤3 palabras, un verbo por CTA), estrategia de colocación por sección y reglas de motion. Cargar al añadir, mover o renombrar cualquier botón.
+description: Sistema de CTAs del portfolio — componente PortfolioButton (6 variantes aprobadas), reglas de label (≤3 palabras, un verbo por CTA), estrategia de colocación por sección y reglas de motion. Cargar al añadir, mover o renombrar cualquier botón.
 ---
 
 # 🎯 CTA SYSTEM
 
-Código vivo: `portfolio app/src/components/ui/Button.tsx` (fuente única: `Button` + `IconButton`) y, encima, `project-page/cta/{PrimaryCta,SecondaryCta}.tsx` (envoltorios finos que abren el modal de login: lo que cambia es el label).
+Código vivo: `portfolio-app/src/components/ui/PortfolioButton.tsx` (+ `PortfolioButton.module.css`), visualizado en `/design-system` (`06 — Botones`). Usa directamente los tokens de `globals.css` (`--motion-duration-micro`, `--motion-easing-snap`, `--gradient-mask-capsule`, `--components-button-*`, `--accessibility-focus-outline-width`).
 
-> **Forma (2026-10-16):** los botones ya NO son píldoras: son rectángulos de **10px** (`rounded-button`) con la burbuja interior de 6px (`rounded-button-inner`). Ambos son tokens de `globals.css`. Nunca `rounded-full` en un botón; se importa el componente.
+> **Forma aprobada:** los botones principales y la serie blanca usan cápsula (`--shape-radius-pill`) con text-roll, sheen o expansión de orbe; `secondary-curtain` usa `--components-button-radius` (`10px`) con cortina cobalt por `clip-path`, y `editorial-rule` usa trazo editorial sin caja. Nunca estilos de botón sueltos en una sección: se importa `PortfolioButton`.
 
-## 1 · Los dos componentes (no inventar un tercero)
+## 1 · Variantes de `PortfolioButton` (no inventar variantes paralelas)
 
-| | `PrimaryCta` | `SecondaryCta` |
+| Variante | Aspecto & Motion | Uso recomendado |
 |:--|:--|:--|
-| Aspecto | rectángulo azul `brand-blue` + flecha en burbuja blanca con swap diagonal al hover | rectángulo con borde + flecha en burbuja |
-| Tonos | uno | `tone="dark"` (cristal blanco sobre imagen/oscuro) · `tone="light"` (superficie DS bimodal, burbuja azul) · `lite` = sin backdrop-filter (capas que se escalan en móvil) |
-| Uso | momentos grandes: Hero, titulares de secciones de valor, cierre | contextual, dentro de un visual (ej. sobre la imagen de Contactos) |
+| `capsule-primary` | Píldora con `--gradient-mask-capsule` (o `--active-btn-gradient`), sheen, text-roll e icono en orbe oscuro (`↗`) | CTA principal: Hero reel, cierre de conversión |
+| `capsule-ring` | Borde vivo en gradiente sobre superficie del tema + cortina inferior al hover | CTA primario alternativo / explorar proyectos |
+| `white-ivory` | Píldora blanca `white-100 / black-100` con expansión de punto a azul cobalt | Sobre fondos oscuros de proyección o video |
+| `white-glass` | Píldora blanca translúcida con blur, sheen especular y flecha (`↓`) | Acciones sobre media / descargas |
+| `secondary-curtain` | Contorno `10px` (`--components-button-radius`), índice numérico e infill cobalt horizontal | Navegación secundaria, fichas técnicas |
+| `editorial-rule` | Enlace con subrayado ámbar que rota a azul (`scaleX`) + text-roll | Créditos, equipo, enlaces editoriales |
 
-Nunca estilos de botón sueltos en una sección: se importa el componente. El Hero usa el mismo `PrimaryCta` (extraído de él, apariencia idéntica).
+Soporta `size="standard"` (`44px` mín.) y `size="hero"` (`3.5rem`), `gradient`, `indexTag`, `arrow` y `focusRingPreview` (contorno `3px`).
 
 ## 2 · Reglas de label (el usuario las corrigió en vivo)
 
@@ -27,15 +30,15 @@ Nunca estilos de botón sueltos en una sección: se importa el componente. El He
 4. Nunca la palabra **"oportunidad/opportunity"** en marketing.
 5. ES e EN con la misma intención, cada uno natural en su idioma.
 
-Set vigente en `/project-page`:
-| Sección | ES | EN | Tipo |
-|:--|:--|:--|:--|
-| Hero | Abre tu centro de control | Open your control center | Primario |
-| Contactos | Conecta tus fuentes | Connect your sources | Secundario (dark) |
-| Seguimiento | Ordena tu seguimiento | Organize follow-ups | Primario, bajo el titular |
-| Conversaciones | Centraliza todo | Centralize it all | Primario, bajo el titular |
-| Métricas | Ve tus números | See live numbers | Primario, bajo titular + rayita azul |
-| Cierre | Entra a GO CRM | Open GO CRM | Primario final |
+Set de especímenes en `/design-system` (`06 — Botones`, placeholders visuales; reemplazar por copy real aprobado del portfolio al construir secciones):
+| Variante | Label de muestra | Uso visual |
+|:--|:--|:--|
+| `capsule-primary` | Ver reel completo | Hero / acción principal |
+| `capsule-ring` | Explorar proyectos | Acción principal secundaria |
+| `white-ivory` | Agendar edición | Contraste luminoso sobre teatro oscuro |
+| `white-glass` | Descargar dossier | Acción secundaria sobre media |
+| `secondary-curtain` | Ver ficha técnica | Navegación contextual con índice |
+| `editorial-rule` | Créditos & equipo | Enlace editorial / metadatos |
 
 ## 3 · Estrategia de colocación
 

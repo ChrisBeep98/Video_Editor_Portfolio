@@ -14,13 +14,14 @@ const harmera = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Video Editor Portfolio",
-  description: "Portfolio de edición de video.",
+  title: "Christian Sandoval — Independent Video Editor",
+  description:
+    "Corporate films, brand stories and short-form content crafted through precise editing and cinematic visual storytelling.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="en">
       <body className={harmera.variable}>
         <SmoothScrollProvider />
         {children}
