@@ -1,6 +1,4 @@
-"use client";
-
-import { TextLiveEditor, useLiveEditor } from "@/components/utils/LiveEditor";
+import type { CSSProperties } from "react";
 import styles from "./HeroSection.module.css";
 
 interface HeroHeadlineProps {
@@ -11,14 +9,16 @@ interface HeroHeadlineProps {
  * Full-width bottom monumental display title anchored across the 12-column baseline.
  */
 export function HeroHeadline({ text }: HeroHeadlineProps) {
-  const { state } = useLiveEditor();
-  const displayText = state.section.headlineText || text;
-
   return (
-    <TextLiveEditor id="headline" as="h1" className={styles.headlineTitle}>
+    <h1 className={styles.headlineTitle}>
       <span className={styles.headlineLineTrack}>
-        <span className={styles.headlineLineInner}>{displayText}</span>
+        <span
+          className={styles.headlineBlockInner}
+          style={{ "--enter-delay": "1100ms" } as CSSProperties}
+        >
+          {text}
+        </span>
       </span>
-    </TextLiveEditor>
+    </h1>
   );
 }

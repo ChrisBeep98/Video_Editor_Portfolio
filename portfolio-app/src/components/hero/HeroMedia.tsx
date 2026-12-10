@@ -1,7 +1,4 @@
-"use client";
-
 import Image from "next/image";
-import { useLiveEditor } from "@/components/utils/LiveEditor";
 import styles from "./HeroSection.module.css";
 
 interface HeroMediaProps {
@@ -9,56 +6,50 @@ interface HeroMediaProps {
   alt: string;
   poster?: string;
   type?: "image" | "video";
+  latentActive?: boolean;
 }
 
 /**
- * Full-bleed edge-to-edge cinematic background media layer prepared for animated GIF or video playback.
+ * Full-bleed edge-to-edge cinematic background media layer prepared for still, GIF, or video playback.
  */
 export function HeroMedia({
   src,
   alt,
   poster,
   type = "image",
+  latentActive = true,
 }: HeroMediaProps) {
-  const { state } = useLiveEditor();
-  const s = state.section;
-
-  const activeSrc = s.mediaSrc || src;
-  const activeType = s.mediaSourceType || type;
-
-  const mediaStyle = {
-    objectPosition: `${s.mediaObjectX}% ${s.mediaObjectY}%`,
-    transform: `scale(${s.mediaScale})`,
-    filter: `brightness(${s.mediaBrightness}) contrast(${s.mediaContrast}) saturate(${s.mediaSaturate})`,
-  };
-
   return (
     <div className={styles.mediaBackdrop}>
-      {activeType === "video" ? (
-        <video
-          className={styles.mediaElement}
-          style={mediaStyle}
-          src={activeSrc}
-          poster={poster}
-          autoPlay
-          loop
-          muted
-          playsInline
-          aria-label={alt}
-        />
-      ) : (
-        <Image
-          src={activeSrc}
-          alt={alt}
-          fill
-          priority
-          unoptimized
-          sizes="100vw"
-          className={styles.mediaElement}
-          style={mediaStyle}
-        />
-      )}
+      <div
+        className={styles.mediaFrame}
+        data-latent-active={latentActive ? "true" : "false"}
+      >
+        {type === "video" ? (
+          <video
+            className={styles.mediaElement}
+            src={src}
+            poster={poster}
+            autoPlay
+            loop
+            muted
+            playsInline
+            aria-label={alt}
+          />
+        ) : (
+          <Image
+            src={src}
+            alt={alt}
+            fill
+            priority
+            unoptimized
+            sizes="100vw"
+            className={styles.mediaElement}
+          />
+        )}
+      </div>
 
+      <div className={styles.mediaShutterVeil} aria-hidden="true" />
       <div className={styles.mediaScrim} aria-hidden="true" />
       <div className={styles.mediaTopVignette} aria-hidden="true" />
       <div className={styles.mediaBottomVignette} aria-hidden="true" />

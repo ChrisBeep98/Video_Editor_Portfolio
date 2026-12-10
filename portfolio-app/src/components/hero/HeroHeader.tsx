@@ -1,7 +1,5 @@
-"use client";
-
+import type { CSSProperties } from "react";
 import { PortfolioButton } from "@/components/ui/PortfolioButton";
-import { TextLiveEditor, useLiveEditor } from "@/components/utils/LiveEditor";
 import type { HeroNavItem } from "./hero-content";
 import styles from "./HeroSection.module.css";
 
@@ -21,48 +19,58 @@ export function HeroHeader({
   ctaLabel,
   ctaHref,
 }: HeroHeaderProps) {
-  const { state } = useLiveEditor();
-  const s = state.section;
-
   return (
-    <header
-      className={[
-        styles.headerBar,
-        s.showHeaderDivider ? styles.headerBarDivider : "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    >
+    <header className={styles.headerBar}>
       <div className={styles.wordmarkSlot}>
         <a href="#top" className={styles.wordmarkLink}>
-          <TextLiveEditor id="wordmark">
-            {s.wordmarkText || wordmark}
-          </TextLiveEditor>
+          <span className={styles.textBirthTrack}>
+            <span
+              className={styles.textBirthTilt}
+              style={{ "--enter-delay": "1420ms" } as CSSProperties}
+            >
+              {wordmark}
+            </span>
+          </span>
         </a>
       </div>
 
-      <nav className={styles.navSlot} aria-label="Main navigation">
-        {nav.map((item) => (
-          <a key={item.label} href={item.href} className={styles.navLink}>
-            <span className={styles.navTextTrack}>
-              <span>{item.label}</span>
-              <span aria-hidden="true">{item.label}</span>
-            </span>
-            <span className={styles.navIndex}>{item.index}</span>
-          </a>
+      <nav className={styles.navSlot} aria-label="Navegación principal">
+        {nav.map((item, index) => (
+          <span key={item.label} className={styles.navItemMask}>
+            <a
+              href={item.href}
+              className={styles.navLink}
+              style={
+                {
+                  "--enter-delay": `${1520 + index * 95}ms`,
+                } as CSSProperties
+              }
+            >
+              <span className={styles.navTextTrack}>
+                <span>{item.label}</span>
+                <span aria-hidden="true">{item.label}</span>
+              </span>
+              <span className={styles.navIndex}>{item.index}</span>
+            </a>
+          </span>
         ))}
       </nav>
 
       <div className={styles.rightMetaSlot}>
-        <PortfolioButton
-          variant={s.ctaVariant}
-          size="standard"
-          gradient={s.ctaGradient}
-          href={ctaHref}
-          className={styles.headerCapsuleBtn}
+        <div
+          className={styles.ctaMotionSlot}
+          style={{ "--enter-delay": "1900ms" } as CSSProperties}
         >
-          {s.ctaText || ctaLabel}
-        </PortfolioButton>
+          <PortfolioButton
+            variant="capsule-primary"
+            size="standard"
+            gradient="var(--gradient-mask-capsule)"
+            href={ctaHref}
+            className={styles.headerCapsuleBtn}
+          >
+            {ctaLabel}
+          </PortfolioButton>
+        </div>
       </div>
     </header>
   );

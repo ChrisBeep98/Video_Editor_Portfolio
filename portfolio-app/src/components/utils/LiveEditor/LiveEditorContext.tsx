@@ -143,7 +143,7 @@ export interface LiveEditorState {
   cards: Record<string, CardConfig>;
 }
 
-const STORAGE_KEY = "portfolio-hero-live-editor-v10";
+const STORAGE_KEY = "portfolio-hero-live-editor-v15";
 
 export const DEFAULT_LIVE_STATE: LiveEditorState = {
   section: {
@@ -151,9 +151,9 @@ export const DEFAULT_LIVE_STATE: LiveEditorState = {
     surfacePreset: "ds-dark",
     gridOverlayMode: "rails-5",
     gutterToken: "gutter-sm",
-    marginDesktop: 32,
-    marginLaptop: 28,
-    marginMobile: 16,
+    marginDesktop: 44,
+    marginLaptop: 36,
+    marginMobile: 18,
     columnGap: 16,
     fullWidth: true,
     maxWidth: 1920,

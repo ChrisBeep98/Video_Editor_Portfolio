@@ -1,6 +1,4 @@
-"use client";
-
-import { TextLiveEditor, useLiveEditor } from "@/components/utils/LiveEditor";
+import type { CSSProperties } from "react";
 import styles from "./HeroSection.module.css";
 
 interface HeroTimelineProps {
@@ -17,8 +15,6 @@ export function HeroTimeline({
   recLabel,
   latentActive,
 }: HeroTimelineProps) {
-  const { state } = useLiveEditor();
-
   return (
     <div className={styles.timelineHeaderWrap}>
       <div className={styles.ticksTrack} data-hero-ticks>
@@ -34,22 +30,36 @@ export function HeroTimeline({
                 .filter(Boolean)
                 .join(" ")}
             >
-              <TextLiveEditor id="timecode">{tick}</TextLiveEditor>
+              <span className={styles.textBirthTrack}>
+                <span
+                  className={styles.textBirthClean}
+                  style={
+                    {
+                      "--enter-delay": `${740 + index * 85}ms`,
+                    } as CSSProperties
+                  }
+                >
+                  {tick}
+                </span>
+              </span>
             </span>
           );
         })}
       </div>
 
-      {state.section.showTechMarkers && (
-        <div className={styles.recStatus}>
+      <div className={styles.recStatusMask}>
+        <div
+          className={styles.recStatus}
+          style={{ "--enter-delay": "1140ms" } as CSSProperties}
+        >
           <span
             className={styles.recDot}
             data-latent-active={latentActive ? "true" : "false"}
             aria-hidden="true"
           />
-          <TextLiveEditor id="timecode">{recLabel}</TextLiveEditor>
+          <span>{recLabel}</span>
         </div>
-      )}
+      </div>
     </div>
   );
 }

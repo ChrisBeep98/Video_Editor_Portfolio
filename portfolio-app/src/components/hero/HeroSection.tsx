@@ -1,11 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  GridLiveEditor,
-  LiveEditorCopier,
-  SectionLiveEditor,
-} from "@/components/utils/LiveEditor";
 import { HERO_CONTENT, type HeroContent } from "./hero-content";
 import { HeroDescription } from "./HeroDescription";
 import { HeroGridOverlay } from "./HeroGridOverlay";
@@ -36,7 +31,10 @@ export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
       if (!ticksEl) return;
       const containerRect = node.getBoundingClientRect();
       const ticksRect = ticksEl.getBoundingClientRect();
-      const topOffset = Math.max(0, Math.round(ticksRect.bottom - containerRect.top + 6));
+      const topOffset = Math.max(
+        0,
+        Math.round(ticksRect.bottom - containerRect.top + 6)
+      );
       node.style.setProperty("--hero-rails-top", `${topOffset}px`);
     };
 
@@ -67,59 +65,44 @@ export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
   }, []);
 
   return (
-    <SectionLiveEditor
-      id="hero-section"
-      as="section"
-      className={styles.heroSection}
-    >
+    <section className={styles.heroSection} data-theme="dark">
       <HeroMedia
         src={content.media.src}
         alt={content.media.alt}
         poster={content.media.poster}
         type={content.media.type}
+        latentActive={latentActive}
       />
 
       <div id="top" ref={heroRef} className={styles.heroContainer}>
         <HeroGridOverlay />
 
-        <GridLiveEditor
-          id="header"
-          className={[styles.slot, styles.slotHeader].join(" ")}
-        >
+        <div className={styles.slotHeader}>
           <HeroHeader
             wordmark={content.wordmark}
             nav={content.nav}
             ctaLabel={content.headerCta.label}
             ctaHref={content.headerCta.href}
           />
-        </GridLiveEditor>
+        </div>
 
-        <GridLiveEditor
-          id="timeline"
-          className={[styles.slot, styles.slotTimeline].join(" ")}
-        >
+        <div className={styles.slotTimeline}>
           <HeroTimeline
             ticks={content.timelineTicks}
             recLabel={content.timecodeRec}
             latentActive={latentActive}
           />
-        </GridLiveEditor>
+        </div>
 
-        <GridLiveEditor
-          id="services"
-          className={[styles.slot, styles.slotServices].join(" ")}
-        >
+        <div className={styles.slotServices}>
           <HeroServices
             label={content.servicesLabel}
             services={content.services}
             reelMeta={content.reelMeta}
           />
-        </GridLiveEditor>
+        </div>
 
-        <GridLiveEditor
-          id="description"
-          className={[styles.slot, styles.slotDescription].join(" ")}
-        >
+        <div className={styles.slotDescription}>
           <HeroDescription
             introTitle={content.introCard.title}
             introSubtitle={content.introCard.subtitle}
@@ -127,18 +110,14 @@ export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
             mediaSrc={content.media.src}
             mediaType={content.media.type}
             segments={content.supportingSegments}
+            latentActive={latentActive}
           />
-        </GridLiveEditor>
+        </div>
 
-        <GridLiveEditor
-          id="headline"
-          className={[styles.slot, styles.slotHeadline].join(" ")}
-        >
+        <div className={styles.slotHeadline}>
           <HeroHeadline text={content.headlineText} />
-        </GridLiveEditor>
+        </div>
       </div>
-
-      <LiveEditorCopier />
-    </SectionLiveEditor>
+    </section>
   );
 }

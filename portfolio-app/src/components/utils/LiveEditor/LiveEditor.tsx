@@ -441,7 +441,7 @@ export function LiveEditorCopier() {
     s.gutterToken === "gutter-xs"
       ? Math.round(Math.min(16, Math.max(12, viewportInfo.width * 0.01)))
       : s.gutterToken === "gutter-sm"
-        ? Math.round(Math.min(32, Math.max(16, viewportInfo.width * 0.04)))
+        ? Math.round(Math.min(44, Math.max(18, viewportInfo.width * 0.032)))
         : s.gutterToken === "gutter-md"
           ? Math.round(Math.min(64, Math.max(20, viewportInfo.width * 0.05)))
           : s.gutterToken === "gutter-lg"
@@ -622,7 +622,7 @@ export function LiveEditorCopier() {
                       }
                     >
                       <option value="gutter-xs">gutter-xs (12px – 16px)</option>
-                      <option value="gutter-sm">gutter-sm (16px – 32px)</option>
+                      <option value="gutter-sm">gutter-sm (18px – 44px)</option>
                       <option value="gutter-md">gutter-md (20px – 64px)</option>
                       <option value="gutter-lg">gutter-lg (24px – 104px)</option>
                       <option value="custom">Manual (px)</option>

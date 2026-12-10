@@ -1,12 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import Image from "next/image";
-import {
-  CardLiveEditor,
-  TextLiveEditor,
-  useLiveEditor,
-} from "@/components/utils/LiveEditor";
 import type { HeroCopySegment } from "./hero-content";
 import styles from "./HeroSection.module.css";
 
@@ -17,6 +12,15 @@ interface HeroDescriptionProps {
   mediaSrc: string;
   mediaType: "image" | "video";
   segments: HeroCopySegment[];
+  latentActive: boolean;
+}
+
+interface CopyToken {
+  key: string;
+  text: string;
+  isSpace: boolean;
+  highlight?: boolean;
+  wordIndex: number;
 }
 
 /**
@@ -29,56 +33,117 @@ export function HeroDescription({
   mediaSrc,
   mediaType,
   segments,
+  latentActive,
 }: HeroDescriptionProps) {
-  const { state } = useLiveEditor();
   const [reelOpen, setReelOpen] = useState(false);
-  const activeThumbSrc = state.section.introThumbSrc || introThumbSrc;
+
+  const copyTokens = useMemo<CopyToken[]>(() => {
+    let wordCounter = 0;
+    return segments.flatMap((segment, segIndex) =>
+      segment.text
+        .split(/(\s+)/)
+        .filter(Boolean)
+        .map((token, tokIndex) => {
+          const isSpace = /^\s+$/.test(token);
+          const wordIndex = isSpace ? -1 : wordCounter++;
+          return {
+            key: `${segIndex}-${tokIndex}`,
+            text: token,
+            isSpace,
+            highlight: segment.highlight,
+            wordIndex,
+          };
+        })
+    );
+  }, [segments]);
 
   return (
     <div className={styles.supportBlock}>
-      {state.section.showIntroCard && (
-        <CardLiveEditor id="introCard" className={styles.introCard}>
-          <div className={styles.introThumbWrap}>
-            <Image
-              src={activeThumbSrc}
-              alt="Christian Sandoval reel preview"
-              fill
-              unoptimized
-              sizes="220px"
-              className={styles.introThumb}
-            />
-          </div>
-          <div className={styles.introCardFooter}>
-            <div className={styles.introCardText}>
-              <span className={styles.introCardTitle}>{introTitle}</span>
-              <span className={styles.introCardSub}>{introSubtitle}</span>
-            </div>
-            <button
-              type="button"
-              className={styles.playCircle}
-              onClick={() => setReelOpen(true)}
-              aria-label="Reproducir reel de presentación"
-            >
-              ▶
-            </button>
-          </div>
-        </CardLiveEditor>
-      )}
-
-      <TextLiveEditor
-        id="descriptionBody"
-        as="p"
-        className={styles.supportCopy}
+      <div
+        className={styles.introCardRise}
+        style={{ "--enter-delay": "1980ms" } as CSSProperties}
       >
-        {segments.map((segment, index) => (
-          <span
-            key={index}
-            className={segment.highlight ? styles.copyHighlight : undefined}
-          >
-            {segment.text}
-          </span>
-        ))}
-      </TextLiveEditor>
+        <div
+          className={styles.introCardFloat}
+          data-latent-active={latentActive ? "true" : "false"}
+        >
+          <div className={styles.introCard}>
+            <div
+              className={styles.introThumbWrap}
+              style={{ "--enter-delay": "2240ms" } as CSSProperties}
+            >
+              <Image
+                src={introThumbSrc}
+                alt="Christian Sandoval reel preview"
+                fill
+                unoptimized
+                sizes="220px"
+                className={styles.introThumb}
+                style={{ "--enter-delay": "2240ms" } as CSSProperties}
+              />
+            </div>
+            <div className={styles.introCardFooter}>
+              <div className={styles.introCardText}>
+                <span className={styles.introLineMask}>
+                  <span
+                    className={`${styles.introCardTitle} ${styles.introLineInner}`}
+                    style={{ "--enter-delay": "2460ms" } as CSSProperties}
+                  >
+                    {introTitle}
+                  </span>
+                </span>
+                <span className={styles.introLineMask}>
+                  <span
+                    className={`${styles.introCardSub} ${styles.introLineInner}`}
+                    style={{ "--enter-delay": "2580ms" } as CSSProperties}
+                  >
+                    {introSubtitle}
+                  </span>
+                </span>
+              </div>
+              <span
+                className={styles.playCircleSlot}
+                style={{ "--enter-delay": "2700ms" } as CSSProperties}
+              >
+                <button
+                  type="button"
+                  className={styles.playCircle}
+                  onClick={() => setReelOpen(true)}
+                  aria-label="Reproducir reel de presentación"
+                >
+                  ▶
+                </button>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p className={styles.supportCopy}>
+        {copyTokens.map((tok) =>
+          tok.isSpace ? (
+            <span key={tok.key}>{tok.text}</span>
+          ) : (
+            <span key={tok.key} className={styles.copyWordMask}>
+              <span
+                className={[
+                  styles.copyWordInner,
+                  tok.highlight ? styles.copyHighlight : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                style={
+                  {
+                    "--enter-delay": `${2280 + tok.wordIndex * 42}ms`,
+                  } as CSSProperties
+                }
+              >
+                {tok.text}
+              </span>
+            </span>
+          )
+        )}
+      </p>
 
       {reelOpen && (
         <div
@@ -99,23 +164,23 @@ export function HeroDescription({
             >
               CERRAR ✕
             </button>
-            {(state.section.mediaSourceType || mediaType) === "video" ? (
+            {mediaType === "video" ? (
               <video
-                src={state.section.mediaSrc || mediaSrc}
+                src={mediaSrc}
                 controls
                 autoPlay
                 loop
                 playsInline
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                className={styles.reelModalVideo}
               />
             ) : (
               <Image
-                src={activeThumbSrc}
+                src={introThumbSrc}
                 alt="Reel animado de presentación"
                 fill
                 unoptimized
                 sizes="(max-width: 920px) 100vw, 920px"
-                style={{ objectFit: "cover" }}
+                className={styles.reelModalMedia}
               />
             )}
           </div>

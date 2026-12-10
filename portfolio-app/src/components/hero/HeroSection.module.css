@@ -1,9 +1,10 @@
 .heroSection {
   position: relative;
-  min-height: var(--hero-min-height, 100svh);
-  background: var(--hero-bg, var(--color-surface-bg-base));
-  color: var(--hero-ink, var(--color-text-primary));
-  --color-bg-primary: var(--hero-bg, var(--color-surface-bg-base));
+  min-height: 100svh;
+  background: var(--color-surface-bg-base);
+  color: var(--color-text-primary);
+  --color-bg-primary: var(--color-surface-bg-base);
+  --ease-awwwards: cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
   transition:
     background-color var(--motion-duration-micro) var(--motion-easing-snap),
@@ -17,14 +18,36 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  clip-path: inset(0 0 0 0);
-  animation: curtainUnveil var(--motion-duration-base) var(--motion-easing-standard) both;
+  animation: heroCurtainGate 1250ms cubic-bezier(0.77, 0, 0.175, 1) 0ms both;
+}
+
+.mediaFrame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: heroMediaZoom 2100ms var(--ease-awwwards) 0ms both;
+}
+
+.mediaFrame[data-latent-active="true"] {
+  animation:
+    heroMediaZoom 2100ms var(--ease-awwwards) 0ms both,
+    heroMediaBreath 10s ease-in-out 2500ms infinite;
+}
+
+.mediaShutterVeil {
+  position: absolute;
+  inset: 0;
+  background-color: #060a11;
+  pointer-events: none;
+  animation: heroExposurePull 1800ms var(--ease-awwwards) 100ms both;
 }
 
 .mediaElement {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 44%;
+  filter: brightness(0.96) contrast(1.06) saturate(1.04);
   display: block;
   user-select: none;
   transition:
@@ -36,56 +59,50 @@
   position: absolute;
   inset: 0;
   background-color: #060a11;
-  opacity: var(--hero-media-scrim, 0.22);
+  opacity: 0.18;
   pointer-events: none;
+  animation: heroScrimSettle 900ms var(--ease-awwwards) 150ms both;
 }
 
 .mediaTopVignette {
   position: absolute;
   inset: 0 0 auto 0;
   height: 34%;
-  background: linear-gradient(
-    to bottom,
-    rgb(6 10 17 / var(--hero-vignette-top, 0.56)) 0%,
-    transparent 100%
-  );
+  background: linear-gradient(to bottom, rgb(6 10 17 / 0.52) 0%, transparent 100%);
   pointer-events: none;
+  animation: heroVignetteSettle 900ms var(--ease-awwwards) 150ms both;
 }
 
 .mediaBottomVignette {
   position: absolute;
   inset: auto 0 0 0;
   height: 44%;
-  background: linear-gradient(
-    to top,
-    rgb(6 10 17 / var(--hero-vignette-bottom, 0.62)) 0%,
-    transparent 100%
-  );
+  background: linear-gradient(to top, rgb(6 10 17 / 0.58) 0%, transparent 100%);
   pointer-events: none;
+  animation: heroVignetteSettle 900ms var(--ease-awwwards) 150ms both;
 }
 
 .heroContainer {
   position: relative;
   z-index: 4;
   width: 100%;
-  max-width: var(--hero-max-width, none);
-  min-height: var(--hero-min-height, 100svh);
+  min-height: 100svh;
   margin-inline: auto;
-  padding-inline: var(--hero-margin-desktop, 16px);
-  padding-top: var(--hero-pad-top, 22px);
-  padding-bottom: var(--hero-pad-bottom, 24px);
+  padding-inline: var(--spacing-fluid-gutter-sm);
+  padding-top: 22px;
+  padding-bottom: 20px;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   grid-template-rows: auto auto minmax(180px, 1fr) auto;
-  column-gap: var(--hero-col-gap, 20px);
-  row-gap: var(--hero-row-gap, 12px);
+  column-gap: var(--spacing-static-4);
+  row-gap: var(--spacing-static-3);
 }
 
-/* Technical Overlay Rails & 12-Col Debug Grid */
+/* Technical 5-Rail Timeline Overlay */
 .gridOverlay {
   position: absolute;
   inset: 0;
-  padding-inline: var(--hero-margin-desktop, 16px);
+  padding-inline: var(--spacing-fluid-gutter-sm);
   pointer-events: none;
   z-index: 2;
 }
@@ -101,11 +118,44 @@
 .railCell {
   position: relative;
   height: 100%;
-  border-inline-start: 1px solid var(--hero-line, rgb(255 255 255 / 0.1));
 }
 
-.railCellLast {
-  border-inline-end: 1px solid var(--hero-line, rgb(255 255 255 / 0.1));
+.railLineTrack,
+.railLineTrackEnd {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  overflow: hidden;
+}
+
+.railLineTrack {
+  left: 0;
+}
+
+.railLineTrackEnd {
+  right: 0;
+}
+
+.railLine {
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.12);
+  transform-origin: top center;
+  animation: heroRailDraw 1100ms var(--motion-easing-in-out) var(--enter-delay, 180ms) both;
+}
+
+.railLaser {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgb(145 174 255 / 0.65) 78%,
+    rgb(242 204 92 / 0.92) 96%,
+    transparent 100%
+  );
+  animation: heroRailLaser 1150ms var(--motion-easing-in-out) var(--enter-delay, 180ms) both;
 }
 
 .railPlusA,
@@ -115,8 +165,9 @@
   font-family: var(--typography-family-data);
   font-size: 10px;
   line-height: 1;
-  color: var(--hero-ink-muted, var(--color-text-muted));
+  color: var(--color-text-muted);
   opacity: 0.45;
+  animation: heroPlusSnap 450ms var(--motion-easing-snap) var(--enter-delay, 600ms) both;
 }
 
 .railPlusA {
@@ -127,66 +178,144 @@
   top: 62%;
 }
 
-.debugColsLayer {
-  position: absolute;
-  inset: 0;
-  padding-inline: var(--hero-margin-desktop, 16px);
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--hero-col-gap, 20px);
-}
-
-.gridColumn {
-  position: relative;
-  height: 100%;
-  border-inline-start: 1px solid var(--hero-line, rgb(255 255 255 / 0.1));
-}
-
-.gridColumnLast {
-  border-inline-end: 1px solid var(--hero-line, rgb(255 255 255 / 0.1));
-}
-
-.gridColumnDebug {
-  background: rgb(145 174 255 / 0.06);
-  border-inline-start: 1px dashed rgb(145 174 255 / 0.34);
-  border-inline-end: 1px dashed rgb(145 174 255 / 0.2);
-}
-
-.colIndexTag {
-  position: absolute;
-  top: 6px;
-  left: 5px;
-  font-family: var(--typography-family-data);
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  color: var(--color-brand-yellow);
-  opacity: 0.9;
-}
-
-/* Shared Grid Slot Rules */
-.slot {
+/* Static Grid Slots */
+.slotHeader {
   min-width: 0;
-  grid-column: var(--grid-col-start, 1) / span var(--grid-col-span, 12);
-  grid-row: var(--grid-row-start, auto) / span var(--grid-row-span, 1);
-  align-self: var(--grid-align, stretch);
-  justify-self: var(--grid-justify, stretch);
-  transform: translate3d(var(--grid-offset-x, 0px), var(--grid-offset-y, 0px), 0);
-  z-index: var(--grid-z, 5);
-  padding-top: var(--grid-pad-top, 0px);
-  padding-bottom: var(--grid-pad-bottom, 0px);
+  grid-column: 1 / span 12;
+  grid-row: 1;
+  align-self: center;
+  padding-bottom: var(--spacing-static-2);
+  z-index: 20;
+}
+
+.slotTimeline {
+  min-width: 0;
+  grid-column: 1 / span 12;
+  grid-row: 2;
+  align-self: start;
+  padding-top: var(--spacing-static-1);
+  z-index: 12;
+}
+
+.slotServices {
+  min-width: 0;
+  grid-column: 1 / span 4;
+  grid-row: 3;
+  align-self: end;
+  justify-self: start;
+  transform: translate3d(0, -12px, 0);
+  padding-bottom: var(--spacing-static-3);
+  z-index: 14;
+}
+
+.slotDescription {
+  min-width: 0;
+  grid-column: 9 / span 4;
+  grid-row: 3;
+  align-self: end;
+  justify-self: end;
+  transform: translate3d(0, -12px, 0);
+  padding-bottom: var(--spacing-static-3);
+  z-index: 15;
+}
+
+.slotHeadline {
+  min-width: 0;
+  grid-column: 1 / span 12;
+  grid-row: 4;
+  align-self: end;
+  padding-top: var(--spacing-static-1);
+  z-index: 16;
+}
+
+/* Shared Text-Birth (Water Mask) Helpers */
+.textBirthTrack {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.textBirthClean {
+  display: inline-block;
+  animation: heroTextBirthClean 650ms var(--ease-awwwards) var(--enter-delay, 0ms) both;
+}
+
+.textBirthTilt {
+  display: inline-block;
+  transform-origin: left bottom;
+  animation: heroTextBirthTilt 800ms var(--ease-awwwards) var(--enter-delay, 0ms) both;
+}
+
+.navItemMask {
+  display: inline-flex;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.ctaMotionSlot {
+  display: inline-flex;
+  animation: heroCtaRise 850ms var(--ease-awwwards) var(--enter-delay, 1100ms) both;
+}
+
+.recStatusMask {
+  display: inline-flex;
+  overflow: hidden;
+}
+
+.introCardRise {
+  display: inline-block;
+  animation: heroCardRise 1100ms var(--ease-awwwards) var(--enter-delay, 1220ms) both;
+}
+
+.introCardFloat {
+  display: inline-block;
+}
+
+.introCardFloat[data-latent-active="true"] {
+  animation: heroCardFloat 4s ease-in-out 3200ms infinite;
+}
+
+.introLineMask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.introLineInner {
+  display: block;
+  animation: heroTextBirthClean 650ms var(--ease-awwwards) var(--enter-delay, 0ms) both;
+}
+
+.playCircleSlot {
+  display: inline-flex;
+  flex-shrink: 0;
+  animation: heroPlayPop 550ms var(--motion-easing-snap) var(--enter-delay, 1940ms) both;
+}
+
+.copyWordMask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.copyWordInner {
+  display: inline-block;
+  animation: heroTextBirthClean 600ms var(--ease-awwwards) var(--enter-delay, 1550ms) both;
 }
 
 /* Row 1: Header */
 .headerBar {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--hero-col-gap, 20px);
+  column-gap: var(--spacing-static-4);
   align-items: center;
-  padding-bottom: 12px;
-}
-
-.headerBarDivider {
-  border-bottom: 1px solid var(--hero-line, rgb(255 255 255 / 0.1));
+  padding-bottom: var(--spacing-static-3);
 }
 
 .wordmarkSlot {
@@ -195,8 +324,13 @@
 
 .wordmarkLink {
   display: inline-block;
-  color: var(--hero-ink, var(--color-text-primary));
+  color: var(--color-text-primary);
   text-decoration: none;
+  font-family: var(--font-reading);
+  font-size: clamp(0.875rem, 1.05vw, 1.0625rem);
+  font-weight: var(--typography-weight-medium);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 
@@ -205,7 +339,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 24px;
+  gap: var(--spacing-static-6);
 }
 
 .navLink {
@@ -213,12 +347,13 @@
   display: inline-flex;
   align-items: baseline;
   gap: 5px;
-  color: var(--hero-ink, var(--color-text-primary));
+  color: var(--color-text-primary);
   text-decoration: none;
   font-family: var(--font-reading);
-  font-size: 0.875rem;
-  font-weight: var(--typography-weight-normal, 400);
+  font-size: var(--typography-scale-body-sm-font-size);
+  font-weight: var(--typography-weight-regular);
   letter-spacing: 0.01em;
+  animation: heroTextBirthClean 750ms var(--ease-awwwards) var(--enter-delay, 720ms) both;
   transition: color var(--motion-duration-micro) var(--motion-easing-snap);
 }
 
@@ -249,8 +384,8 @@
 
 .navIndex {
   font-family: var(--typography-family-data);
-  font-size: 0.625rem;
-  color: var(--hero-ink-muted, var(--color-text-muted));
+  font-size: var(--typography-scale-timecode-font-size);
+  color: var(--color-text-muted);
   opacity: 0.72;
 }
 
@@ -271,32 +406,18 @@
   gap: 0.55rem !important;
 }
 
-.headerDotCta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.headerDotIndicator {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: currentColor;
-  flex-shrink: 0;
-}
-
 /* Row 2: Top Timecode Track + REC */
 .timelineHeaderWrap {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--spacing-static-4);
 }
 
 .ticksTrack {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--spacing-static-3);
 }
 
 .tickNode {
@@ -306,22 +427,30 @@
   padding-left: 6px;
   font-family: var(--typography-family-data);
   font-size: var(--typography-scale-timecode-font-size);
-  letter-spacing: 0.1em;
-  color: var(--hero-ink-muted, var(--color-text-muted));
+  font-weight: var(--typography-scale-timecode-font-weight);
+  line-height: var(--typography-scale-timecode-line-height);
+  letter-spacing: var(--typography-scale-timecode-letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  opacity: 0.72;
   white-space: nowrap;
 }
 
 .recStatus {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-static-2);
   padding-left: 6px;
   font-family: var(--typography-family-data);
   font-size: var(--typography-scale-timecode-font-size);
+  font-weight: var(--typography-scale-timecode-font-weight);
+  line-height: var(--typography-scale-timecode-line-height);
   letter-spacing: 0.14em;
-  color: var(--hero-ink, var(--color-text-primary));
+  text-transform: uppercase;
+  color: var(--color-text-primary);
   opacity: 0.86;
   white-space: nowrap;
+  animation: heroTextBirthClean 550ms var(--ease-awwwards) var(--enter-delay, 840ms) both;
 }
 
 .recDot {
@@ -348,7 +477,7 @@
   font-size: var(--typography-scale-timecode-font-size);
   letter-spacing: var(--typography-scale-timecode-letter-spacing);
   text-transform: uppercase;
-  color: var(--hero-ink-muted, var(--color-text-muted));
+  color: var(--color-text-muted);
 }
 
 .servicesList {
@@ -361,11 +490,31 @@
 }
 
 .serviceRow {
-  color: var(--hero-ink, var(--color-text-primary));
-  transition: transform var(--motion-duration-micro) var(--motion-easing-snap);
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  font-family: var(--font-reading);
+  font-size: var(--typography-scale-body-sm-font-size);
+  font-weight: var(--typography-weight-regular);
+  line-height: 1.32;
+  color: var(--color-text-primary);
+  opacity: 0.95;
 }
 
-.serviceRow:hover {
+.serviceRowBirth {
+  display: inline-block;
+  transform-origin: left bottom;
+  animation: heroTextBirthTilt 750ms var(--ease-awwwards) var(--enter-delay, 1040ms) both;
+}
+
+.serviceRowInner {
+  display: inline-block;
+  transition:
+    transform var(--motion-duration-micro) var(--motion-easing-snap),
+    color var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.serviceRow:hover .serviceRowInner {
   transform: translateX(4px);
   color: var(--color-brand-yellow);
 }
@@ -375,16 +524,16 @@
   font-family: var(--typography-family-data);
   font-size: var(--typography-scale-timecode-font-size);
   letter-spacing: 0.12em;
-  color: var(--hero-ink-muted, var(--color-text-muted));
+  color: var(--color-text-muted);
   opacity: 0.78;
 }
 
-/* Row 3 Right: Video Intro Pill Card + Editorial Paragraph */
+/* Row 3 Right: Vertical Video Intro Card + Editorial Copy */
 .supportBlock {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 16px;
+  gap: var(--spacing-static-4);
   text-align: right;
 }
 
@@ -392,7 +541,13 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: var(--hero-intro-width, 204px);
+  width: 188px;
+  padding: var(--spacing-static-2);
+  background-color: rgb(14 19 29 / 0.62);
+  backdrop-filter: blur(16px);
+  border: var(--shape-border-width-hairline) solid rgb(255 255 255 / 0.14);
+  border-radius: var(--shape-radius-md);
+  box-shadow: var(--elevation-3);
   text-align: left;
   transition:
     transform var(--motion-duration-micro) var(--motion-easing-snap),
@@ -401,22 +556,25 @@
 
 .introCard:hover {
   transform: translateY(-3px);
+  border-color: rgb(255 255 255 / 0.28);
 }
 
 .introThumbWrap {
   position: relative;
   width: 100%;
-  height: var(--hero-intro-height, 164px);
-  border-radius: 6px;
+  height: 210px;
+  border-radius: var(--shape-radius-sm);
   overflow: hidden;
   flex-shrink: 0;
   background: var(--color-surface-bg-2);
+  animation: heroThumbCurtain 900ms var(--motion-easing-in-out) var(--enter-delay, 1480ms) both;
 }
 
 .introThumb {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  animation: heroThumbZoom 1100ms var(--ease-awwwards) var(--enter-delay, 1480ms) both;
 }
 
 .introCardFooter {
@@ -436,17 +594,17 @@
 .introCardTitle {
   font-family: var(--font-reading);
   font-size: 0.78rem;
-  font-weight: 500;
+  font-weight: var(--typography-weight-medium);
   line-height: 1.25;
-  color: var(--hero-ink, var(--color-text-primary));
+  color: var(--color-text-primary);
 }
 
 .introCardSub {
   font-family: var(--font-reading);
   font-size: 0.6875rem;
-  font-weight: 300;
+  font-weight: var(--typography-weight-light);
   line-height: 1.25;
-  color: var(--hero-ink-muted, var(--color-text-muted));
+  color: var(--color-text-muted);
 }
 
 .playCircle {
@@ -454,10 +612,10 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  border-radius: 999px;
+  border-radius: var(--shape-radius-pill);
   border: 0;
-  background: var(--hero-ink, var(--color-text-primary));
-  color: var(--hero-bg, var(--color-surface-bg-base));
+  background: var(--color-text-primary);
+  color: var(--color-surface-bg-base);
   font-size: 10px;
   line-height: 1;
   cursor: pointer;
@@ -472,12 +630,17 @@
 .supportCopy {
   margin: 0;
   max-width: 34ch;
-  color: var(--hero-ink-muted, var(--color-text-muted));
+  font-family: var(--font-reading);
+  font-size: var(--typography-scale-body-sm-font-size);
+  font-weight: var(--typography-weight-light);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+  opacity: 0.95;
 }
 
 .copyHighlight {
-  color: var(--hero-ink, var(--color-text-primary));
-  font-weight: 400;
+  color: var(--color-text-primary);
+  font-weight: var(--typography-weight-regular);
 }
 
 /* Row 4: Full-Width Bottom Monumental Title */
@@ -485,22 +648,31 @@
   margin: 0;
   width: 100%;
   text-align: center;
-  color: var(--hero-ink, var(--color-text-primary));
+  font-family: var(--font-display), var(--font-reading);
+  font-size: var(--typography-scale-display-6xl-font-size);
+  font-weight: var(--typography-scale-display-6xl-font-weight);
+  line-height: var(--typography-scale-display-6xl-line-height);
+  letter-spacing: var(--typography-scale-display-6xl-letter-spacing);
+  word-spacing: 0.06em;
+  text-transform: uppercase;
+  font-kerning: normal;
+  color: var(--color-text-primary);
+  opacity: 0.96;
   white-space: nowrap;
 }
 
 .headlineLineTrack {
   display: block;
   overflow: hidden;
-  padding-top: 0.1em;
-  padding-bottom: 0.08em;
+  padding-top: 0.12em;
+  padding-bottom: 0.1em;
   margin-top: -0.08em;
 }
 
-.headlineLineInner {
+.headlineBlockInner {
   display: block;
-  transform: translateY(0);
-  animation: textBirth var(--motion-duration-base) var(--motion-easing-standard) both;
+  transform-origin: center bottom;
+  animation: heroHeadlineRise 1300ms var(--ease-awwwards) var(--enter-delay, 1100ms) both;
 }
 
 /* Modal Preview for Intro Card Play */
@@ -510,7 +682,7 @@
   z-index: 120;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: var(--spacing-static-6);
   background: rgb(6 10 17 / 0.84);
   backdrop-filter: blur(12px);
 }
@@ -519,7 +691,7 @@
   position: relative;
   width: min(920px, 100%);
   aspect-ratio: 16 / 9;
-  border: 1px solid rgb(255 255 255 / 0.16);
+  border: var(--shape-border-width-hairline) solid rgb(255 255 255 / 0.16);
   background: #060a11;
   overflow: hidden;
 }
@@ -530,30 +702,204 @@
   right: 12px;
   z-index: 5;
   padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: var(--shape-radius-pill);
+  border: var(--shape-border-width-hairline) solid rgb(255 255 255 / 0.25);
   background: rgb(9 12 18 / 0.85);
-  color: #f3e9cc;
+  color: var(--color-text-primary);
   font-family: var(--typography-family-data);
   font-size: 11px;
   cursor: pointer;
 }
 
-@keyframes curtainUnveil {
+.reelModalVideo,
+.reelModalMedia {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes heroCurtainGate {
   from {
-    clip-path: inset(4% 0 4% 0);
+    clip-path: inset(0% 0% 100% 0%);
   }
   to {
-    clip-path: inset(0 0 0 0);
+    clip-path: inset(0% 0% 0% 0%);
   }
 }
 
-@keyframes textBirth {
+@keyframes heroMediaZoom {
   from {
-    transform: translateY(108%);
+    transform: scale(1.18) translate3d(0, 24px, 0);
   }
   to {
-    transform: translateY(0);
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroMediaBreath {
+  0%,
+  100% {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.04) translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes heroExposurePull {
+  from {
+    opacity: 0.78;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes heroScrimSettle {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.18;
+  }
+}
+
+@keyframes heroVignetteSettle {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes heroRailDraw {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes heroRailLaser {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -100%, 0);
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+@keyframes heroPlusSnap {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-90deg);
+  }
+  to {
+    opacity: 0.45;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes heroTextBirthClean {
+  from {
+    transform: translate3d(0, 125%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroTextBirthTilt {
+  from {
+    transform: translate3d(0, 125%, 0) rotate(3deg);
+  }
+  to {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes heroCtaRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 36px, 0) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes heroCardRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 180px, 0) scale(0.9) rotate(2.5deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes heroCardFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes heroThumbCurtain {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0% 0 0 0);
+  }
+}
+
+@keyframes heroThumbZoom {
+  from {
+    transform: scale(1.24);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes heroPlayPop {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-90deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes heroHeadlineRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 114%, 0) scale(1.03);
+  }
+  25% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -569,12 +915,6 @@
 
 /* Laptop */
 @media (max-width: 1279px) {
-  .heroContainer,
-  .gridOverlay,
-  .debugColsLayer {
-    padding-inline: var(--hero-margin-laptop, 40px);
-  }
-
   .headlineTitle {
     white-space: normal;
   }
@@ -582,15 +922,9 @@
 
 /* Tablet: 6 columns */
 @media (max-width: 1023px) {
-  .heroContainer,
-  .gridOverlay,
-  .debugColsLayer {
-    padding-inline: var(--hero-margin-laptop, 40px);
-  }
-
   .heroContainer {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-template-rows: auto auto minmax(120px, 1fr) auto auto;
+    grid-template-rows: auto auto minmax(120px, 1fr) auto;
   }
 
   .headerBar {
@@ -641,18 +975,20 @@
   }
 }
 
+/* Mobile performance hygiene for glassmorphism */
+@media (max-width: 767px) {
+  .introCard {
+    backdrop-filter: none;
+    background-color: rgb(14 19 29 / 0.92);
+  }
+}
+
 /* Mobile: 4 columns */
 @media (max-width: 639px) {
-  .heroContainer,
-  .gridOverlay,
-  .debugColsLayer {
-    padding-inline: var(--hero-margin-mobile, 20px);
-  }
-
   .heroContainer {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: auto auto minmax(40px, 1fr) auto auto auto;
-    column-gap: 12px;
+    column-gap: var(--spacing-static-3);
   }
 
   .headerBar {
@@ -712,12 +1048,11 @@
   .slotHeadline {
     grid-column: 1 / -1;
     grid-row: 6;
-    padding-bottom: 40px;
   }
 
   .headlineTitle {
     text-align: left;
-    font-size: clamp(3.8rem, 20vw, 6.5rem) !important;
+    font-size: clamp(3.8rem, 20vw, 6.5rem);
   }
 
   .secondaryTick,
@@ -728,15 +1063,43 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mediaBackdrop,
-  .headlineLineInner,
+  .mediaFrame,
+  .mediaFrame[data-latent-active="true"],
+  .mediaShutterVeil,
+  .mediaScrim,
+  .mediaTopVignette,
+  .mediaBottomVignette,
+  .railLine,
+  .railLaser,
+  .railPlusA,
+  .railPlusB,
+  .textBirthClean,
+  .textBirthTilt,
+  .navLink,
+  .ctaMotionSlot,
+  .recStatus,
+  .serviceRowBirth,
+  .introCardRise,
+  .introCardFloat[data-latent-active="true"],
+  .introThumbWrap,
+  .introThumb,
+  .introLineInner,
+  .playCircleSlot,
+  .copyWordInner,
+  .headlineBlockInner,
   .recDot[data-latent-active="true"] {
     animation: none;
     clip-path: none;
     transform: none;
   }
 
+  .mediaShutterVeil,
+  .railLaser {
+    opacity: 0;
+  }
+
   .navTextTrack span,
-  .serviceRow,
+  .serviceRowInner,
   .introCard,
   .playCircle,
   .mediaElement {

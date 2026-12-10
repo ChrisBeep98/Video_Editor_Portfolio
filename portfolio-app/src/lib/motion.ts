@@ -30,6 +30,8 @@ export const DUR = {
   birth: 1.4,
   cinematic: toSeconds(motionTokens.duration.cinematic.$value),
   count: 2.5,
+  breath: 4,
+  ambient: 9,
 } as const;
 
 /**
@@ -55,18 +57,23 @@ export const EASE_CSS = {
 export const EASE_SIGNATURE_PATH = "M0,0 C0.22,1 0.36,1 1,1";
 
 export const EASE = {
+  out: "power3.out",
+  dramatic: "power4.out",
   signature: "power3.out",
   ui: "power3.out",
   standard: "power3.out",
-  inOut: "power2.inOut",
+  inOut: "power3.inOut",
   snap: "power2.out",
+  breath: "sine.inOut",
   linear: "none",
+  none: "none",
 } as const;
 
 export const STAGGER = {
   tight: toSeconds(motionTokens.stagger.tight.$value),
   base: toSeconds(motionTokens.stagger.base.$value),
   wave: toSeconds(motionTokens.stagger.wave.$value),
+  beat: 0.22,
 } as const;
 
 export const SCRUB = {
@@ -82,6 +89,12 @@ export const TRIGGER = {
 } as const;
 
 export const REVEAL = {
+  sm: 24,
+  md: 40,
+  lg: 60,
+  xl: 140,
+  xxl: 260,
+  birthPercent: 120,
   slideUp: {
     y: 40,
     opacity: 0,
@@ -102,6 +115,8 @@ export const REVEAL = {
 } as const;
 
 export const PARALLAX = {
+  bg: 0.7,
+  mid: 0.85,
   subtle: 30,
   medium: 60,
   deep: 110,
