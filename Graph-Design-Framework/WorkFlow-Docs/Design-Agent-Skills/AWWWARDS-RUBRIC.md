@@ -16,7 +16,7 @@ description: Checklist binario de calidad. Toda sección nueva o rediseñada DEB
 | A1 | Hay **≥1 ruptura de grid real**: overlap entre elementos, elemento que sangra fuera del contenedor, o asimetría estructural (no solo `mt-32` en una card). |
 | A2 | Hay **salto de escala editorial**: el elemento tipográfico mayor es ≥3× el cuerpo de texto (ej. `text-display-*` contra `text-body-*`). |
 | A3 | El layout NO es el patrón AI-slop: grid de N cards idénticas con icono centrado + título + párrafo. Si las cards existen, difieren en tamaño, contenido o tratamiento. |
-| A4 | Los 3 colores de marca (azul `#35BBFD` / naranja `#F26023` / dark `#2F3437`) aparecen tejidos como **acentos/detalles** (no fondos dominantes, no ausentes). |
+| A4 | Los acentos usan los roles semánticos cobalt/ámbar del tema actual con contraste legible; ningún color domina por obligación. |
 | A5 | Hay **1 detalle memorable** concreto que ninguna otra sección de la página tiene (nómbralo en el reporte: "el led de fase que cambia de color", "el número que sangra tras el título"). |
 
 ## B · Motion (5 puntos)
@@ -26,8 +26,8 @@ description: Checklist binario de calidad. Toda sección nueva o rediseñada DEB
 | B1 | **0 fade-ins planos**: ningún elemento entra solo con opacity. Todo reveal usa Text-Birth, Curtain o Layered Unveiling (MOTION-BIBLE §1–3). |
 | B2 | **≥2 velocidades de scroll**: fondo/estructura viajan más lento que el contenido (parallax presente). |
 | B3 | **Vida latente**: ≥1 elemento respira cuando el scroll se detiene (MOTION-BIBLE §4), pausado fuera de viewport. |
-| B4 | Todos los valores de motion salen de `EASE/DUR/STAGGER/REVEAL/SCRUB` (`src/lib/motion.ts`). Desviaciones = declaradas. |
-| B5 | La **transición con las secciones vecinas** está coreografiada o verificada contra `scrollytelling-map.md` (no corta el flujo, no repite el efecto exacto de la sección anterior). |
+| B4 | Los valores de motion salen de los tokens vigentes: `Foundations.tokens.json` antes de migrar y el módulo motion del app después. Desviaciones = declaradas. |
+| B5 | La **transición con las secciones vecinas** está coreografiada según el contexto de scroll disponible; si aún no hay página/mapa, registra la propuesta para integrarla cuando se conozca la estructura real. |
 
 ## C · Interacción (2 puntos)
 

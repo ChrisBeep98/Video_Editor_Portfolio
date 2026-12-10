@@ -23,7 +23,7 @@ Cada arquetipo incluye **paradigmas de layout** — estructuras DOM radicalmente
 
 ## MÉTRICAS / PROOF
 **Rol:** credibilidad en números.
-**Mínimo:** count-up obligatorio (§7) · números en `JetBrains Mono` · jerarquía: 1 métrica héroe ≥2× las demás · stagger de entrada (§2).
+**Mínimo:** count-up solo cuando la métrica tenga sentido narrativo · usa el rol `typography.family.data` para cifras y metadatos · jerarquía clara · stagger de entrada únicamente si mejora la lectura.
 **Paradigmas:** (a) ticker horizontal continuo · (b) 1 número gigante pinned que rota con scrub · (c) constelación asimétrica con líneas conectoras dibujándose.
 
 ## BENTO / SERVICES

@@ -1,6 +1,6 @@
 # START HERE â€” Video Editor Portfolio
 
-Single entry point for design work in this repository. This framework is adapted for a premium visual portfolio for a video editor. The repository currently contains only this framework; inspect the actual app before assuming stack or inventing project details.
+Single entry point for design work in this repository. This framework is adapted for a premium visual portfolio for a video editor. The repository currently contains only this framework. Target stack is Next.js App Router, React, TypeScript, Tailwind CSS v4, and one global Lenis provider; inspect the scaffold before assuming installed packages or inventing project details.
 
 ## Direction
 The portfolio should feel like a considered screening room and an editorâ€™s reel: image and motion lead, typography supports the work, and every transition has an editorial purpose. Preserve cinematic pacing, strong contrast, precise composition, fast loading, accessible controls, responsive behavior, and reduced-motion support. Use real footage and identity when supplied. No assumed name, client list, specialty, palette, typeface, or biography is canonical yet.
@@ -15,7 +15,8 @@ The portfolio should feel like a considered screening room and an editorâ€™
 - `project-context/`: active portfolio brief, decisions, and section contexts.
 - `WorkFlow-Docs/Design-Agent-Skills/`: reusable design and motion methods. Preserve these skills; adapt project-specific application through context and the director.
 - `command-prompts/`: reusable workflows.
-- `design-system/`: token exports; provisional until reconciled with the actual app.
+- `design-system/`: Light/Dark color exports plus shared foundation tokens; proposals remain provisional until approved and checked against the eventual app.
+- `portfolio-app/`: Next.js/React app with Tailwind v4 and global Lenis. Its `/design-system` route is pending the owner's design direction.
 - `_archive/`: historical source material only. Do not treat old portfolio/portfolio artifacts as portfolio direction.
 
 ## Portfolio principles

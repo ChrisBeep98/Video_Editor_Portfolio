@@ -19,7 +19,7 @@ Cada vez que el usuario te pida generar una textura, debes construir el prompt e
 
 1. **El Medio y la Geometría:** `Abstract fluid gradient background` / `High-end 3D composition` / `Architectural geometric shapes`.
 2. **El Material (Crítico):** `smooth liquid glassmorphism` / `frosted glass` / `matte silicone` / `brushed dark metal`.
-3. **Inyección de Marca (Hex Codes):** Tienes que forzar los colores de la marca directamente en el prompt usando nombres y códigos HEX. Ej: `blending deep charcoal gray (#2F3437) and cyan blue (#35BBFD) with a subtle warm orange reflection (#F26023)`.
+3. **Inyección de Marca (Hex Codes):** Tienes que forzar los colores de la marca directamente en el prompt usando nombres y códigos HEX. Ej: `blending deep charcoal gray (#090C12) and cyan blue (#315FCB) with a subtle warm orange reflection (#D9A928)`.
 4. **Acabado Fotográfico (El Anti-Slop):** `Subtle grain texture` (ruido fotográfico sutil), `moody cinematic lighting` (iluminación cinemática), `depth of field` (profundidad de campo), `4k, extremely high quality`.
 5. **Restricción Final:** Siempre terminar el prompt con `, no text` para evitar que la IA intente dibujar letras deformes.
 
@@ -28,19 +28,19 @@ Cada vez que el usuario te pida generar una textura, debes construir el prompt e
 ## 📚 CATÁLOGO DE ESTILOS (Ejemplos listos para usar)
 
 ### 1. Liquid Dark Glassmorphism (El Clásico portfolio)
-> "Abstract fluid gradient background, extremely high quality, 4k, smooth liquid glassmorphism, blending deep charcoal gray (#2F3437) and cyan blue (#35BBFD), with a very subtle warm orange reflection (#F26023). Subtle grain texture, professional SaaS brand background, ultra-modern tech aesthetic, moody cinematic lighting, 3D soft surface, no text."
+> "Abstract fluid gradient background, extremely high quality, 4k, smooth liquid glassmorphism, blending deep charcoal gray (#090C12) and cyan blue (#315FCB), with a very subtle warm orange reflection (#D9A928). Subtle grain texture, professional SaaS brand background, ultra-modern tech aesthetic, moody cinematic lighting, 3D soft surface, no text."
 
 ### 2. Apple-Style Light Mesh (Minimalista)
-> "Abstract 3D geometric mesh gradient background, extremely high quality, smooth soft light, blending pure white, soft silver, and vibrant cyan blue (#35BBFD) with a touch of orange (#F26023). Subtle noise texture, professional SaaS brand background, ultra-modern tech aesthetic, Apple style, depth of field, minimalist, clean, no text."
+> "Abstract 3D geometric mesh gradient background, extremely high quality, smooth soft light, blending pure white, soft silver, and vibrant cyan blue (#315FCB) with a touch of orange (#D9A928). Subtle noise texture, professional SaaS brand background, ultra-modern tech aesthetic, Apple style, depth of field, minimalist, clean, no text."
 
 ### 3. Sculptural InsurTech (Estructural)
 > "3D sculptural tech background, dark mode, floating metallic and frosted glass geometric blocks, glowing cyan and orange rim lights, architectural scale, premium insurtech brand, cinematic lighting, ultra-realistic, no text."
 
 ### 4. Vibrant Chromatic Aura (Energético)
-> "Vibrant chromatic mesh gradient background, blending cyan blue (#35BBFD) and energetic orange (#F26023), smooth liquid color transitions, frosted glass effect, modern tech brand, 4k resolution, clean empty space for typography, no text."
+> "Vibrant chromatic mesh gradient background, blending cyan blue (#315FCB) and energetic orange (#D9A928), smooth liquid color transitions, frosted glass effect, modern tech brand, 4k resolution, clean empty space for typography, no text."
 
 ### 5. Swiss Corporate Gradient (Limpio y Elegante)
-> "Abstract minimalist banner background, extremely high quality, 4k, smooth gradient blending vibrant cyan blue (#35BBFD) and deep corporate navy blue (#0A2540). Clean Swiss design aesthetic, subtle frosted glass texture, no harsh shadows, ultra-modern SaaS brand background, smooth color transitions, soft grain, no text."
+> "Abstract minimalist banner background, extremely high quality, 4k, smooth gradient blending vibrant cyan blue (#315FCB) and deep corporate navy blue (#0A2540). Clean Swiss design aesthetic, subtle frosted glass texture, no harsh shadows, ultra-modern SaaS brand background, smooth color transitions, soft grain, no text."
 
 ---
 

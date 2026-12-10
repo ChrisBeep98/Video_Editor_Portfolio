@@ -7,9 +7,9 @@ description: LA fuente canónica de motion. Física de marca + tokens de movimie
 
 **Regla de este documento:** ningún concepto vive sin receta. Si un pilar se nombra, su código con valores exactos está al lado. Prohibido citar esta biblia y luego improvisar valores.
 
-**Identidad:** portfolio visual premium. Metáforas de **claridad, control, estructura/red, confianza**. Nada de café, ámbar, violeta, Playfair ni "solo light" — eso es la marca muerta (ver `_archive/legacy-goams/`).
+**Identidad:** portfolio visual editorial. El movimiento sigue la lógica del montaje: establecer, revelar, sostener y transicionar. Usa la dirección vigente de `project-context/context.md`; la paleta cobalt/ámbar guía la interfaz y nunca debe forzar un grade sobre el metraje. No recuperes marcas ni decisiones visuales de `_archive/`.
 
-**Stack real:** Next 16 · React 19 · GSAP 3.15 + ScrollTrigger · **Lenis YA es global** (`SmoothScrollProvider`, sincronizado con el ticker de GSAP — NUNCA lo re-inicialices). Siempre:
+**Stack actual:** Next.js App Router + React + Tailwind CSS v4, con una sola instancia global de Lenis. GSAP/ScrollTrigger quedan reservados para escenas que necesiten esa coreografía; aún no están instalados. Nunca dupliques Lenis. Si GSAP se incorpora, usa contexto y limpia al desmontar:
 
 ```tsx
 useEffect(() => {
@@ -24,7 +24,7 @@ useEffect(() => {
 
 ## 0 · TOKENS DE MOTION (la firma — usar SIEMPRE estos, nunca inventar)
 
-Fuente de código: `<app-root>/src/lib/motion.ts` (importar, no copiar valores).
+Fuente prevista en la app: `portfolio-app/src/lib/motion.ts` (importar, no copiar valores). Mientras no exista, los valores reutilizables se registran en `design-system/Foundations.tokens.json` y siguen siendo una propuesta.
 
 Estos valores NO son inventados: son la **firma real ya presente en la landing** (censo 2026-07-22), unificada.
 

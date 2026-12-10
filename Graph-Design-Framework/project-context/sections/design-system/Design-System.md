@@ -1,34 +1,60 @@
-﻿# Video Editor Portfolio — Design System
+# Video Editor Portfolio — Design System
+
+## Status
+
+The system's token source is the JSON inventory in `Graph-Design-Framework/design-system/`. Tokens in `Foundations.tokens.json` are proposals pending explicit approval. The Light and Dark color files preserve the existing semantic color exports. The app scaffold now lives in `portfolio-app/`; its `/design-system` route is intentionally waiting for the owner's design direction.
 
 ## Visual direction
-An editorial screening room: cinematic near-black for the dark theme, cool blue-white for the light theme, Gondens for display, Poppins for reading, and a controlled cobalt/amber palette. The film references are a starting point for the interface palette, not a grade to impose on portfolio footage. Let each project keep its own color treatment.
 
-## Brand color pair
+An editorial screening room: cinematic near-black for Dark, cool blue-white for Light, Gondens for display, Poppins for reading/UI, and controlled cobalt/amber accents. Film references guide interface color only; each project keeps its original grade. Do not invent portfolio facts or imply the design proposals are approved.
 
-| Role | Light theme | Dark theme | Use |
+## Color roles
+
+| Role | Light | Dark | Use |
 |---|---|---|---|
 | Cobalt blue | `#315FCB` | `#91AEFF` | Links, focus, selected states, primary controls |
-| Amber yellow | `#D9A928` | `#F2CC5C` | Small markers, highlights, playback progress, warm type accents |
+| Amber yellow | `#D9A928` | `#F2CC5C` | Small markers, playback progress, restrained highlights |
 | Cool canvas | `#F5F8FD` | `#090C12` | Main page surface |
 | Raised surface | `#EFF4FC` | `#11141B` | Cards and panels |
 | Main text | `#1B2940` | `#F3E9CC` | Primary reading text |
 
-Yellow is not the default text color on a pale canvas; use the cobalt or deep amber semantic text tokens for contrast. Keep status colors (blue, amber, green, purple, red) independent from the brand pair.
+Keep semantic status ramps independent from the brand pair. Amber is not the default text color on pale surfaces; use a contrast-safe semantic token. Review all foreground/background pairs before app migration.
 
-## Film color reference
+The inherited `brand.dark` and `brand.Logo-*` entries remain in the color exports but are marked pending in the preview. They are not approved portfolio identity tokens; do not migrate them as brand colors. The blue/amber status families are independent status tokens, not palette decisions.
 
-Tarantino’s films use scene-specific color shifts rather than a single fixed grade. *Kill Bill* is the clearest reference for saturated yellow, blue and red relationships; the House of Blue Leaves sequence shifts into monochrome and blue. *Once Upon a Time in Hollywood* leans warmer and golden. The UI translates that contrast into cobalt + amber; do not recolor portfolio footage to force this palette.
+## Typography proposal
 
-## Typography tokens
+The exact family, scale, and specimen values live in `design-system/Foundations.tokens.json`:
 
-**Display:** Gondens Regular 400. Start with neutral tracking (0em; at most +0.01em after optical review). It is condensed, so avoid automatic positive tracking on every heading. Give display lines their own block and gap; start line height at 1.25–1.35 for large display and 1.4–1.5 for smaller headings.
+- **Display:** Gondens Regular 400. Condensed headlines use neutral tracking and generous line height.
+- **Reading/UI:** Poppins 400/500/600. Body sizes run from 0.875rem to 1.125rem; line height is 1.7–1.75.
+- **Data:** a system monospace fallback is provisional; choose a final family before migration.
+- **Scale:** fluid display sizes, body L/M/S, label, and caption are named tokens in the JSON.
 
-**Reading/UI:** Poppins 400/500/600. Body L 18px/1.75, Body M 16px/1.75, Body S 14px/1.7, Label 12px/1.55 with +0.08em, Caption 12px/1.65 with +0.01em. Keep paragraphs at 55–68 characters per line.
+The Gondens demo font is present in `Fonts/gondens-demo/`; confirm its license/use rights before shipping it in the portfolio.
 
-## Gradient language
+## Gradients
 
-Gradients pair amber/yellow with cobalt/deep blue, with a restrained third filmic accent such as orange, vermilion or cyan. Vary direction and stop placement to create distinct options. Preserve the yellow-to-deep-blue capsule as the reference treatment. Use gradients for media masks, image reveals and small brand moments; avoid broad gradient fills behind long reading copy.
+Named CSS gradient values are in the shared JSON under `gradient.*`: `brand-capsule`, `screening-room`, `blue-hour`, `warm-cut`, and `media-vignette`. Use them for small brand moments, media masks, or image reveals. Avoid broad gradient fills behind long reading copy. The media vignette supports legibility and must not recolor footage.
 
-## Theme and token maintenance
+## Other foundations
 
-Keep the broad existing token inventory and status ramps. Light and Dark remain semantically mapped, with blue-tinted neutrals in Light and near-black/cool-slate surfaces in Dark. The JSON exports are the token source; update the HTML preview when token values change. Recheck text contrast for every semantic foreground/background pairing before implementing the system in the app.
+The shared token inventory also defines:
+
+- Static and fluid spacing, page gutters, section rhythm, and layout gaps.
+- Section widths, responsive breakpoints, and 4/8/12-column grid guidance.
+- Shape radii, border widths, and five elevation levels.
+- Motion durations, CSS easings, stagger values, scroll scrub values, and a reduced-motion value.
+- Initial button and media-card dimensions, focus treatment, and contrast targets.
+
+These values are a migration proposal. Tune them against supplied footage, actual page content, responsive layouts, and accessibility review before treating them as final.
+
+## Source-of-truth and workflow
+
+1. Edit shared values in `design-system/Foundations.tokens.json`.
+2. Edit theme colors in `design-system/Light.tokens.json` and `Dark.tokens.json` using matching semantic paths.
+3. Keep decisions and proposal/approval status synchronized here and in `project-context/context.md`.
+4. When the owner supplies the visual direction for `/design-system`, connect this JSON inventory to that route. Do not create a second token source in TSX/CSS.
+5. Export the approved tokens to CSS custom properties and Tailwind v4 aliases through the app's documented token integration.
+
+See `design-system/README.md` for the CSS variable naming convention and preview instructions.

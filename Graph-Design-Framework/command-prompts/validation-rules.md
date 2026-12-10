@@ -1,6 +1,6 @@
 # Prompt de Validación del Framework (Self-Validation Rules)
 
-Copia y pega este prompt para auditar la consistencia del framework `Graph-Design-Framework/`. **Excluye siempre `_archive/`** (es historia de la marca muerta; que contenga Playfair/café/violeta es correcto ahí).
+Copia y pega este prompt para auditar la consistencia del framework `Graph-Design-Framework/`. Excluye siempre `_archive/`, que conserva historia de proyectos anteriores. Sigue el brief activo de portfolio; nombres de fuentes y colores se validan contra los archivos actuales, no contra la antigua identidad de GO AMS.
 
 ***
 
@@ -10,17 +10,17 @@ Copia y pega este prompt para auditar la consistencia del framework `Graph-Desig
 >
 > **Reglas:**
 >
-> 1. **BRAND_CONSISTENCY:** Las únicas fuentes autorizadas son **Inter Display, Inter Tight y JetBrains Mono**. Buscar y flaggear: `Playfair`, `Geist`, `serif premium`, `font-serif`. Buscar y flaggear colores/estética de la marca muerta: `#A40EBB`, `café|coffee|Salento`, `ámbar|amber`, `terracotta`, `green-moss`, `Earthy`, `NEVER Dark Mode|solo Light`. Resultado esperado: 0 menciones fuera de `_archive/`.
+> 1. **BRAND_CONSISTENCY:** Contrasta las propuestas tipográficas y cromáticas con `project-context/context.md`, `sections/design-system/Design-System.md` y `design-system/*.tokens.json`. Las menciones históricas o comparativas no son errores por sí solas; marca como fallo solo una instrucción activa que contradiga el brief (por ejemplo, Inter/Playfair como fuente obligatoria o el palette anterior como identidad vigente).
 >
 > 2. **PATH_VALIDITY:** Ningún doc activo referencia la raíz muerta `context-Docs/`. Todo enlace relativo `[texto](./archivo.md)` apunta a un archivo existente. Verificar especialmente `ONBOARDING-AI-protocol.md`, `START-HERE.md`, ambos README y `AWWWARDS-CINEMATIC-ACTS.md`.
 >
-> 3. **TOKEN_REFERENCE:** Toda clase de tipografía/espaciado citada en los `.md` (`text-display-*`, `py-section-*`...) existe en `<app-root>/src/app/globals.css`.
+> 3. **TOKEN_REFERENCE:** Antes de app migration, cada token citado debe existir in `design-system/Foundations.tokens.json`, `Light.tokens.json`, o `Dark.tokens.json`. Después de migrar, confirma además el mapeo a CSS custom properties en el app real.
 >
-> 4. **MOTION_TOKEN_SYNC:** Los valores de la tabla §0 de `MOTION-BIBLE.md` coinciden con `<app-root>/src/lib/motion.ts`. Además, grep en `src/components/`: easings/duraciones GSAP inline que deberían importar de `motion.ts` → listar como deuda.
+> 4. **MOTION_TOKEN_SYNC:** Antes de app migration, confirma que los tokens compartidos documentados existen en `Foundations.tokens.json`. Después, compara el módulo de motion real con los tokens y lista cualquier valor inline repetido como deuda.
 >
-> 5. **SECTION_SYNC:** Todo componente importado en `src/app/page.tsx` tiene carpeta en `project-context/sections/` Y entrada en `project-context/scrollytelling-map.md`. El orden del mapa coincide con el orden real de `page.tsx`.
+> 5. **SECTION_SYNC:** Si la aplicación existe, compara su orden de secciones con los contextos y mapa de scroll que existan. No exijas esos archivos antes de que la estructura real sea conocida.
 >
-> 6. **BIMODAL_RULE:** Ningún doc activo prescribe "solo light" o "solo dark". Grep de `light-only` en componentes → listar excepciones como deuda.
+> 6. **BIMODAL_RULE:** El sistema conserva Light y Dark y revisa ambos. Un componente puede usar una composición de tema específica si el brief lo justifica y su legibilidad sigue comprobada.
 >
 > 7. **SKILL_FRONTMATTER:** Cada `.md` en `Design-Agent-Skills/` (excepto README) tiene frontmatter `name` + `description`.
 >
