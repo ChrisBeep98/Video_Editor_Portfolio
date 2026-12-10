@@ -26,16 +26,16 @@ The inherited `brand.dark` and `brand.Logo-*` entries remain in the color export
 
 The exact family, scale, and specimen values live in `design-system/Foundations.tokens.json`:
 
-- **Display:** Harmera Regular 400 (unicase condensada; `capHeight` 680/1000, avance medio ~188/1000, sidebearing `lsb` 10/1000, espacio de palabra 100/1000, con tabla `GPOS` activa). Calibrada con interlineado compacto (`0.82`–`0.95`) porque las minúsculas no tienen descendentes largos y con `letter-spacing` positivo sutil (`+0.005em` hasta `+0.014em`) más `word-spacing` en titulares para mantener cohesión sin que los trazos verticales se peguen en escalas colosales.
-- **Reading/UI:** Poppins 400/500/600. Body sizes run from 0.875rem to 1.125rem; line height is 1.7–1.75.
+- **Display:** Harmera Regular 400 (unicase condensada; `capHeight` 680/1000, avance medio ~188/1000, sidebearing `lsb` 10/1000, espacio de palabra 100/1000, con tabla `GPOS` activa). Calibrada con interlineado compacto (`0.82`–`0.95`) porque las minúsculas no tienen descendentes largos y con `letter-spacing` positivo sutil (`+0.005em` hasta `+0.012em`, con `0.01em` en `display-6xl`) más `word-spacing` en titulares para mantener cohesión sin que los trazos verticales se peguen en escalas colosales.
+- **Reading/UI:** Poppins 300/400/500/600 (Light 300 como peso base para lectura y cuerpos para contrarrestar la densidad de Harmera; 400–500 para etiquetas, metadatos y controles). Escala ligera ampliada con tokens pequeños específicos: `body-lg` (`1.125rem`), `body-md` (`1rem`), `body-sm` (`0.875rem`), `body-xs` (`0.8125rem`), `label` (`0.75rem`), `caption` (`0.75rem`), `overline` (`0.6875rem`), `micro` (`0.6875rem`) y `timecode` (`0.625rem`).
 - **Data:** a system monospace fallback is provisional; choose a final family before migration.
-- **Scale:** fluid display sizes from `heading-md` up to monumental tiers (`display-4xl` Póster up to `13rem`, `display-5xl` Gigante up to `19rem`, `display-6xl` Colosal up to `28rem`), plus body L/M/S, label, and caption are named tokens in the JSON.
+- **Scale:** fluid display sizes from `heading-md` up to monumental tiers (`display-4xl` Póster up to `13rem`, `display-5xl` Gigante up to `19rem`, `display-6xl` Colosal up to `28rem`), plus full Poppins light/small scale tokens in the JSON.
 
 The Harmera personal-use font files live in `Fonts/harmera/` (and `portfolio-app/src/app/fonts/Harmera.otf`); purchase a commercial license from Pian45 Studio before shipping commercially.
 
 ## Gradients
 
-Named CSS gradient values are in the shared JSON under `gradient.*`: `brand-capsule`, `screening-room`, `blue-hour`, `warm-cut`, and `media-vignette`. Use them for small brand moments, media masks, or image reveals. Avoid broad gradient fills behind long reading copy. The media vignette supports legibility and must not recolor footage.
+Named CSS gradient values restored from the original standalone preview are in the shared JSON under `gradient.*`: `citrus-frame`, `afterglow`, `electric-cut`, `velvet-sunset`, `night-signal`, `soft-punch`, `analog-bloom`, `film-still`, and `mask-capsule`. Use them for brand moments, media masks, or image reveals. Avoid broad gradient fills behind long reading copy, and never recolor source footage.
 
 ## Other foundations
 

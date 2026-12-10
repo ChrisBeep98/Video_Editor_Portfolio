@@ -4,16 +4,17 @@
   "typography": {
     "family": {
       "display": { "$type": "fontFamily", "$value": "Harmera", "$description": "Editorial condensed display. Includes Spanish accents and numbers; commercial license from Pian45 Studio required before commercial launch." },
-      "reading": { "$type": "fontFamily", "$value": "Poppins", "$description": "Reading text and interface." },
+      "reading": { "$type": "fontFamily", "$value": "Poppins", "$description": "Light-first reading text (300) and restrained UI labels (400–500) to counterbalance Harmera." },
       "data": { "$type": "fontFamily", "$value": "ui-monospace, SFMono-Regular, Menlo, monospace", "$description": "Technical labels and metadata fallback; final font is pending." }
     },
     "weight": {
+      "light": { "$type": "fontWeight", "$value": 300 },
       "regular": { "$type": "fontWeight", "$value": 400 },
       "medium": { "$type": "fontWeight", "$value": 500 },
       "semibold": { "$type": "fontWeight", "$value": 600 }
     },
     "scale": {
-      "display-6xl": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(8rem, 28vw, 28rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 0.82, "letterSpacing": "0.014em" }, "$description": "Colosal: escala monumental a pantalla completa (hasta 28rem), con tracking sutil para compensar la compresión de Harmera." },
+      "display-6xl": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(8rem, 28vw, 28rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 0.82, "letterSpacing": "0.01em" }, "$description": "Colosal: escala monumental a pantalla completa (hasta 28rem), con tracking sutil para compensar la compresión de Harmera." },
       "display-5xl": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(6.5rem, 20vw, 19rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 0.84, "letterSpacing": "0.012em" }, "$description": "Gigante: portadas de proyecto, declaraciones de apertura y cartel principal." },
       "display-4xl": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(5rem, 14vw, 13rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 0.85, "letterSpacing": "0.01em" }, "$description": "Póster: titulares hero de alto impacto y cierres editoriales." },
       "display-3xl": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(3.75rem, 10vw, 8.5rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 0.86, "letterSpacing": "0.008em" } },
@@ -21,19 +22,27 @@
       "display-xl": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(2.75rem, 6vw, 4.75rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 0.9, "letterSpacing": "0.007em" } },
       "heading-lg": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(2.125rem, 4.5vw, 3.375rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 0.92, "letterSpacing": "0.006em" } },
       "heading-md": { "$type": "typography", "$value": { "fontFamily": "{typography.family.display}", "fontSize": "clamp(1.75rem, 3vw, 2.5rem)", "fontWeight": "{typography.weight.regular}", "lineHeight": 0.95, "letterSpacing": "0.005em" } },
-      "body-lg": { "$type": "typography", "$value": { "fontFamily": "{typography.family.reading}", "fontSize": "1.125rem", "fontWeight": "{typography.weight.regular}", "lineHeight": 1.75, "letterSpacing": "0em" } },
-      "body-md": { "$type": "typography", "$value": { "fontFamily": "{typography.family.reading}", "fontSize": "1rem", "fontWeight": "{typography.weight.regular}", "lineHeight": 1.75, "letterSpacing": "0em" } },
-      "body-sm": { "$type": "typography", "$value": { "fontFamily": "{typography.family.reading}", "fontSize": "0.875rem", "fontWeight": "{typography.weight.regular}", "lineHeight": 1.7, "letterSpacing": "0em" } },
-      "label": { "$type": "typography", "$value": { "fontFamily": "{typography.family.reading}", "fontSize": "0.75rem", "fontWeight": "{typography.weight.semibold}", "lineHeight": 1.55, "letterSpacing": "0.08em" } },
-      "caption": { "$type": "typography", "$value": { "fontFamily": "{typography.family.reading}", "fontSize": "0.75rem", "fontWeight": "{typography.weight.regular}", "lineHeight": 1.65, "letterSpacing": "0.01em" } }
+      "body-lg": { "$type": "typography", "$value": { "fontFamily": "{typography.family.reading}", "fontSize": "1.125rem", "fontWeight": "{typography.weight.light}", "lineHeight": 1.75, "letterSpacing": "0em" }, "$description": "Lectura destacada e introducciones en Poppins 300." },
+      "body-md": { "$type": "typography", "$value": { "fontFamily": "{typography.family.reading}", "fontSize": "1rem", "fontWeight": "{typography.weight.light}", "lineHeight": 1.75, "letterSpacing": "0em" }, "$description": "Párrafo base ligero en Poppins 300." },
+      "body-sm": { "$type": "typography", "$value": { "fontFamily": "{typography.family.reading}", "fontSize": "0.875rem", "fontWeight": "{typography.weight.light}", "lineHeight": 1.7, "letterSpacing": "0.005em" }, "$description": "Notas de proyecto y descripciones secundarias." },
+      "body-xs": { "$type": "typography", "$value": { "fontFamily": "{typography.family.reading}", "fontSize": "0.8125rem", "fontWeight": "{typography.weight.light}", "lineHeight": 1.65, "letterSpacing": "0.01em" }, "$description": "Lectura compacta para fichas técnicas y créditos breves." },
+      "label": { "$type": "typography", "$value": { "fontFamily": "{typography.family.reading}", "fontSize": "0.75rem", "fontWeight": "{typography.weight.medium}", "lineHeight": 1.5, "letterSpacing": "0.1em" }, "$description": "Etiquetas de navegación, botones y controles en peso 500." },
+      "caption": { "$type": "typography", "$value": { "fontFamily": "{typography.family.reading}", "fontSize": "0.75rem", "fontWeight": "{typography.weight.light}", "lineHeight": 1.65, "letterSpacing": "0.015em" }, "$description": "Pies de escena, notas al margen y aclaraciones." },
+      "overline": { "$type": "typography", "$value": { "fontFamily": "{typography.family.reading}", "fontSize": "0.6875rem", "fontWeight": "{typography.weight.medium}", "lineHeight": 1.45, "letterSpacing": "0.14em" }, "$description": "Antetítulos y marcadores de capítulo en mayúsculas." },
+      "micro": { "$type": "typography", "$value": { "fontFamily": "{typography.family.reading}", "fontSize": "0.6875rem", "fontWeight": "{typography.weight.regular}", "lineHeight": 1.5, "letterSpacing": "0.04em" }, "$description": "Detalles técnicos pequeños, formatos y chips de estado." },
+      "timecode": { "$type": "typography", "$value": { "fontFamily": "{typography.family.reading}", "fontSize": "0.625rem", "fontWeight": "{typography.weight.medium}", "lineHeight": 1.4, "letterSpacing": "0.16em" }, "$description": "Marcas mínimas de frame, FPS, duración y códigos de tiempo." }
     }
   },
   "gradient": {
-    "brand-capsule": { "$type": "string", "$value": "linear-gradient(135deg, #D9A928 0%, #315FCB 100%)", "$description": "Signature treatment for small marks, capsules and media reveals." },
-    "screening-room": { "$type": "string", "$value": "linear-gradient(145deg, #090C12 0%, #11141B 58%, #315FCB 140%)", "$description": "Subtle dark-theme atmosphere; keep behind media or short labels." },
-    "blue-hour": { "$type": "string", "$value": "linear-gradient(135deg, #090C12 0%, #315FCB 58%, #91AEFF 120%)", "$description": "Cool image reveal and focused accent." },
-    "warm-cut": { "$type": "string", "$value": "linear-gradient(135deg, #D9A928 0%, #F2CC5C 55%, #F5F8FD 120%)", "$description": "Warm highlight for small editorial moments, not long-copy backgrounds." },
-    "media-vignette": { "$type": "string", "$value": "linear-gradient(0deg, rgb(9 12 18 / 82%) 0%, rgb(9 12 18 / 0%) 72%)", "$description": "Text legibility overlay for footage; never changes the source footage grade." }
+    "citrus-frame": { "$type": "string", "$value": "linear-gradient(135deg, #d7ff3f 0%, #f5a623 48%, #ff5a5f 100%)", "$description": "01 · Citrus frame: chartreuse a ámbar y coral cinematográfico." },
+    "afterglow": { "$type": "string", "$value": "linear-gradient(135deg, #ff754a 0%, #b84cff 52%, #4547d5 100%)", "$description": "02 · Afterglow: naranja cálido a violeta y azul profundo." },
+    "electric-cut": { "$type": "string", "$value": "linear-gradient(135deg, #d7ff3f 0%, #45d6b5 48%, #3279d8 100%)", "$description": "03 · Electric cut: chartreuse a turquesa y azul eléctrico." },
+    "velvet-sunset": { "$type": "string", "$value": "linear-gradient(135deg, #ffb36b 0%, #f46f66 42%, #7848a8 100%)", "$description": "04 · Velvet sunset: durazno a coral suave y púrpura." },
+    "night-signal": { "$type": "string", "$value": "linear-gradient(135deg, #182a36 0%, #527b8c 45%, #d7ff3f 100%)", "$description": "05 · Night signal: petróleo nocturno con remate chartreuse." },
+    "soft-punch": { "$type": "string", "$value": "linear-gradient(135deg, #ff5c8a 0%, #ffb86b 48%, #d7ff3f 100%)", "$description": "06 · Soft punch: magenta suave a durazno y chartreuse." },
+    "analog-bloom": { "$type": "string", "$value": "linear-gradient(135deg, #5f48c8 0%, #d15b9b 50%, #ff9c62 100%)", "$description": "07 · Analog bloom: índigo a magenta analógico y cálido." },
+    "film-still": { "$type": "string", "$value": "linear-gradient(135deg, #101820 0%, #27494b 52%, #9abf55 100%)", "$description": "08 · Film still: sombra profunda a verde azulado y oliva." },
+    "mask-capsule": { "$type": "string", "$value": "linear-gradient(145deg, #d7ff3f 0%, #ff6b42 52%, #6849ff 100%)", "$description": "09 · Mask capsule: tratamiento vibrante para cápsulas y máscaras orgánicas (48% 48% 8% 8%)." }
   },
   "spacing": {
     "static": {

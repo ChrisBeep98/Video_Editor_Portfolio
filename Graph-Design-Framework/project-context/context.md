@@ -19,7 +19,8 @@ Editor name/contact, specialties and audience, reel and project footage/credits,
 
 ## Decisions
 - Active context migrated from Epicare/GO AMS.
-- Harmera chosen for display (replacing Gondens for full Spanish accent/numeral support; commercial license pending before launch); display line-heights (`0.82`–`0.95`), subtle positive scale tracking (`0.005em`–`0.014em`), and monumental display tiers (`display-4xl` to `display-6xl` up to `28rem`) calibrated to Harmera's anatomy in `Foundations.tokens.json`; Poppins chosen for reading/UI.
+- Harmera chosen for display (replacing Gondens for full Spanish accent/numeral support; commercial license pending before launch); display line-heights (`0.82`–`0.95`), subtle positive scale tracking (`0.005em`–`0.012em`, `0.01em` on `display-6xl`), and monumental display tiers (`display-4xl` to `display-6xl` up to `28rem`) calibrated to Harmera's anatomy in `Foundations.tokens.json`; Poppins 300 (Light) adopted as primary reading weight with expanded small tokens (`body-xs`, `overline`, `micro`, `timecode`) to counterbalance Harmera.
+- Gradient tokens updated in `Foundations.tokens.json` to restore the 9 gradients from the original standalone HTML preview (`citrus-frame`, `afterglow`, `electric-cut`, `velvet-sunset`, `night-signal`, `soft-punch`, `analog-bloom`, `film-still`, `mask-capsule`).
 - Light theme shifts to cool blue neutrals. Brand colors shift to cobalt blue and amber yellow. Dark theme keeps near-black surfaces and warm light text.
 - A shared token proposal now covers typography scale, named gradients, spacing, layout, shape/elevation, motion, initial component dimensions, and accessibility targets. See `design-system/Foundations.tokens.json` and `sections/design-system/Design-System.md`.
 - Next.js App Router + React + TypeScript + Tailwind CSS v4 + global Lenis scaffolded in `portfolio-app/`. Deployment/rendering details remain pending; see `command-prompts/codebase-architecture-protocol.md`.
