@@ -1,10 +1,68 @@
-.heroSection {
+.stageRoot {
   position: relative;
-  min-height: 100svh;
+  width: 100%;
+  background: var(--color-surface-bg-base);
+  color: var(--color-text-primary);
+  --ease-awwwards: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.siteHeaderFixed {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.curtainTrack {
+  position: relative;
+  width: 100%;
+  height: 200svh;
+}
+
+.topAnchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.workAnchor {
+  position: absolute;
+  top: 100svh;
+  left: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.curtainSticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--color-surface-bg-base);
+}
+
+/* Layer 1: Solid Section 2 Background revealed when Hero curtain lifts */
+.nextSectionStage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-color: #131a29;
+}
+
+/* Layer 2: Hero Theater Curtain */
+.heroSection {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  height: 100%;
   background: var(--color-surface-bg-base);
   color: var(--color-text-primary);
   --color-bg-primary: var(--color-surface-bg-base);
-  --ease-awwwards: cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 32px 90px rgb(0 0 0 / 0.85);
   overflow: hidden;
   transition:
     background-color var(--motion-duration-micro) var(--motion-easing-snap),
@@ -179,13 +237,12 @@
 }
 
 /* Static Grid Slots */
-.slotHeader {
+.slotHeaderSpacer {
   min-width: 0;
   grid-column: 1 / span 12;
   grid-row: 1;
-  align-self: center;
+  min-height: 92px;
   padding-bottom: var(--spacing-static-2);
-  z-index: 20;
 }
 
 .slotTimeline {
@@ -309,12 +366,22 @@
   animation: heroTextBirthClean 600ms var(--ease-awwwards) var(--enter-delay, 1550ms) both;
 }
 
-/* Row 1: Header */
+/* Row 1: Persistent Integrated Header with 3-Line -> Single-Line Wordmark Contraction */
+.headerShell {
+  position: relative;
+  width: 100%;
+  padding-inline: var(--spacing-fluid-gutter-sm);
+  padding-top: 22px;
+  pointer-events: auto;
+}
+
 .headerBar {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--spacing-static-4);
-  align-items: center;
+  align-items: start;
   padding-bottom: var(--spacing-static-3);
 }
 
@@ -327,11 +394,40 @@
   color: var(--color-text-primary);
   text-decoration: none;
   font-family: var(--font-reading);
-  font-size: clamp(0.875rem, 1.05vw, 1.0625rem);
+  font-size: clamp(1.35rem, 2.15vw, 2.05rem);
   font-weight: var(--typography-weight-medium);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  line-height: 0.95;
+  letter-spacing: -0.025em;
   white-space: nowrap;
+  transform-origin: left top;
+  will-change: transform;
+}
+
+.wordmarkStack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.wordmarkLineCollapse {
+  display: block;
+  overflow: hidden;
+  will-change: transform, opacity, max-height;
+}
+
+.wordmarkLineMask {
+  display: block;
+  overflow: hidden;
+  padding-top: 0.08em;
+  margin-top: -0.08em;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.wordmarkLineInner {
+  display: block;
+  transform-origin: left bottom;
+  animation: heroTextBirthTilt 800ms var(--ease-awwwards) var(--enter-delay, 1420ms) both;
 }
 
 .navSlot {
@@ -340,6 +436,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--spacing-static-6);
+  padding-top: 6px;
 }
 
 .navLink {
@@ -394,6 +491,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  padding-top: 2px;
 }
 
 .headerCapsuleBtn {
@@ -936,6 +1034,10 @@
     grid-column: 1 / span 3;
   }
 
+  .wordmarkLink {
+    font-size: clamp(1.15rem, 2.8vw, 1.55rem);
+  }
+
   .rightMetaSlot {
     grid-column: 4 / span 3;
   }
@@ -945,9 +1047,10 @@
     justify-content: flex-start;
   }
 
-  .slotHeader {
+  .slotHeaderSpacer {
     grid-column: 1 / -1;
     grid-row: 1;
+    min-height: 118px;
   }
 
   .slotTimeline {
@@ -1003,11 +1106,15 @@
   }
 
   .wordmarkSlot {
-    grid-column: 1 / span 1;
+    grid-column: 1 / span 2;
+  }
+
+  .wordmarkLink {
+    font-size: clamp(1.05rem, 4.4vw, 1.35rem);
   }
 
   .rightMetaSlot {
-    grid-column: 2 / span 3;
+    grid-column: 3 / span 2;
   }
 
   .navSlot {
@@ -1017,9 +1124,10 @@
     gap: 14px;
   }
 
-  .slotHeader {
+  .slotHeaderSpacer {
     grid-column: 1 / -1;
     grid-row: 1;
+    min-height: 128px;
   }
 
   .slotTimeline {
@@ -1062,6 +1170,30 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .curtainTrack {
+    height: auto;
+  }
+
+  .curtainSticky {
+    position: relative;
+    height: auto;
+    overflow: visible;
+  }
+
+  .heroSection {
+    position: relative;
+    min-height: 100svh;
+  }
+
+  .nextSectionStage {
+    position: relative;
+    min-height: 100svh;
+  }
+
+  .siteHeaderFixed {
+    position: sticky;
+  }
+
   .mediaBackdrop,
   .mediaFrame,
   .mediaFrame[data-latent-active="true"],
@@ -1073,6 +1205,7 @@
   .railLaser,
   .railPlusA,
   .railPlusB,
+  .wordmarkLineInner,
   .textBirthClean,
   .textBirthTilt,
   .navLink,

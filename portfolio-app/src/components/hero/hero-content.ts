@@ -10,7 +10,7 @@ export interface HeroCopySegment {
 }
 
 export interface HeroContent {
-  wordmark: string;
+  wordmarkLines: [string, string, string];
   nav: HeroNavItem[];
   headerCta: {
     label: string;
@@ -37,7 +37,7 @@ export interface HeroContent {
 }
 
 export const HERO_CONTENT: HeroContent = {
-  wordmark: "Sandoval™",
+  wordmarkLines: ["Christian", "Sandoval", "Moná"],
   nav: [
     { index: "01", label: "Trabajo", href: "#work" },
     { index: "02", label: "Reels", href: "#reels" },

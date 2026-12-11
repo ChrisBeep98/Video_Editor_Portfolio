@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 import { HERO_CONTENT, type HeroContent } from "./hero-content";
 import { HeroDescription } from "./HeroDescription";
 import { HeroGridOverlay } from "./HeroGridOverlay";
@@ -15,15 +16,25 @@ interface HeroSectionProps {
   content?: HeroContent;
 }
 
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+
 /**
- * Full-bleed editorial cinema portfolio hero built on a shared 12/6/4 CSS Grid and DS tokens.
+ * Full-bleed editorial cinema portfolio hero with a zero-dead-scroll 1:1 upward curtain reveal
+ * and a continuous 3-to-1 scroll-scrubbed contraction ("Christian / Sandoval / Moná" -> "Christian").
  */
 export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
-  const heroRef = useRef<HTMLDivElement | null>(null);
+  const curtainTrackRef = useRef<HTMLDivElement | null>(null);
+  const heroCurtainRef = useRef<HTMLElement | null>(null);
+  const heroContainerRef = useRef<HTMLDivElement | null>(null);
+  const wordmarkRef = useRef<HTMLAnchorElement | null>(null);
+  const secondLineRef = useRef<HTMLSpanElement | null>(null);
+  const thirdLineRef = useRef<HTMLSpanElement | null>(null);
+  const timelineSlotRef = useRef<HTMLDivElement | null>(null);
   const [latentActive, setLatentActive] = useState(true);
 
   useEffect(() => {
-    const node = heroRef.current;
+    const node = heroContainerRef.current;
     if (!node) return;
 
     const syncRailsTop = () => {
@@ -48,7 +59,7 @@ export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
   }, []);
 
   useEffect(() => {
-    const node = heroRef.current;
+    const node = heroCurtainRef.current;
     if (!node || !("IntersectionObserver" in window)) return;
 
     const observer = new IntersectionObserver(
@@ -64,60 +75,188 @@ export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const trackEl = curtainTrackRef.current;
+    const curtainEl = heroCurtainRef.current;
+    const wordmarkEl = wordmarkRef.current;
+    const secondEl = secondLineRef.current;
+    const thirdEl = thirdLineRef.current;
+    const timelineEl = timelineSlotRef.current;
+    if (!trackEl || !curtainEl || !wordmarkEl || !secondEl || !thirdEl) return;
+
+    const reduced = prefersReducedMotion();
+    let baseSecondH = 0;
+    let baseThirdH = 0;
+    let targetScale = 0.54;
+    let rafId = 0;
+
+    const measureMetrics = () => {
+      const prevSecondMax = secondEl.style.maxHeight;
+      const prevThirdMax = thirdEl.style.maxHeight;
+      secondEl.style.maxHeight = "none";
+      thirdEl.style.maxHeight = "none";
+      baseSecondH = secondEl.scrollHeight || 30;
+      baseThirdH = thirdEl.scrollHeight || 30;
+      secondEl.style.maxHeight = prevSecondMax;
+      thirdEl.style.maxHeight = prevThirdMax;
+
+      const baseFontSize =
+        parseFloat(window.getComputedStyle(wordmarkEl).fontSize) || 30;
+      targetScale = Math.min(0.84, Math.max(0.54, 15.5 / baseFontSize));
+    };
+
+    const applyScroll = () => {
+      rafId = 0;
+      const rect = trackEl.getBoundingClientRect();
+      const scrollable = Math.max(
+        1,
+        trackEl.offsetHeight - window.innerHeight
+      );
+      const p = clamp01(-rect.top / scrollable);
+
+      if (reduced) {
+        curtainEl.style.transform = "";
+        const collapsed = p > 0.08;
+        secondEl.style.maxHeight = collapsed ? "0px" : `${baseSecondH}px`;
+        secondEl.style.opacity = collapsed ? "0" : "1";
+        secondEl.style.transform = "";
+        thirdEl.style.maxHeight = collapsed ? "0px" : `${baseThirdH}px`;
+        thirdEl.style.opacity = collapsed ? "0" : "1";
+        thirdEl.style.transform = "";
+        wordmarkEl.style.transform = collapsed
+          ? `translate3d(0, 5px, 0) scale(${targetScale.toFixed(4)})`
+          : "translate3d(0, 0, 0) scale(1)";
+        return;
+      }
+
+      // 1:1 upward theater curtain lift — starts moving from pixel 1 of scroll
+      curtainEl.style.transform = `translate3d(0, ${(-p * 102).toFixed(3)}%, 0)`;
+
+      // Phase A (p: 0.00 -> 0.40): "Moná" tucks cleanly downward & collapses under "Sandoval"
+      const tMona = easeOutCubic(clamp01(p / 0.4));
+      thirdEl.style.maxHeight = `${(baseThirdH * (1 - tMona)).toFixed(2)}px`;
+      thirdEl.style.opacity = (1 - tMona).toFixed(3);
+      thirdEl.style.transform = `translate3d(0, ${(tMona * 6).toFixed(2)}px, 0)`;
+
+      // Phase B (p: 0.14 -> 0.54): "Sandoval" collapses smoothly below "Christian"
+      const tSandoval = easeOutCubic(clamp01((p - 0.14) / 0.4));
+      secondEl.style.maxHeight = `${(baseSecondH * (1 - tSandoval)).toFixed(2)}px`;
+      secondEl.style.opacity = (1 - tSandoval).toFixed(3);
+      secondEl.style.transform = `translate3d(0, ${(tSandoval * 6).toFixed(2)}px, 0)`;
+
+      // Phase C (p: 0.18 -> 0.66): "Christian" scales smoothly down to compact header size
+      const tScale = easeOutCubic(clamp01((p - 0.18) / 0.48));
+      const scale = 1 - tScale * (1 - targetScale);
+      const yOffset = tScale * 5;
+      wordmarkEl.style.transform = `translate3d(0, ${yOffset.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+
+      if (timelineEl) {
+        timelineEl.style.opacity = (1 - clamp01(p / 0.14)).toFixed(3);
+      }
+    };
+
+    const scheduleSync = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(applyScroll);
+      }
+    };
+
+    const handleResize = () => {
+      measureMetrics();
+      scheduleSync();
+    };
+
+    measureMetrics();
+    applyScroll();
+    window.addEventListener("scroll", scheduleSync, { passive: true });
+    window.addEventListener("resize", handleResize, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleSync);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
   return (
-    <section className={styles.heroSection} data-theme="dark">
-      <HeroMedia
-        src={content.media.src}
-        alt={content.media.alt}
-        poster={content.media.poster}
-        type={content.media.type}
-        latentActive={latentActive}
-      />
+    <div className={styles.stageRoot} data-theme="dark">
+      <div className={styles.siteHeaderFixed}>
+        <HeroHeader
+          wordmarkLines={content.wordmarkLines}
+          nav={content.nav}
+          ctaLabel={content.headerCta.label}
+          ctaHref={content.headerCta.href}
+          wordmarkRef={wordmarkRef}
+          secondLineRef={secondLineRef}
+          thirdLineRef={thirdLineRef}
+        />
+      </div>
 
-      <div id="top" ref={heroRef} className={styles.heroContainer}>
-        <HeroGridOverlay />
+      <div ref={curtainTrackRef} className={styles.curtainTrack}>
+        <div id="top" className={styles.topAnchor} aria-hidden="true" />
+        <div id="work" className={styles.workAnchor} aria-hidden="true" />
 
-        <div className={styles.slotHeader}>
-          <HeroHeader
-            wordmark={content.wordmark}
-            nav={content.nav}
-            ctaLabel={content.headerCta.label}
-            ctaHref={content.headerCta.href}
+        <div className={styles.curtainSticky}>
+          {/* Layer 1: Solid Section 2 revealed 1:1 as Hero curtain lifts */}
+          <section
+            className={styles.nextSectionStage}
+            aria-label="Siguiente sección"
           />
-        </div>
 
-        <div className={styles.slotTimeline}>
-          <HeroTimeline
-            ticks={content.timelineTicks}
-            recLabel={content.timecodeRec}
-            latentActive={latentActive}
-          />
-        </div>
+          {/* Layer 2: Hero curtain lifting upward on scroll */}
+          <section
+            ref={heroCurtainRef}
+            className={styles.heroSection}
+            data-theme="dark"
+          >
+            <HeroMedia
+              src={content.media.src}
+              alt={content.media.alt}
+              poster={content.media.poster}
+              type={content.media.type}
+              latentActive={latentActive}
+            />
 
-        <div className={styles.slotServices}>
-          <HeroServices
-            label={content.servicesLabel}
-            services={content.services}
-            reelMeta={content.reelMeta}
-          />
-        </div>
+            <div ref={heroContainerRef} className={styles.heroContainer}>
+              <HeroGridOverlay />
 
-        <div className={styles.slotDescription}>
-          <HeroDescription
-            introTitle={content.introCard.title}
-            introSubtitle={content.introCard.subtitle}
-            introThumbSrc={content.introCard.thumbSrc}
-            mediaSrc={content.media.src}
-            mediaType={content.media.type}
-            segments={content.supportingSegments}
-            latentActive={latentActive}
-          />
-        </div>
+              <div className={styles.slotHeaderSpacer} aria-hidden="true" />
 
-        <div className={styles.slotHeadline}>
-          <HeroHeadline text={content.headlineText} />
+              <div ref={timelineSlotRef} className={styles.slotTimeline}>
+                <HeroTimeline
+                  ticks={content.timelineTicks}
+                  recLabel={content.timecodeRec}
+                  latentActive={latentActive}
+                />
+              </div>
+
+              <div className={styles.slotServices}>
+                <HeroServices
+                  label={content.servicesLabel}
+                  services={content.services}
+                  reelMeta={content.reelMeta}
+                />
+              </div>
+
+              <div className={styles.slotDescription}>
+                <HeroDescription
+                  introTitle={content.introCard.title}
+                  introSubtitle={content.introCard.subtitle}
+                  introThumbSrc={content.introCard.thumbSrc}
+                  mediaSrc={content.media.src}
+                  mediaType={content.media.type}
+                  segments={content.supportingSegments}
+                  latentActive={latentActive}
+                />
+              </div>
+
+              <div className={styles.slotHeadline}>
+                <HeroHeadline text={content.headlineText} />
+              </div>
+            </div>
+          </section>
         </div>
       </div>
-    </section>
+    </div>
   );
 }
