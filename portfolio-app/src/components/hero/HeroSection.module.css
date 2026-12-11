@@ -572,8 +572,8 @@
 
 .metaLabel {
   font-family: var(--typography-family-data);
-  font-size: var(--typography-scale-timecode-font-size);
-  letter-spacing: var(--typography-scale-timecode-letter-spacing);
+  font-size: var(--typography-scale-overline-font-size);
+  letter-spacing: var(--typography-scale-overline-letter-spacing);
   text-transform: uppercase;
   color: var(--color-text-muted);
 }
@@ -592,7 +592,7 @@
   padding-bottom: 0.12em;
   margin-bottom: -0.12em;
   font-family: var(--font-reading);
-  font-size: var(--typography-scale-body-sm-font-size);
+  font-size: var(--typography-scale-body-lg-font-size);
   font-weight: var(--typography-weight-regular);
   line-height: 1.32;
   color: var(--color-text-primary);
@@ -620,7 +620,7 @@
 .reelMetaUnderServices {
   margin-top: 6px;
   font-family: var(--typography-family-data);
-  font-size: var(--typography-scale-timecode-font-size);
+  font-size: var(--typography-scale-overline-font-size);
   letter-spacing: 0.12em;
   color: var(--color-text-muted);
   opacity: 0.78;
@@ -729,9 +729,9 @@
   margin: 0;
   max-width: 34ch;
   font-family: var(--font-reading);
-  font-size: var(--typography-scale-body-sm-font-size);
+  font-size: var(--typography-scale-body-lg-font-size);
   font-weight: var(--typography-weight-light);
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--color-text-muted);
   opacity: 0.95;
 }
@@ -1166,6 +1166,11 @@
   .secondaryTick,
   .secondaryRail {
     display: none;
+  }
+
+  .serviceRow,
+  .supportCopy {
+    font-size: var(--typography-scale-body-sm-font-size);
   }
 }
 
