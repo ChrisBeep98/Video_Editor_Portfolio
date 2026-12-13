@@ -13,6 +13,10 @@ Implemented in `portfolio-app/src/components/about/` (`AboutSection.tsx`, `About
   - **Capa 4 (`z-index: 4`)**: `/media/About christian/christian PNG.png` (`height: 86svh`, `bottom: -1.25rem`).
   - Sin bloque de texto de cierre inferior (eliminado por decisión del propietario).
 - **Actos & Motion (`AWWWARDS-RUBRIC`)**:
-  - `Background.png` abre con **Curtain Reveal** + counter-zoom (`scale: 1.1 -> 1`), textos con **Text-Birth** (`yPercent: 120 -> 0`) y retrato con máscara ascendente (`clipPath: inset(100% 0 0 0)`).
-  - Parallax en 3 planos (`SCRUB.heavy`, `SCRUB.smooth`, `SCRUB.crisp`, `0` pins) + separación `gsap.quickTo` en punteros finos desktop.
-  - Pulso sutil de `+` pausado fuera de viewport vía `IntersectionObserver`.
+  - **4 Olas Jerárquicas (`entranceTl` en `TRIGGER.standard`)**:
+    1. `0.00s` — Fondo `Background.png` abre en cortina anamórfica horizontal desde el centro (`clipPath: inset(0 50% 0 50%) -> inset(0 0% 0 0%)`, `DUR.slow`, `EASE.inOut`), counter-zoom (`1.16 -> 1`, `DUR.cinematic`) y velo de exposición (`opacity: 0.92 -> 0`).
+    2. `0.48s` — Retrato de Christian asciende con peso y desaceleración (`yPercent: 22 -> 0`, `scale: 1.08 -> 1`, `clipPath` inferior, `DUR.slow`, `EASE.dramatic`).
+    3. `0.92s` — Las 4 palabras monumentales (`DETRÁS` → `DE` → `LOS` → `CORTES`) nacen secuencialmente detrás del retrato (`yPercent: 120 -> 0`, `rotate: ±2.5 -> 0`, `DUR.birth`, `STAGGER.wave`).
+    4. `1.38s -> 1.54s` — Metadatos superiores (`STAGGER.base`) y luego las 2 columnas de historia (`STAGGER.wave`) nacen con Text-Birth.
+  - **Escena y Parallax**: Stage entry (`scale: 0.965 -> 1` scrub), parallax en 3 planos (`SCRUB.heavy`, `SCRUB.smooth`, `SCRUB.crisp`, `0` pins) + separación `gsap.quickTo` en punteros finos desktop.
+  - **Breathing Canvas**: Deriva lenta del fondo (`DUR.ambient`), micro-respiración del retrato (`y: -5px`, `DUR.breath`) y pulso de `+`, todos en wrappers separados y pausados fuera de viewport vía `IntersectionObserver`.
