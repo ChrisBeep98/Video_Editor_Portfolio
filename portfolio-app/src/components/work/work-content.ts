@@ -24,7 +24,6 @@ export interface WorkProjectItem {
 
 export interface WorkSectionContent {
   sectionTag: string;
-  inspectCue: string;
   modalCloseLabel: string;
   placeholderBadge: string;
   projects: WorkProjectItem[];
@@ -32,7 +31,6 @@ export interface WorkSectionContent {
 
 export const WORK_CONTENT: WorkSectionContent = {
   sectionTag: "(02) — TRABAJO DESTACADO",
-  inspectCue: "VER PIEZA",
   modalCloseLabel: "CERRAR ✕",
   placeholderBadge: "CORTE EN PRUEBA",
   projects: [

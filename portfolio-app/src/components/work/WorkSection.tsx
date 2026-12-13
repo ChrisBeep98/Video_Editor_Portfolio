@@ -547,110 +547,140 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
           {/* Row 2: Centered Dynamic Aspect-Ratio Cinema Viewfinder Frame (16:9 / 9:16) */}
           <div ref={centerStageRef} className={styles.centerStage}>
             <div ref={frameWrapRef} className={styles.viewfinderParallaxWrap}>
-              <button
-                type="button"
-                className={styles.viewfinderButton}
-                style={frameBoxStyle}
-                onClick={() => setModalOpen(true)}
-                aria-label={`Abrir vista previa de ${activeProject.discipline} (${activeProject.index})`}
-              >
-                <div className={styles.viewfinderFrame} data-work-curtain>
-                  <div
-                    className={styles.viewfinderMediaTrack}
-                    data-work-curtain-media
+              <div className={styles.viewfinderBox} style={frameBoxStyle}>
+                <div className={styles.viewfinderFrame}>
+                  <button
+                    type="button"
+                    className={styles.viewfinderClickSurface}
+                    onClick={() => setModalOpen(true)}
+                    aria-label={`Expandir video: ${activeProject.discipline} (${activeProject.index})`}
                   >
-                    {projects.map((project, index) => {
-                      const isActive = index === activeIndex;
-                      const slidePhase =
-                        index < activeIndex
-                          ? "past"
-                          : index === activeIndex
-                            ? "active"
-                            : "upcoming";
+                    <div className={styles.viewfinderMediaTrack}>
+                      {projects.map((project, index) => {
+                        const isActive = index === activeIndex;
+                        const slidePhase =
+                          index < activeIndex
+                            ? "past"
+                            : index === activeIndex
+                              ? "active"
+                              : "upcoming";
 
-                      return (
-                        <div
-                          key={project.id}
-                          className={styles.viewfinderSlide}
-                          data-active={isActive ? "true" : "false"}
-                          data-phase={slidePhase}
-                          data-latent-active={
-                            isActive && latentActive ? "true" : "false"
-                          }
+                        return (
+                          <div
+                            key={project.id}
+                            className={styles.viewfinderSlide}
+                            data-active={isActive ? "true" : "false"}
+                            data-phase={slidePhase}
+                            data-latent-active={
+                              isActive && latentActive ? "true" : "false"
+                            }
+                          >
+                            {project.media.type === "video" &&
+                            project.media.videoSrc ? (
+                              <video
+                                ref={(el) => {
+                                  videoRefs.current[index] = el;
+                                }}
+                                src={project.media.videoSrc}
+                                poster={project.media.poster ?? project.media.src}
+                                muted={muted}
+                                loop
+                                playsInline
+                                preload={isActive ? "auto" : "metadata"}
+                                onLoadedMetadata={(e) =>
+                                  handleVideoMetadata(index, e.currentTarget)
+                                }
+                                className={styles.viewfinderVideo}
+                              />
+                            ) : (
+                              <Image
+                                src={project.media.src}
+                                alt={isActive ? project.media.alt : ""}
+                                fill
+                                sizes="(max-width: 639px) 92vw, (max-width: 1023px) 78vw, 880px"
+                                priority={index === 0}
+                                className={styles.viewfinderImage}
+                              />
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </button>
+
+                  {/* Icon Controls Dock: Sound toggle + Expand video */}
+                  <div className={styles.viewfinderControlsDock}>
+                    <button
+                      type="button"
+                      className={styles.frameIconBtn}
+                      onClick={() => setMuted((prev) => !prev)}
+                      aria-label={muted ? "Activar sonido" : "Silenciar sonido"}
+                      aria-pressed={!muted}
+                      title={muted ? "Activar sonido" : "Silenciar sonido"}
+                    >
+                      {muted ? (
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.75"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className={styles.frameIconSvg}
+                          aria-hidden="true"
                         >
-                          {project.media.type === "video" &&
-                          project.media.videoSrc ? (
-                            <video
-                              ref={(el) => {
-                                videoRefs.current[index] = el;
-                              }}
-                              src={project.media.videoSrc}
-                              poster={project.media.poster ?? project.media.src}
-                              muted={muted}
-                              loop
-                              playsInline
-                              preload={isActive ? "auto" : "metadata"}
-                              onLoadedMetadata={(e) =>
-                                handleVideoMetadata(index, e.currentTarget)
-                              }
-                              className={styles.viewfinderVideo}
-                            />
-                          ) : (
-                            <Image
-                              src={project.media.src}
-                              alt={isActive ? project.media.alt : ""}
-                              fill
-                              sizes="(max-width: 639px) 92vw, (max-width: 1023px) 78vw, 740px"
-                              priority={index === 0}
-                              className={styles.viewfinderImage}
-                            />
-                          )}
-                        </div>
-                      );
-                    })}
+                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                          <line x1="22" y1="9" x2="16" y2="15" />
+                          <line x1="16" y1="9" x2="22" y2="15" />
+                        </svg>
+                      ) : (
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.75"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className={styles.frameIconSvg}
+                          aria-hidden="true"
+                        >
+                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                        </svg>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      className={styles.frameIconBtn}
+                      onClick={() => setModalOpen(true)}
+                      aria-label="Expandir video"
+                      title="Expandir video"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.75"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className={styles.frameIconSvg}
+                        aria-hidden="true"
+                      >
+                        <polyline points="15 3 21 3 21 9" />
+                        <polyline points="9 21 3 21 3 15" />
+                        <line x1="21" y1="3" x2="14" y2="10" />
+                        <line x1="3" y1="21" x2="10" y2="14" />
+                      </svg>
+                    </button>
                   </div>
-
-                  {/* Four Viewfinder Corner L-Brackets */}
-                  <span
-                    className={`${styles.bracket} ${styles.bracketTL}`}
-                    aria-hidden="true"
-                  />
-                  <span
-                    className={`${styles.bracket} ${styles.bracketTR}`}
-                    aria-hidden="true"
-                  />
-                  <span
-                    className={`${styles.bracket} ${styles.bracketBL}`}
-                    aria-hidden="true"
-                  />
-                  <span
-                    className={`${styles.bracket} ${styles.bracketBR}`}
-                    aria-hidden="true"
-                  />
-
-                  {/* Diegetic Scroll Playhead Bar */}
-                  <span className={styles.playheadTrack} aria-hidden="true">
-                    <span
-                      ref={progressBarRef}
-                      className={styles.playheadFill}
-                    />
-                  </span>
-
-                  {/* Subtle Diegetic Hover Cue */}
-                  <span className={styles.inspectPill} aria-hidden="true">
-                    <span
-                      className={styles.inspectDot}
-                      data-latent-active={latentActive ? "true" : "false"}
-                    />
-                    <span>{content.inspectCue}</span>
-                    <span>↗</span>
-                  </span>
                 </div>
-              </button>
+              </div>
             </div>
           </div>
 
-          {/* Row 3: Downward-Curving Circular Project Wheel with centered orbital ring */}
+          {/* Row 3: Downward-Curving Circular Project Wheel with inner scroll progress bar */}
           <div
             ref={wheelViewportRef}
             className={styles.wheelViewport}
@@ -750,24 +780,20 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
             </div>
 
             <div className={styles.bottomCenter}>
-              <div className={styles.maskClip}>
-                <span className={styles.bottomSecondary} data-work-birth>
-                  {activeFormatLabel}
+              <div className={styles.bottomCenterGroup}>
+                <div className={styles.maskClip}>
+                  <span className={styles.bottomSecondary} data-work-birth>
+                    {activeFormatLabel}
+                  </span>
+                </div>
+                <span className={styles.wheelProgressTrack} aria-hidden="true">
+                  <span ref={progressBarRef} className={styles.playheadFill} />
                 </span>
               </div>
             </div>
 
             <div className={styles.bottomRight}>
               <div className={styles.pagerGroup}>
-                <button
-                  type="button"
-                  className={styles.audioToggleBtn}
-                  onClick={() => setMuted((prev) => !prev)}
-                  aria-label={muted ? "Activar sonido" : "Silenciar sonido"}
-                  aria-pressed={!muted}
-                >
-                  {muted ? "SONIDO OFF" : "SONIDO ON"}
-                </button>
                 <button
                   type="button"
                   className={styles.pagerBtn}

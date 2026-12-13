@@ -245,7 +245,7 @@
   max-height: 100%;
 }
 
-.viewfinderButton {
+.viewfinderBox {
   position: relative;
   display: block;
   width: min(46vw, 680px);
@@ -253,10 +253,6 @@
   max-width: 100%;
   max-height: 100%;
   aspect-ratio: 16 / 9;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
   transition:
     width 760ms var(--ease-awwwards),
     height 760ms var(--ease-awwwards);
@@ -267,15 +263,27 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
+  border-radius: var(--shape-radius-xl);
   background: var(--color-surface-bg-raised);
   box-shadow: var(--elevation-5);
   border: var(--shape-border-width-hairline) solid rgb(255 255 255 / 0.12);
-  clip-path: inset(12% 0 12% 0);
+  clip-path: inset(12% 0 12% 0 round var(--shape-radius-xl));
   transition: clip-path var(--motion-duration-slow) var(--motion-easing-in-out);
 }
 
 .workSection[data-revealed="true"] .viewfinderFrame {
-  clip-path: inset(0% 0 0% 0);
+  clip-path: inset(0% 0 0% 0 round var(--shape-radius-xl));
+}
+
+.viewfinderClickSurface {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
 .viewfinderMediaTrack {
@@ -290,8 +298,7 @@
   transform: scale(1);
 }
 
-.workSection[data-revealed="true"] .viewfinderButton:hover .viewfinderMediaTrack,
-.workSection[data-revealed="true"] .viewfinderButton:focus-visible .viewfinderMediaTrack {
+.workSection[data-revealed="true"] .viewfinderBox:hover .viewfinderMediaTrack {
   transform: scale(1.04);
 }
 
@@ -337,82 +344,87 @@
   user-select: none;
 }
 
-/* 4 Viewfinder L-Brackets */
-.bracket {
+/* Icon Controls Dock: Sound toggle + Expand video */
+.viewfinderControlsDock {
   position: absolute;
-  width: 14px;
-  height: 14px;
-  pointer-events: none;
-  border-color: rgb(243 233 204 / 0.84);
-  border-style: solid;
-  border-width: 0;
+  left: 50%;
+  bottom: 14px;
+  z-index: 4;
+  transform: translate3d(-50%, 0, 0);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: var(--shape-radius-pill);
+  background: rgb(9 12 18 / 0.68);
+  backdrop-filter: blur(10px);
+  border: var(--shape-border-width-hairline) solid rgb(243 233 204 / 0.18);
+  opacity: 0.88;
   transition:
-    transform var(--motion-duration-micro) var(--motion-easing-snap),
+    opacity var(--motion-duration-micro) var(--motion-easing-snap),
     border-color var(--motion-duration-micro) var(--motion-easing-snap);
 }
 
-.bracketTL {
-  top: 12px;
-  left: 12px;
-  border-top-width: 1.25px;
-  border-left-width: 1.25px;
+.viewfinderBox:hover .viewfinderControlsDock,
+.viewfinderControlsDock:focus-within {
+  opacity: 1;
+  border-color: rgb(243 233 204 / 0.34);
 }
 
-.bracketTR {
-  top: 12px;
-  right: 12px;
-  border-top-width: 1.25px;
-  border-right-width: 1.25px;
+.frameIconBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--shape-radius-pill);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    transform var(--motion-duration-micro) var(--motion-easing-snap),
+    color var(--motion-duration-micro) var(--motion-easing-snap),
+    background-color var(--motion-duration-micro) var(--motion-easing-snap);
 }
 
-.bracketBL {
-  bottom: 12px;
-  left: 12px;
-  border-bottom-width: 1.25px;
-  border-left-width: 1.25px;
+.frameIconBtn:hover,
+.frameIconBtn:focus-visible {
+  transform: scale(1.08);
+  background: rgb(255 255 255 / 0.1);
+  color: var(--color-brand-yellow);
 }
 
-.bracketBR {
-  bottom: 12px;
-  right: 12px;
-  border-bottom-width: 1.25px;
-  border-right-width: 1.25px;
+.frameIconBtn[aria-pressed="true"] {
+  color: var(--color-brand-yellow);
 }
 
-.viewfinderButton:hover .bracket,
-.viewfinderButton:focus-visible .bracket {
-  border-color: var(--color-brand-yellow);
+.frameIconSvg {
+  width: 14px;
+  height: 14px;
+  display: block;
 }
 
-.viewfinderButton:hover .bracketTL,
-.viewfinderButton:focus-visible .bracketTL {
-  transform: translate3d(4px, 4px, 0);
+/* Compact Horizontal Scroll Progress Bar paired right below ratio label */
+.bottomCenterGroup {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 
-.viewfinderButton:hover .bracketTR,
-.viewfinderButton:focus-visible .bracketTR {
-  transform: translate3d(-4px, 4px, 0);
-}
-
-.viewfinderButton:hover .bracketBL,
-.viewfinderButton:focus-visible .bracketBL {
-  transform: translate3d(4px, -4px, 0);
-}
-
-.viewfinderButton:hover .bracketBR,
-.viewfinderButton:focus-visible .bracketBR {
-  transform: translate3d(-4px, -4px, 0);
-}
-
-/* Diegetic Timeline Playhead along bottom edge of Monitor Frame */
-.playheadTrack {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+.wheelProgressTrack {
+  display: block;
+  width: clamp(72px, 7.5vw, 108px);
   height: 2px;
-  background: rgb(255 255 255 / 0.12);
+  border-radius: var(--shape-radius-pill);
+  background: rgb(255 255 255 / 0.14);
+  overflow: hidden;
   pointer-events: none;
+}
+
+:global([data-theme="light"]) .wheelProgressTrack {
+  background: rgb(27 41 64 / 0.16);
 }
 
 .playheadFill {
@@ -422,46 +434,6 @@
   background: var(--color-brand-yellow);
   transform-origin: left center;
   transform: scaleX(0.06);
-}
-
-.inspectPill {
-  position: absolute;
-  left: 50%;
-  bottom: 16px;
-  transform: translate3d(-50%, 6px, 0);
-  opacity: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  border-radius: var(--shape-radius-pill);
-  background: rgb(9 12 18 / 0.72);
-  border: var(--shape-border-width-hairline) solid rgb(243 233 204 / 0.24);
-  font-family: var(--typography-family-data);
-  font-size: var(--typography-scale-timecode-font-size);
-  letter-spacing: var(--typography-scale-timecode-letter-spacing);
-  color: var(--color-text-primary);
-  pointer-events: none;
-  transition:
-    opacity var(--motion-duration-micro) var(--motion-easing-snap),
-    transform var(--motion-duration-micro) var(--motion-easing-snap);
-}
-
-.viewfinderButton:hover .inspectPill,
-.viewfinderButton:focus-visible .inspectPill {
-  opacity: 1;
-  transform: translate3d(-50%, 0, 0);
-}
-
-.inspectDot {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--shape-radius-pill);
-  background: var(--color-brand-yellow);
-}
-
-.inspectDot[data-latent-active="true"] {
-  animation: workReticlePulse 2.4s ease-in-out infinite;
 }
 
 /* Row 3: Downward-Curving Circular Project Wheel above bottom bar */
@@ -665,33 +637,6 @@
   color: var(--color-brand-yellow);
 }
 
-.audioToggleBtn {
-  height: 32px;
-  padding: 0 11px;
-  border-radius: var(--shape-radius-pill);
-  border: var(--shape-border-width-hairline) solid rgb(255 255 255 / 0.18);
-  background: rgb(9 12 18 / 0.36);
-  color: var(--color-text-muted);
-  font-family: var(--typography-family-data);
-  font-size: var(--typography-scale-timecode-font-size);
-  letter-spacing: var(--typography-scale-timecode-letter-spacing);
-  cursor: pointer;
-  transition:
-    border-color var(--motion-duration-micro) var(--motion-easing-snap),
-    color var(--motion-duration-micro) var(--motion-easing-snap);
-}
-
-.audioToggleBtn[aria-pressed="true"] {
-  border-color: var(--color-brand-yellow);
-  color: var(--color-brand-yellow);
-}
-
-.audioToggleBtn:hover,
-.audioToggleBtn:focus-visible {
-  border-color: var(--color-text-primary);
-  color: var(--color-text-primary);
-}
-
 .pagerCounter {
   display: inline-flex;
   align-items: center;
@@ -804,6 +749,7 @@
   width: min(960px, 100%);
   aspect-ratio: 16 / 9;
   overflow: hidden;
+  border-radius: var(--shape-radius-xl);
   background: var(--color-surface-bg-raised);
   border: var(--shape-border-width-hairline) solid rgb(255 255 255 / 0.14);
   box-shadow: var(--elevation-5);
@@ -948,12 +894,13 @@
     justify-self: end;
   }
 
-  .audioToggleBtn {
+  .cameraMeterTick[data-mobile-hide="true"] {
     display: none;
   }
 
-  .cameraMeterTick[data-mobile-hide="true"] {
-    display: none;
+  .viewfinderControlsDock {
+    backdrop-filter: none;
+    background: rgb(9 12 18 / 0.85);
   }
 }
 
@@ -991,15 +938,14 @@
   }
 
   .ambientSlide,
-  .viewfinderButton,
+  .viewfinderBox,
   .viewfinderSlide,
   .viewfinderMediaTrack,
-  .bracket,
-  .inspectPill,
+  .viewfinderControlsDock,
+  .frameIconBtn,
   .wheelRotor[data-transition-mode="smooth"],
   .wheelTitleButton,
   .pagerBtn,
-  .audioToggleBtn,
   .modalFrame {
     transition: none;
   }
