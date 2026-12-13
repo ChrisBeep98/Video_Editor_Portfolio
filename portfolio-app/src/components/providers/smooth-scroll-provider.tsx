@@ -6,14 +6,25 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ReactLenis, useLenis } from "lenis/react";
 
 function LenisScrollTriggerBridge() {
+  const lenis = useLenis(() => {
+    ScrollTrigger.update();
+  });
+
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     ScrollTrigger.refresh();
   }, []);
 
-  useLenis(() => {
-    ScrollTrigger.update();
-  });
+  useEffect(() => {
+    if (!lenis) return;
+    const win = window as unknown as { lenis?: typeof lenis };
+    win.lenis = lenis;
+    return () => {
+      if (win.lenis === lenis) {
+        win.lenis = undefined;
+      }
+    };
+  }, [lenis]);
 
   return null;
 }

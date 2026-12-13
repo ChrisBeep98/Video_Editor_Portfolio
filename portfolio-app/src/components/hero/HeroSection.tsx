@@ -107,15 +107,13 @@ export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
 
     const applyScroll = () => {
       rafId = 0;
-      const rect = trackEl.getBoundingClientRect();
-      const scrollable = Math.max(
-        1,
-        trackEl.offsetHeight - window.innerHeight
-      );
-      const p = clamp01(-rect.top / scrollable);
+      const scrollable = Math.max(1, window.innerHeight);
+      const p = clamp01(window.scrollY / scrollable);
 
       if (reduced) {
         curtainEl.style.transform = "";
+        curtainEl.style.pointerEvents = "auto";
+        curtainEl.style.visibility = "visible";
         const collapsed = p > 0.08;
         secondEl.style.maxHeight = collapsed ? "0px" : `${baseSecondH}px`;
         secondEl.style.opacity = collapsed ? "0" : "1";
@@ -131,6 +129,9 @@ export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
 
       // 1:1 upward theater curtain lift — starts moving from pixel 1 of scroll
       curtainEl.style.transform = `translate3d(0, ${(-p * 102).toFixed(3)}%, 0)`;
+      const liftedOut = p >= 0.99;
+      curtainEl.style.pointerEvents = liftedOut ? "none" : "auto";
+      curtainEl.style.visibility = liftedOut ? "hidden" : "visible";
 
       // Phase A (p: 0.00 -> 0.40): "Moná" tucks cleanly downward & collapses under "Sandoval"
       const tMona = easeOutCubic(clamp01(p / 0.4));
@@ -194,16 +195,9 @@ export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
 
       <div ref={curtainTrackRef} className={styles.curtainTrack}>
         <div id="top" className={styles.topAnchor} aria-hidden="true" />
-        <div id="work" className={styles.workAnchor} aria-hidden="true" />
 
         <div className={styles.curtainSticky}>
-          {/* Layer 1: Solid Section 2 revealed 1:1 as Hero curtain lifts */}
-          <section
-            className={styles.nextSectionStage}
-            aria-label="Siguiente sección"
-          />
-
-          {/* Layer 2: Hero curtain lifting upward on scroll */}
+          {/* Hero curtain lifting upward on scroll to reveal WorkSection underneath */}
           <section
             ref={heroCurtainRef}
             className={styles.heroSection}

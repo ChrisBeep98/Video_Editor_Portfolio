@@ -1,0 +1,21 @@
+# Video Editor Portfolio — Work Section (`#work`)
+
+## Status (`2026-12-12`)
+Implemented in `portfolio-app/src/components/work/` (`WorkSection`, `WorkSection.module.css`, `work-content.ts`, `index.ts`) and mounted on `/` directly beneath `HeroSection`'s lifting curtain (`margin-top: -100svh`, sticky `100svh` projection stage).
+
+## Concept & Narrative Act («La Rueda de Proyección»)
+- **Concepto**: Sala de proyección atmosférica donde cada pieza proyectada baña el fondo entero con su propia paleta difuminada mientras la rueda circular de títulos gira debajo del monitor de referencia 16:9.
+- **Actos**:
+  - **Planteamiento**: Al elevarse el telón del Hero (`0 -> 100svh`), `WorkSection` emerge ya montada detrás con `Text-Birth` en metadatos/títulos y `Curtain` (`clip-path` + counter-zoom) en el visor central.
+  - **Giro (Rueda circular por scroll en desktop/tablet)**: Entre `100svh` y `400svh`, el scroll rota una rueda circular cerrada de `15` ranuras (`3 × 5` proyectos, `24°` por paso) con el anillo orbital pasando por el centro vertical de cada palabra, iluminando cada título al alcanzar el ápice `0°` mientras el cuadro/video entrante asciende sutil y suavizado desde abajo dentro del visor `16:9` y el fondo difuminado de pantalla completa se funde con la paleta de la pieza activa.
+  - **Móvil (`< 768px`) y `prefers-reduced-motion`**: `0` pins de capítulos en móvil (solo `100svh` bajo el telón del Hero + `100svh` visible); navegación táctil por tap en la rueda o controles `←` / `→`.
+- **Firma**: Fondo de contenedor 100% difuminado (`blur(76px)` desktop / `blur(44px)` móvil) que muta dinámicamente con la pieza activa + rueda circular inclinada tangencialmente con anillo orbital pasando por detrás de las letras opacas.
+
+## Content & Media
+- Connected to the 5 supplied test videos in `portfolio-app/public/media/Portfolio Videos/`:
+  - `01` (`Podcast`): `Mente_Podcast_01.mp4` (`1080×1920`, `9:16` vertical).
+  - `02` (`Arquitectura`): `Nodo_Arquitecture_01.mp4` (`1920×1080`, `16:9` desktop).
+  - `03` (`Reel 01`): `Reel_01_Long-part.mp4` (`1181×1920`, vertical).
+  - `04` (`Reel 02`): `Reel_02_Second-part.mp4` (`1181×1920`, vertical).
+  - `05` (`Montaje`): `VID-20261117-WA0004.mp4` (`1080×1920`, `9:16` vertical).
+- **Dynamic Aspect-Ratio Viewfinder & Live Ambient Canvas**: Measures `Row 2` via `ResizeObserver` and morphs `.viewfinderButton` (`760ms`) + `.modalFrame` cleanly between `16:9` desktop and `9:16` vertical mobile using `onLoadedMetadata` (`videoWidth / videoHeight`). A low-res (`64×36`, ~12fps) `<canvas>` mirrors the active playing video's luminance into the blurred backdrop alongside fallback stills (`work-01..05.jpg`). Includes `SONIDO OFF/ON` toggle; video compression (`optimize-video-prompt.md`) remains pending for production launch.
