@@ -28,6 +28,11 @@ export interface HeroContent {
   };
   supportingSegments: HeroCopySegment[];
   headlineText: string;
+  mobileSlate: {
+    eyebrow: string;
+    titleLines: [string, string];
+    credits: [string, string][];
+  };
   media: {
     src: string;
     alt: string;
@@ -74,6 +79,15 @@ export const HERO_CONTENT: HeroContent = {
     { text: "cine.", highlight: true },
   ],
   headlineText: "FRAME A FRAME",
+  mobileSlate: {
+    eyebrow: "EDITOR & COLORISTA",
+    titleLines: ["FRAME", "A FRAME"],
+    credits: [
+      ["EDICIÓN DE CINE", "MARCAS Y CREADORES"],
+      ["FILMS CORPORATIVOS", "FORMATO CORTO"],
+      ["PARA RETENCIÓN", "ETALONADO COMO CINE"],
+    ],
+  },
   media: {
     src: "/media/hero-cinema-still.jpg",
     alt: "Fotograma cinematográfico en 35mm con iluminación ámbar direccional y sombras azul profundo",

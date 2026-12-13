@@ -9,6 +9,22 @@
   overflow: hidden;
 }
 
+.aboutSection::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 18svh;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--color-surface-bg-base) 58%, transparent) 52%,
+    var(--color-surface-bg-base) 100%
+  );
+}
+
 .stageScaleFrame {
   position: relative;
   width: 100%;

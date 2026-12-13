@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
 import { HERO_CONTENT, type HeroContent } from "./hero-content";
@@ -39,15 +40,28 @@ export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
     if (!node) return;
 
     const syncRailsTop = () => {
-      const ticksEl = node.querySelector<HTMLElement>("[data-hero-ticks]");
-      if (!ticksEl) return;
       const containerRect = node.getBoundingClientRect();
-      const ticksRect = ticksEl.getBoundingClientRect();
-      const topOffset = Math.max(
-        0,
-        Math.round(ticksRect.bottom - containerRect.top + 6)
-      );
-      node.style.setProperty("--hero-rails-top", `${topOffset}px`);
+      const ticksEl = node.querySelector<HTMLElement>("[data-hero-ticks]");
+      if (ticksEl) {
+        const ticksRect = ticksEl.getBoundingClientRect();
+        const topOffset = Math.max(
+          0,
+          Math.round(ticksRect.bottom - containerRect.top + 6)
+        );
+        node.style.setProperty("--hero-rails-top", `${topOffset}px`);
+      }
+
+      const eyebrowEl = node.querySelector<HTMLElement>("[data-mobile-eyebrow]");
+      if (eyebrowEl) {
+        const eyebrowRect = eyebrowEl.getBoundingClientRect();
+        if (eyebrowRect.height > 0) {
+          const endOffset = Math.max(
+            120,
+            Math.round(eyebrowRect.top - containerRect.top - 10)
+          );
+          node.style.setProperty("--hero-rails-end", `${endOffset}px`);
+        }
+      }
     };
 
     syncRailsTop();
@@ -55,6 +69,8 @@ export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
     ro.observe(node);
     const ticksEl = node.querySelector<HTMLElement>("[data-hero-ticks]");
     if (ticksEl) ro.observe(ticksEl);
+    const eyebrowEl = node.querySelector<HTMLElement>("[data-mobile-eyebrow]");
+    if (eyebrowEl) ro.observe(eyebrowEl);
 
     return () => ro.disconnect();
   }, []);
@@ -185,8 +201,12 @@ export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
   }, []);
 
   return (
-    <div className={styles.stageRoot} data-theme="dark">
-      <div ref={siteHeaderRef} className={styles.siteHeaderFixed}>
+    <>
+      <div
+        ref={siteHeaderRef}
+        className={styles.siteHeaderFixed}
+        data-theme="dark"
+      >
         <HeroHeader
           wordmarkLines={content.wordmarkLines}
           nav={content.nav}
@@ -198,64 +218,122 @@ export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
         />
       </div>
 
-      <div ref={curtainTrackRef} className={styles.curtainTrack}>
-        <div id="top" className={styles.topAnchor} aria-hidden="true" />
+      <div className={styles.stageRoot} data-theme="dark">
+        <div ref={curtainTrackRef} className={styles.curtainTrack}>
+          <div id="top" className={styles.topAnchor} aria-hidden="true" />
 
-        <div className={styles.curtainSticky}>
-          {/* Hero curtain lifting upward on scroll to reveal WorkSection underneath */}
-          <section
-            ref={heroCurtainRef}
-            className={styles.heroSection}
-            data-theme="dark"
-          >
-            <HeroMedia
-              src={content.media.src}
-              alt={content.media.alt}
-              poster={content.media.poster}
-              type={content.media.type}
-              latentActive={latentActive}
-            />
+          <div className={styles.curtainSticky}>
+            {/* Hero curtain lifting upward on scroll to reveal WorkSection underneath */}
+            <section
+              ref={heroCurtainRef}
+              className={styles.heroSection}
+              data-theme="dark"
+            >
+              <HeroMedia
+                src={content.media.src}
+                alt={content.media.alt}
+                poster={content.media.poster}
+                type={content.media.type}
+                latentActive={latentActive}
+              />
 
-            <div ref={heroContainerRef} className={styles.heroContainer}>
-              <HeroGridOverlay />
+              <div ref={heroContainerRef} className={styles.heroContainer}>
+                <HeroGridOverlay />
 
-              <div className={styles.slotHeaderSpacer} aria-hidden="true" />
+                <div className={styles.slotHeaderSpacer} aria-hidden="true" />
 
-              <div ref={timelineSlotRef} className={styles.slotTimeline}>
-                <HeroTimeline
-                  ticks={content.timelineTicks}
-                  recLabel={content.timecodeRec}
-                  latentActive={latentActive}
-                />
+                <div ref={timelineSlotRef} className={styles.slotTimeline}>
+                  <HeroTimeline
+                    ticks={content.timelineTicks}
+                    recLabel={content.timecodeRec}
+                    latentActive={latentActive}
+                  />
+                </div>
+
+                <div className={styles.slotServices}>
+                  <HeroServices
+                    label={content.servicesLabel}
+                    services={content.services}
+                    reelMeta={content.reelMeta}
+                  />
+                </div>
+
+                <div className={styles.slotDescription}>
+                  <HeroDescription
+                    introTitle={content.introCard.title}
+                    introSubtitle={content.introCard.subtitle}
+                    introThumbSrc={content.introCard.thumbSrc}
+                    mediaSrc={content.media.src}
+                    mediaType={content.media.type}
+                    segments={content.supportingSegments}
+                    latentActive={latentActive}
+                  />
+                </div>
+
+                <div className={styles.slotHeadline}>
+                  <HeroHeadline text={content.headlineText} />
+                </div>
+
+                <div className={styles.mobilePosterSlot}>
+                  <span
+                    className={styles.mobilePosterEyebrowMask}
+                    data-mobile-eyebrow
+                  >
+                    <span
+                      className={styles.mobilePosterEyebrow}
+                      style={{ "--enter-delay": "760ms" } as CSSProperties}
+                    >
+                      {content.mobileSlate.eyebrow}
+                    </span>
+                  </span>
+
+                  <div className={styles.mobilePosterTitle} aria-hidden="true">
+                    {content.mobileSlate.titleLines.map((line, idx) => (
+                      <span key={line} className={styles.mobilePosterTitleMask}>
+                        <span
+                          className={styles.mobilePosterTitleLine}
+                          style={
+                            {
+                              "--enter-delay": `${920 + idx * 110}ms`,
+                            } as CSSProperties
+                          }
+                        >
+                          {line}
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+
+                  <div
+                    className={styles.mobilePosterCredits}
+                    aria-label="Edición cinematográfica para marcas y creadores — films corporativos y formato corto, editados para retención y etalonados como cine."
+                  >
+                    {content.mobileSlate.credits.map(([left, right], idx) => (
+                      <div
+                        key={left}
+                        className={styles.mobilePosterCreditRow}
+                        data-stagger={idx === 1 ? "true" : "false"}
+                        style={
+                          {
+                            "--enter-delay": `${1160 + idx * 75}ms`,
+                          } as CSSProperties
+                        }
+                      >
+                        <span className={styles.mobilePosterCreditLeft}>
+                          {left}
+                        </span>
+                        <span className={styles.mobilePosterCreditRight}>
+                          {right}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
-
-              <div className={styles.slotServices}>
-                <HeroServices
-                  label={content.servicesLabel}
-                  services={content.services}
-                  reelMeta={content.reelMeta}
-                />
-              </div>
-
-              <div className={styles.slotDescription}>
-                <HeroDescription
-                  introTitle={content.introCard.title}
-                  introSubtitle={content.introCard.subtitle}
-                  introThumbSrc={content.introCard.thumbSrc}
-                  mediaSrc={content.media.src}
-                  mediaType={content.media.type}
-                  segments={content.supportingSegments}
-                  latentActive={latentActive}
-                />
-              </div>
-
-              <div className={styles.slotHeadline}>
-                <HeroHeadline text={content.headlineText} />
-              </div>
-            </div>
-          </section>
+            </section>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

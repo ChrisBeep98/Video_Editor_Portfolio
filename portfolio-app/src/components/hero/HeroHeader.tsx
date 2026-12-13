@@ -1,6 +1,9 @@
-import type { CSSProperties, RefObject } from "react";
+"use client";
+
+import { useRef, useState, type CSSProperties, type RefObject } from "react";
 import { PortfolioButton } from "@/components/ui/PortfolioButton";
 import type { HeroNavItem } from "./hero-content";
+import { MobileMenuDrawer } from "./MobileMenuDrawer";
 import styles from "./HeroSection.module.css";
 
 interface HeroHeaderProps {
@@ -15,7 +18,7 @@ interface HeroHeaderProps {
 
 /**
  * Top 12-column persistent borderless header bar with 3-line name ("Christian / Sandoval / Moná")
- * that smoothly scrubs/contracts down to single-line "Christian" on scroll.
+ * that smoothly scrubs/contracts down to single-line "Christian" on scroll, plus mobile split menu.
  */
 export function HeroHeader({
   wordmarkLines,
@@ -26,15 +29,22 @@ export function HeroHeader({
   secondLineRef,
   thirdLineRef,
 }: HeroHeaderProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+
   return (
     <header className={styles.headerShell}>
-      <div className={styles.headerBar}>
+      <div
+        className={styles.headerBar}
+        data-menu-open={menuOpen ? "true" : "false"}
+      >
         <div className={styles.wordmarkSlot}>
           <a
             ref={wordmarkRef}
             href="#top"
             className={styles.wordmarkLink}
             aria-label={wordmarkLines.join(" ")}
+            onClick={() => setMenuOpen(false)}
           >
             <span className={styles.wordmarkStack}>
               {wordmarkLines.map((line, index) => {
@@ -108,7 +118,43 @@ export function HeroHeader({
             </PortfolioButton>
           </div>
         </div>
+
+        <div className={styles.mobileTriggerSlot}>
+          <button
+            ref={triggerRef}
+            type="button"
+            className={styles.mobileMenuButton}
+            aria-label="Abrir menú"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav-drawer"
+            onClick={() => setMenuOpen(true)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.65"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <line x1="3" y1="6.5" x2="21" y2="6.5" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="17.5" x2="21" y2="17.5" />
+            </svg>
+          </button>
+        </div>
       </div>
+
+      <MobileMenuDrawer
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        nav={nav}
+        ctaLabel={ctaLabel}
+        ctaHref={ctaHref}
+        returnFocusRef={triggerRef}
+      />
     </header>
   );
 }

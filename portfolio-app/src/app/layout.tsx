@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Jost } from "next/font/google";
 import localFont from "next/font/local";
 import "lenis/dist/lenis.css";
 import "./globals.css";
@@ -13,6 +14,14 @@ const harmera = localFont({
   fallback: ["Poppins", "Arial", "sans-serif"],
 });
 
+const jost = Jost({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-slate",
+  display: "swap",
+  fallback: ["Poppins", "Arial", "sans-serif"],
+});
+
 export const metadata: Metadata = {
   title: "Christian Sandoval — Independent Video Editor",
   description:
@@ -22,7 +31,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className={harmera.variable}>
+      <body className={`${harmera.variable} ${jost.variable}`}>
         <SmoothScrollProvider />
         {children}
       </body>
