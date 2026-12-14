@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -27,8 +27,6 @@ interface LenisLike {
     options?: { duration?: number; immediate?: boolean }
   ) => void;
 }
-
-const STARBURST_RAYS = Array.from({ length: 16 }, (_, i) => i * 22.5);
 
 function SocialIcon({ platform }: { platform: ContactSocialPlatform }) {
   const sharedProps = {
@@ -105,12 +103,7 @@ export function ContactSection({
   const filmPlateRef = useRef<HTMLDivElement | null>(null);
   const creditsBlockRef = useRef<HTMLDivElement | null>(null);
 
-  const [latentActive, setLatentActive] = useState(false);
-  const [legalTopic, setLegalTopic] = useState<"privacy" | "terms" | null>(
-    null
-  );
-
-  // Coordinate fixed HeroHeader retraction and viewport-paused starburst life
+  // Coordinate fixed HeroHeader retraction while viewing footer section
   useEffect(() => {
     const sectionEl = sectionRef.current;
     if (!sectionEl) return;
@@ -126,36 +119,12 @@ export function ContactSection({
     window.addEventListener("scroll", syncHeaderCollision, { passive: true });
     window.addEventListener("resize", syncHeaderCollision, { passive: true });
 
-    let io: IntersectionObserver | undefined;
-    if ("IntersectionObserver" in window) {
-      io = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            setLatentActive(entry.isIntersecting);
-          }
-        },
-        { threshold: 0.05 }
-      );
-      io.observe(sectionEl);
-    }
-
     return () => {
       window.removeEventListener("scroll", syncHeaderCollision);
       window.removeEventListener("resize", syncHeaderCollision);
       document.documentElement.dataset.inContact = "false";
-      io?.disconnect();
     };
   }, []);
-
-  // Close legal notice on Escape
-  useEffect(() => {
-    if (!legalTopic) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLegalTopic(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [legalTopic]);
 
   // GSAP Film Plate entrance/parallax and Masked Text-Birth reveals
   useEffect(() => {
@@ -278,54 +247,7 @@ export function ContactSection({
       </div>
 
       <div className={styles.sectionContainer}>
-        {/* A. Minimal Header */}
-        <header className={styles.topHeader}>
-          <a
-            href="#top"
-            className={styles.starburstLink}
-            aria-label="Volver al inicio"
-            onClick={(e) => {
-              e.preventDefault();
-              scrollToTarget(0);
-            }}
-          >
-            <svg
-              viewBox="0 0 64 64"
-              width="38"
-              height="38"
-              className={styles.starburstSvg}
-              data-latent-active={latentActive ? "true" : "false"}
-              aria-hidden="true"
-            >
-              {STARBURST_RAYS.map((deg) => (
-                <polygon
-                  key={deg}
-                  points="32,3 33.4,28.5 32,31 30.6,28.5"
-                  fill="currentColor"
-                  transform={`rotate(${deg} 32 32)`}
-                />
-              ))}
-            </svg>
-          </a>
-
-          <nav className={styles.headerNav} aria-label="Secciones del portafolio">
-            {content.headerNav.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                className={styles.headerNavLink}
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToTarget(item.href);
-                }}
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        </header>
-
-        {/* B. Center Stage: Project Inquiries, Social Links & Cinematic Credits */}
+        {/* A. Center Stage: Project Inquiries, Social Links & Cinematic Credits */}
         <div className={styles.centerStage}>
           <div className={styles.infoGrid}>
             <div className={styles.infoBlock}>
@@ -337,9 +259,23 @@ export function ContactSection({
               </span>
               <a
                 href={`mailto:${content.inquiries.email}`}
-                className={styles.infoEmail}
+                className={styles.emailPill}
               >
-                {content.inquiries.email}
+                <span>{content.inquiries.email}</span>
+                <svg
+                  viewBox="0 0 24 24"
+                  width="14"
+                  height="14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M7 17L17 7" />
+                  <path d="M9 7h8v8" />
+                </svg>
               </a>
             </div>
 
@@ -350,16 +286,17 @@ export function ContactSection({
                   {content.social.display}
                 </span>
               </span>
-              <div className={styles.socialCircles}>
+              <div className={styles.socialPills}>
                 {content.social.links.map((soc) => (
                   <a
                     key={soc.platform}
                     href={soc.href}
                     aria-label={soc.label}
                     data-platform={soc.platform}
-                    className={styles.socialCircle}
+                    className={styles.socialPill}
                   >
                     <SocialIcon platform={soc.platform} />
+                    <span className={styles.socialPillLabel}>{soc.label}</span>
                   </a>
                 ))}
               </div>
@@ -369,59 +306,62 @@ export function ContactSection({
           <div ref={creditsBlockRef} className={styles.creditsStage}>
             <p className={styles.creditsEyebrow}>{content.credits.eyebrow}</p>
 
-            <div className={styles.creditsRow}>
-              {content.credits.rowOne.map((credit) => (
-                <div
-                  key={credit.roleLines.join("-")}
-                  className={styles.creditUnit}
-                >
-                  <span className={styles.creditRole}>
-                    {credit.roleLines.map((line) => (
-                      <span key={line}>{line}</span>
-                    ))}
-                  </span>
-                  <span className={styles.birthMask}>
-                    <span className={styles.creditName} data-contact-birth>
-                      {credit.name}
+            <div className={styles.creditsCluster}>
+              <div className={styles.creditsRow}>
+                {content.credits.rowOne.map((credit) => (
+                  <div
+                    key={credit.roleLines.join("-")}
+                    className={styles.creditUnit}
+                  >
+                    <span className={styles.creditRole}>
+                      {credit.roleLines.map((line) => (
+                        <span key={line}>{line}</span>
+                      ))}
                     </span>
-                  </span>
-                </div>
-              ))}
-            </div>
+                    <span className={styles.birthMask}>
+                      <span className={styles.creditName} data-contact-birth>
+                        {credit.name}
+                      </span>
+                    </span>
+                  </div>
+                ))}
+              </div>
 
-            <div className={styles.creditsRow}>
-              {content.credits.rowTwo.map((credit) => (
-                <div
-                  key={credit.roleLines.join("-")}
-                  className={styles.creditUnit}
-                >
-                  <span className={styles.creditRole}>
-                    {credit.roleLines.map((line) => (
-                      <span key={line}>{line}</span>
-                    ))}
-                  </span>
-                  <span className={styles.birthMask}>
-                    <span className={styles.creditName} data-contact-birth>
-                      {credit.name}
+              <div className={styles.creditsRow}>
+                {content.credits.rowTwo.map((credit) => (
+                  <div
+                    key={credit.roleLines.join("-")}
+                    className={styles.creditUnit}
+                  >
+                    <span className={styles.creditRole}>
+                      {credit.roleLines.map((line) => (
+                        <span key={line}>{line}</span>
+                      ))}
                     </span>
-                  </span>
-                </div>
-              ))}
+                    <span className={styles.birthMask}>
+                      <span className={styles.creditName} data-contact-birth>
+                        {credit.name}
+                      </span>
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* C. Minimal Bottom Footer */}
+        {/* B. Minimal Bottom Footer */}
         <footer className={styles.bottomFooter}>
-          <button
-            type="button"
-            className={styles.footerLegalBtn}
-            onClick={() =>
-              setLegalTopic((cur) => (cur === "privacy" ? null : "privacy"))
-            }
+          <a
+            href={content.footer.leftHref}
+            className={styles.footerActionBtn}
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToTarget(content.footer.leftHref);
+            }}
           >
             {content.footer.leftLabel}
-          </button>
+          </a>
 
           <span className={styles.footerCopyright}>
             {content.footer.copyright}
@@ -429,36 +369,15 @@ export function ContactSection({
 
           <button
             type="button"
-            className={styles.footerLegalBtn}
-            onClick={() =>
-              setLegalTopic((cur) => (cur === "terms" ? null : "terms"))
-            }
+            className={styles.footerActionBtn}
+            onClick={() => scrollToTarget(0)}
           >
             {content.footer.rightLabel}
           </button>
         </footer>
-
-        {legalTopic && (
-          <div
-            className={styles.legalNoticeBar}
-            role="region"
-            aria-label="Aviso legal"
-          >
-            <span>
-              {legalTopic === "privacy"
-                ? "PRIVACIDAD — Las consultas enviadas por correo se utilizan únicamente para responder a tu solicitud de proyecto."
-                : "TÉRMINOS — Los reels, fragmentos y ediciones mostradas pertenecen a sus respectivos clientes y a Christian Sandoval."}
-            </span>
-            <button
-              type="button"
-              className={styles.legalCloseBtn}
-              onClick={() => setLegalTopic(null)}
-            >
-              CERRAR ✕
-            </button>
-          </div>
-        )}
       </div>
+      {/* Upper analog film-grain overlay across the entire footer */}
+      <div className={styles.noiseOverlay} aria-hidden="true" />
     </section>
   );
 }

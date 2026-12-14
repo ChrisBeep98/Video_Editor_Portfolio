@@ -12,10 +12,6 @@ export interface ContactSocialCircle {
 }
 
 export interface ContactSectionContent {
-  headerNav: {
-    label: string;
-    href: string;
-  }[];
   visual: {
     src: string;
     alt: string;
@@ -37,16 +33,13 @@ export interface ContactSectionContent {
   };
   footer: {
     leftLabel: string;
+    leftHref: string;
     copyright: string;
     rightLabel: string;
   };
 }
 
 export const CONTACT_CONTENT: ContactSectionContent = {
-  headerNav: [
-    { label: "PORTAFOLIO", href: "#work" },
-    { label: "ARCHIVO", href: "#process" },
-  ],
   visual: {
     src: "/media/contact-film-strip.jpg",
     alt: "Tira de película analógica Kodak de 35 mm en blanco y negro con perforaciones",
@@ -90,8 +83,9 @@ export const CONTACT_CONTENT: ContactSectionContent = {
     ],
   },
   footer: {
-    leftLabel: "PRIVACIDAD",
+    leftLabel: "VER PORTAFOLIO",
+    leftHref: "#work",
     copyright: "© 2026 CHRISTIAN SANDOVAL. TODOS LOS DERECHOS RESERVADOS.",
-    rightLabel: "TÉRMINOS",
+    rightLabel: "VOLVER ARRIBA ↑",
   },
 };
