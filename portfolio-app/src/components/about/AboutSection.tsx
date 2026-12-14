@@ -524,6 +524,8 @@ export function AboutSection({ content = ABOUT_CONTENT }: AboutSectionProps) {
           </div>
         </div>
       </div>
+
+      <div className={styles.aboutNoiseOverlay} aria-hidden="true" />
     </section>
   );
 }

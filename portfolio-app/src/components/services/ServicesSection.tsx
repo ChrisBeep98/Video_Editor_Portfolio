@@ -182,9 +182,9 @@ export function ServicesSection({
           if (meta.length > 0) {
             gsap.fromTo(
               meta,
-              { y: REVEAL.sm * 0.25 },
+              { y: REVEAL.sm * 0.35 },
               {
-                y: -REVEAL.sm * 0.25,
+                y: 0,
                 ease: EASE.none,
                 scrollTrigger: {
                   trigger: band,
@@ -317,6 +317,7 @@ export function ServicesSection({
               className={styles.bandArticle}
             >
               <div data-band-curtain className={styles.bandSurface}>
+                <div className={styles.bandNoiseOverlay} aria-hidden="true" />
                 {/* Diegetic splice seam overlap indicator (A1 grid breakage) */}
                 <span className={styles.bandSeamTab} aria-hidden="true">
                   <span className={styles.bandSeamIndex}>{band.index}</span>

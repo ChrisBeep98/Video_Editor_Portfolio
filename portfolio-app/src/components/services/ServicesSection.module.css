@@ -191,6 +191,25 @@
   will-change: clip-path;
 }
 
+.bandNoiseOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image: url("/media/Textures/NOise_TExture.png");
+  background-repeat: repeat;
+  background-size: 720px auto;
+  mix-blend-mode: multiply;
+  filter: invert(1) contrast(1.9) brightness(1.06);
+  opacity: 1;
+}
+
+.bandArticle[data-tone="obsidian"] .bandNoiseOverlay {
+  mix-blend-mode: screen;
+  filter: contrast(1.45) brightness(1.75);
+  opacity: 1;
+}
+
 /* Grid Breakage A1: seam index tab bridging the horizontal boundary between bands */
 .bandSeamTab {
   position: absolute;
@@ -676,8 +695,8 @@
   .bandTrigger {
     display: flex;
     flex-direction: column;
-    min-height: clamp(9.75rem, 21svh, 13rem);
-    padding-top: var(--spacing-static-5);
+    min-height: clamp(10.25rem, 22svh, 13.5rem);
+    padding-top: var(--spacing-static-6);
     padding-bottom: var(--spacing-static-6);
   }
 
@@ -716,7 +735,9 @@
   }
 
   .bandTrigger:hover .wordPhrase,
-  .bandTrigger:focus-visible .wordPhrase {
+  .bandTrigger:focus-visible .wordPhrase,
+  .bandTrigger:hover .bandFormatBadge,
+  .bandTrigger:focus-visible .bandFormatBadge {
     transform: none;
   }
 }

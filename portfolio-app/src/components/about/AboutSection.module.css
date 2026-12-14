@@ -33,6 +33,19 @@
   will-change: transform;
 }
 
+.aboutNoiseOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  background-image: url("/media/Textures/NOise_TExture.png");
+  background-repeat: repeat;
+  background-size: 720px auto;
+  mix-blend-mode: screen;
+  filter: contrast(1.45) brightness(1.75);
+  opacity: 1;
+}
+
 /* Layer 0: Full-Bleed 35mm Dark Background with vertical bleed */
 .bgLayer {
   position: absolute;

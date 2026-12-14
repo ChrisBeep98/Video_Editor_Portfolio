@@ -330,6 +330,8 @@ export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
                   </div>
                 </div>
               </div>
+
+              <div className={styles.heroNoiseOverlay} aria-hidden="true" />
             </section>
           </div>
         </div>
