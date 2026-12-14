@@ -447,22 +447,28 @@
     grid-row: 2;
     justify-self: start;
     align-self: end;
+    margin-top: var(--spacing-static-3);
     transform: none;
   }
 
   .word2Slot {
-    grid-column: 4 / span 1;
+    grid-column: 3 / span 2;
     grid-row: 2;
-    justify-self: end;
+    justify-self: start;
     align-self: end;
+    margin-top: var(--spacing-static-3);
+    margin-left: clamp(-2.85rem, -9.5vw, -2rem);
+    padding-left: 0;
+    padding-right: 0;
     transform: none;
   }
 
   .word3Slot {
-    grid-column: 1 / span 1;
+    grid-column: 1 / span 2;
     grid-row: 3;
     justify-self: start;
     align-self: start;
+    padding-left: clamp(2rem, 11vw, 3.5rem);
     transform: none;
   }
 
@@ -471,23 +477,24 @@
     grid-row: 3;
     justify-self: end;
     align-self: start;
+    padding-right: clamp(0.75rem, 6vw, 2rem);
     transform: none;
   }
 
   .displayGiant {
-    font-size: clamp(4.25rem, 20.5vw, 7.25rem);
+    font-size: var(--typography-scale-display-5xl-font-size);
     line-height: 0.84;
-    letter-spacing: 0.01em;
+    letter-spacing: var(--typography-scale-display-5xl-letter-spacing);
     text-wrap: nowrap;
   }
 
-  /* Portrait rises between DETRÁS/LOS and DE/CORTES with feathered lower edge via CSS mask */
+  /* Portrait rises directly between DETRÁS/DE and LOS/CORTES with feathered torso mask */
   .portraitLayer {
-    bottom: clamp(17.5rem, 36svh, 21rem);
+    bottom: clamp(18rem, 37svh, 21.5rem);
     inset-inline: auto;
-    left: -8%;
-    width: 116%;
-    height: clamp(23.5rem, 53svh, 31rem);
+    left: -10%;
+    width: 120%;
+    height: clamp(24rem, 54svh, 31.5rem);
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 98%);
     mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 98%);
   }
@@ -497,19 +504,21 @@
     grid-column: 1 / span 4;
     grid-row: 4;
     z-index: 7;
-    margin-top: clamp(10.5rem, 23svh, 13.5rem);
+    margin-top: clamp(7.5rem, 17svh, 10.5rem);
     padding-top: 0;
   }
 
   .storyTwoCols {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--spacing-static-3);
     row-gap: var(--spacing-static-3);
     max-width: 100%;
+    align-items: start;
   }
 
   .storyParagraph {
-    font-size: var(--typography-scale-body-sm-font-size);
-    line-height: 1.58;
+    font-size: var(--typography-scale-body-xs-font-size);
+    line-height: 1.5;
   }
 }
 
