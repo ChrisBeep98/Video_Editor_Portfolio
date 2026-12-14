@@ -12,7 +12,7 @@ Implemented in `portfolio-app/src/components/work/` (`WorkSection`, `WorkSection
     - Cada pieza es una tarjeta `100vw × 100dvh` (`position: sticky; top: 0;`) con fondo desenfocado luminoso (`blur(34px) brightness(0.78)`), etiqueta única resumida alineada a la izquierda del borde del video (`01/05 · DISCIPLINA` directamente encima del visor) y escenario central simétrico con el visor (**4 esquinas L-bracket**, videos verticales `63:100` hasta `62svh` y horizontales `16:10` hasta `96vw`) + marquee infinito GPU `TITLE + TITLE + ...` pausado en tarjetas inactivas/offscreen.
     - Al scrollear verticalmente, cada tarjeta entrante sube sobre la anterior mientras la tarjeta saliente retrocede en 3D (`scale: 1 -> 0.915`, `rotateX`, `translate3d` + velo oscuro opaco sin transparencias), reproduciendo únicamente el video activo visible.
   - **`prefers-reduced-motion`**: `0` pins, transición instantánea y loops/marquee detenidos.
-- **Firma**: Fondo de contenedor 100% difuminado (`blur(76px)` desktop / `blur(44px)` móvil) que muta dinámicamente con la pieza activa + rueda circular inclinada tangencialmente con anillo orbital pasando por detrás de las letras opacas.
+- **Firma**: Fondo de contenedor 100% difuminado (`blur(76px)` desktop / `blur(34px)` móvil) con textura analógica `/media/Textures/NOise_TExture.png` aplicada exclusivamente sobre el fondo difuminado (`ambientNoiseOverlay` dentro de `.ambientBackdrop` y `.mobileCardBackdrop`, `z-index: 2`, `mix-blend-mode: screen`), sin superponerse al monitor de video ni a la rueda circular inclinada tangencialmente.
 
 ## Content & Media
 - Connected to the 5 supplied test videos in `portfolio-app/public/media/Portfolio Videos/`:

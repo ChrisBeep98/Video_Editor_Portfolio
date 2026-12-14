@@ -188,7 +188,6 @@
   width: 100%;
   background: var(--band-bg);
   color: var(--band-fg);
-  will-change: clip-path;
 }
 
 .bandNoiseOverlay {
@@ -202,6 +201,10 @@
   mix-blend-mode: multiply;
   filter: invert(1) contrast(1.9) brightness(1.06);
   opacity: 1;
+}
+
+.servicesSection[data-latent-active="false"] .bandNoiseOverlay {
+  display: none;
 }
 
 .bandArticle[data-tone="obsidian"] .bandNoiseOverlay {
@@ -387,7 +390,6 @@
   grid-column: 1 / span 12;
   display: flex;
   align-items: baseline;
-  will-change: transform;
 }
 
 .wordPhrase {
@@ -431,19 +433,22 @@
 }
 
 /* Alignment rules shared by title row, subtitle row & expandable drawer */
-.bandArticle[data-alignment="split"] .bandTitleRow,
-.bandArticle[data-alignment="split"] .bandCommunicatesRow {
+.bandArticle[data-alignment="split"] .bandTitleRow {
   justify-content: center;
   text-align: center;
 }
 
+.bandArticle[data-alignment="split"] .bandCommunicatesRow,
 .bandArticle[data-alignment="split"] .bandDrawerGrid {
-  align-items: center;
-  text-align: center;
+  width: min(100%, clamp(26rem, 42vw, 38rem));
+  margin-inline: auto;
+  justify-content: flex-start;
+  align-items: flex-start;
+  text-align: left;
 }
 
 .bandArticle[data-alignment="split"] .drawerDeliverables {
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .bandArticle[data-alignment="indent-left"] .bandTitleRow,
@@ -545,10 +550,6 @@
   color: var(--band-fg);
 }
 
-.bandArticle[data-alignment="split"] .drawerSummary {
-  text-wrap: balance;
-}
-
 .drawerSummaryStrong {
   font-weight: var(--typography-weight-semibold);
 }
@@ -599,10 +600,18 @@
     grid-column: 1 / span 6;
   }
 
-  .bandArticle[data-alignment="split"] .bandTitleRow,
+  .bandArticle[data-alignment="split"] .bandTitleRow {
+    justify-content: center;
+    padding-left: 0;
+  }
+
   .bandArticle[data-alignment="split"] .bandCommunicatesRow,
   .bandArticle[data-alignment="split"] .bandDrawerGrid {
-    justify-content: center;
+    width: min(100%, 34rem);
+    margin-inline: auto;
+    justify-content: flex-start;
+    align-items: flex-start;
+    text-align: left;
     padding-left: 0;
   }
 
@@ -718,6 +727,8 @@
   .bandArticle[data-alignment="split"] .bandTitleRow,
   .bandArticle[data-alignment="split"] .bandCommunicatesRow,
   .bandArticle[data-alignment="split"] .bandDrawerGrid {
+    width: 100%;
+    margin-inline: 0;
     justify-content: flex-end;
     align-items: flex-end;
     text-align: right;
@@ -728,10 +739,6 @@
   .bandArticle[data-alignment="split"] .wordPhrase,
   .bandArticle[data-alignment="split"] .drawerDeliverables {
     justify-content: flex-end;
-  }
-
-  .bandArticle[data-alignment="split"] .drawerSummary {
-    text-wrap: wrap;
   }
 
   .bandTrigger:hover .wordPhrase,

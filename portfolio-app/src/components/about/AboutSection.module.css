@@ -46,6 +46,10 @@
   opacity: 1;
 }
 
+.aboutSection[data-latent-active="false"] .aboutNoiseOverlay {
+  display: none;
+}
+
 /* Layer 0: Full-Bleed 35mm Dark Background with vertical bleed */
 .bgLayer {
   position: absolute;
@@ -389,28 +393,40 @@
   }
 }
 
-/* Mobile: 4 columns (0 pins) */
-@media (max-width: 639px) {
+/* Mobile (<= 767px): Layered portrait poster top + dark gradient fade into compact story bottom (0 pins) */
+@media (max-width: 767px) {
   .aboutSection {
     height: auto;
     min-height: 100svh;
+  }
+
+  .aboutSection::after {
+    height: 8svh;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      color-mix(in srgb, var(--color-surface-bg-base) 65%, transparent) 55%,
+      var(--color-surface-bg-base) 100%
+    );
   }
 
   .stageGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: auto auto auto auto;
     column-gap: var(--spacing-static-3);
-    row-gap: var(--spacing-static-4);
-    padding-top: clamp(5.75rem, 12svh, 7rem);
-    padding-bottom: clamp(19rem, 45svh, 25rem);
+    row-gap: var(--spacing-static-2);
+    padding-top: clamp(5rem, 10svh, 6rem);
+    padding-bottom: clamp(5rem, 11svh, 7rem);
   }
 
   .topMetaRow {
     grid-column: 1 / span 4;
     grid-row: 1;
+    transform: none;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     column-gap: var(--spacing-static-3);
-    row-gap: var(--spacing-static-3);
+    row-gap: var(--spacing-static-2);
+    margin-bottom: var(--spacing-static-2);
   }
 
   .metaColRole {
@@ -430,48 +446,70 @@
     grid-column: 1 / span 3;
     grid-row: 2;
     justify-self: start;
+    align-self: end;
+    transform: none;
   }
 
   .word2Slot {
     grid-column: 4 / span 1;
     grid-row: 2;
     justify-self: end;
+    align-self: end;
+    transform: none;
   }
 
   .word3Slot {
     grid-column: 1 / span 1;
     grid-row: 3;
     justify-self: start;
-    transform: translate3d(0, var(--about-back-scroll-y, 0px), 0);
+    align-self: start;
+    transform: none;
   }
 
   .word4Slot {
     grid-column: 2 / span 3;
     grid-row: 3;
     justify-self: end;
-    transform: translate3d(0, var(--about-back-scroll-y, 0px), 0);
+    align-self: start;
+    transform: none;
   }
 
   .displayGiant {
-    font-size: var(--typography-scale-display-3xl-font-size);
-    line-height: var(--typography-scale-display-3xl-line-height);
-    letter-spacing: var(--typography-scale-display-3xl-letter-spacing);
+    font-size: clamp(4.25rem, 20.5vw, 7.25rem);
+    line-height: 0.84;
+    letter-spacing: 0.01em;
+    text-wrap: nowrap;
   }
 
+  /* Portrait rises between DETRÁS/LOS and DE/CORTES with feathered lower edge via CSS mask */
+  .portraitLayer {
+    bottom: clamp(17.5rem, 36svh, 21rem);
+    inset-inline: auto;
+    left: -8%;
+    width: 116%;
+    height: clamp(23.5rem, 53svh, 31rem);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 98%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 98%);
+  }
+
+  /* Full-contrast story sits cleanly below the feathered portrait */
   .centerEditorialBlock {
     grid-column: 1 / span 4;
     grid-row: 4;
-    padding-top: var(--spacing-static-2);
+    z-index: 7;
+    margin-top: clamp(10.5rem, 23svh, 13.5rem);
+    padding-top: 0;
   }
 
   .storyTwoCols {
     grid-template-columns: 1fr;
+    row-gap: var(--spacing-static-3);
+    max-width: 100%;
   }
 
-  .portraitLayer {
-    bottom: -0.75rem;
-    width: 100%;
-    height: clamp(22rem, 52svh, 30rem);
+  .storyParagraph {
+    font-size: var(--typography-scale-body-sm-font-size);
+    line-height: 1.58;
   }
 }
 

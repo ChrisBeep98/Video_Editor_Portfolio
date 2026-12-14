@@ -7,7 +7,6 @@ import {
   DUR,
   EASE,
   REVEAL,
-  SCRUB,
   STAGGER,
   prefersReducedMotion,
 } from "@/lib/motion";
@@ -30,6 +29,7 @@ export function ServicesSection({
 }: ServicesSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const liveDotRef = useRef<HTMLSpanElement | null>(null);
+  const breathTweenRef = useRef<gsap.core.Tween | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [latentActive, setLatentActive] = useState(false);
 
@@ -47,7 +47,7 @@ export function ServicesSection({
           setLatentActive(entry.isIntersecting);
         }
       },
-      { threshold: 0.08 }
+      { threshold: 0.01, rootMargin: "200px 0px" }
     );
 
     observer.observe(sectionEl);
@@ -71,23 +71,24 @@ export function ServicesSection({
       );
       const bandNodes = gsap.utils.toArray<HTMLElement>("[data-service-band]");
 
-      if (leadBirths.length > 0) {
-        gsap.from(leadBirths, {
-          yPercent: REVEAL.birthPercent,
-          opacity: 0,
-          duration: DUR.birth,
-          ease: EASE.dramatic,
-          stagger: STAGGER.base,
-          scrollTrigger: {
-            trigger: sectionEl,
-            start: "top 88%",
-            toggleActions: "play none none reset",
-          },
-        });
-      }
-
-      // Unified Desktop & Mobile AWWWARDS-MOTION choreography (Layered Curtain + Water-Mask Birth + 2-Speed Parallax)
+      // Unified Desktop & Mobile Hardware-Symphony choreography (Curtain + Water-Mask Birth + Direct Scrub Parallax)
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        if (leadBirths.length > 0) {
+          gsap.from(leadBirths, {
+            yPercent: REVEAL.birthPercent,
+            opacity: 0,
+            duration: DUR.birth,
+            ease: EASE.dramatic,
+            stagger: STAGGER.base,
+            clearProps: "transform,opacity,willChange",
+            scrollTrigger: {
+              trigger: sectionEl,
+              start: "top 88%",
+              once: true,
+            },
+          });
+        }
+
         bandNodes.forEach((band, index) => {
           const surface = band.querySelector<HTMLElement>("[data-band-curtain]");
           const words = band.querySelectorAll<HTMLElement>("[data-band-birth]");
@@ -100,7 +101,7 @@ export function ServicesSection({
             scrollTrigger: {
               trigger: band,
               start: "top 88%",
-              toggleActions: "play none none reset",
+              once: true,
             },
           });
 
@@ -111,12 +112,13 @@ export function ServicesSection({
                 clipPath: fromLeft
                   ? "inset(0 100% 0 0)"
                   : "inset(0 0 0 100%)",
+                willChange: "clip-path",
               },
               {
                 clipPath: "inset(0 0% 0 0%)",
                 duration: DUR.slow,
                 ease: EASE.dramatic,
-                clearProps: "clipPath",
+                clearProps: "clipPath,willChange",
               },
               0
             );
@@ -130,6 +132,7 @@ export function ServicesSection({
                 y: 28,
                 rotate: fromLeft ? 4 : -4,
                 opacity: 0,
+                willChange: "transform,opacity",
               },
               {
                 yPercent: 0,
@@ -139,7 +142,7 @@ export function ServicesSection({
                 duration: DUR.birth,
                 ease: EASE.dramatic,
                 stagger: 0.12,
-                clearProps: "transform,opacity",
+                clearProps: "transform,opacity,willChange",
               },
               0.12
             );
@@ -148,14 +151,14 @@ export function ServicesSection({
           if (meta.length > 0) {
             tl.fromTo(
               meta,
-              { yPercent: REVEAL.birthPercent, opacity: 0 },
+              { yPercent: REVEAL.birthPercent, opacity: 0, willChange: "transform,opacity" },
               {
                 yPercent: 0,
                 opacity: 1,
                 duration: DUR.base,
                 ease: EASE.dramatic,
                 stagger: STAGGER.tight,
-                clearProps: "transform,opacity",
+                clearProps: "transform,opacity,willChange",
               },
               0.22
             );
@@ -164,15 +167,15 @@ export function ServicesSection({
           if (titleTrack) {
             gsap.fromTo(
               titleTrack,
-              { xPercent: fromLeft ? -2.2 : 2.2 },
+              { xPercent: fromLeft ? -0.85 : 0.85 },
               {
-                xPercent: fromLeft ? 2.2 : -2.2,
+                xPercent: fromLeft ? 0.85 : -0.85,
                 ease: EASE.none,
                 scrollTrigger: {
                   trigger: band,
                   start: "top bottom",
                   end: "bottom top",
-                  scrub: SCRUB.smooth,
+                  scrub: 0.45,
                   invalidateOnRefresh: true,
                 },
               }
@@ -190,7 +193,7 @@ export function ServicesSection({
                   trigger: band,
                   start: "top bottom",
                   end: "bottom top",
-                  scrub: SCRUB.heavy,
+                  scrub: true,
                   invalidateOnRefresh: true,
                 },
               }
@@ -201,7 +204,8 @@ export function ServicesSection({
     }, sectionEl);
 
     let active = true;
-    let lastDocHeight = document.documentElement.scrollHeight;
+    const getSectionTop = () => sectionEl.getBoundingClientRect().top + window.scrollY;
+    let lastSectionTop = getSectionTop();
     let resizeRaf = 0;
 
     const scheduleRefresh = () => {
@@ -219,9 +223,9 @@ export function ServicesSection({
     const resizeObserver =
       typeof ResizeObserver !== "undefined"
         ? new ResizeObserver(() => {
-            const nextHeight = document.documentElement.scrollHeight;
-            if (Math.abs(nextHeight - lastDocHeight) > 8) {
-              lastDocHeight = nextHeight;
+            const nextTop = getSectionTop();
+            if (Math.abs(nextTop - lastSectionTop) > 4) {
+              lastSectionTop = nextTop;
               scheduleRefresh();
             }
           })
@@ -241,30 +245,37 @@ export function ServicesSection({
     };
   }, []);
 
-  // Latent breathing life on the diegetic lead-bar marker, paused offscreen
+  // Latent breathing dot: allocated once, paused cleanly when offscreen
   useEffect(() => {
     const dotEl = liveDotRef.current;
     if (!dotEl || prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
-      const breath = gsap.to(dotEl, {
+      breathTweenRef.current = gsap.to(dotEl, {
         scale: 1.15,
         opacity: 0.45,
         duration: DUR.breath,
         ease: EASE.breath,
         yoyo: true,
         repeat: -1,
-        paused: !latentActive,
+        paused: true,
       });
-
-      if (latentActive) {
-        breath.play();
-      } else {
-        breath.pause();
-      }
     }, dotEl);
 
-    return () => ctx.revert();
+    return () => {
+      breathTweenRef.current = null;
+      ctx.revert();
+    };
+  }, []);
+
+  useEffect(() => {
+    const breath = breathTweenRef.current;
+    if (!breath) return;
+    if (latentActive) {
+      breath.play();
+    } else {
+      breath.pause();
+    }
   }, [latentActive]);
 
   return (
@@ -273,6 +284,7 @@ export function ServicesSection({
       ref={sectionRef}
       className={styles.servicesSection}
       data-theme={theme}
+      data-latent-active={latentActive ? "true" : "false"}
       aria-label="Servicios y capacidades de edición de video"
     >
       {/* Top Header-Clearance Lead-In */}

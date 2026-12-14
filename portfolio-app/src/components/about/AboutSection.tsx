@@ -49,7 +49,7 @@ export function AboutSection({ content = ABOUT_CONTENT }: AboutSectionProps) {
           setLatentActive(entry.isIntersecting);
         }
       },
-      { threshold: 0.08 }
+      { threshold: 0.01, rootMargin: "200px 0px" }
     );
 
     observer.observe(sectionEl);
@@ -397,6 +397,7 @@ export function AboutSection({ content = ABOUT_CONTENT }: AboutSectionProps) {
       ref={sectionRef}
       className={styles.aboutSection}
       data-theme="dark"
+      data-latent-active={latentActive ? "true" : "false"}
       aria-label="Sobre mí — Christian Sandoval Moná"
     >
       <div ref={stageScaleRef} className={styles.stageScaleFrame}>

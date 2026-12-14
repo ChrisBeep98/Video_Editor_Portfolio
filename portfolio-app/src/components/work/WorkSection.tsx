@@ -629,6 +629,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
               className={styles.ambientLiveCanvas}
             />
             <div className={styles.ambientVignette} />
+            <div className={styles.ambientNoiseOverlay} aria-hidden="true" />
           </div>
 
           <div className={styles.workContainer}>
@@ -924,6 +925,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
                         className={styles.mobileCardBgBlur}
                       />
                       <div className={styles.mobileCardBgVignette} />
+                      <div className={styles.ambientNoiseOverlay} aria-hidden="true" />
                     </div>
 
                     {/* Layer 1: Symmetric mobile composition (Left-aligned compact Meta + Video + Infinite Marquee) */}
