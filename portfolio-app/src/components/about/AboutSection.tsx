@@ -409,6 +409,7 @@ export function AboutSection({ content = ABOUT_CONTENT }: AboutSectionProps) {
                 alt=""
                 fill
                 sizes="100vw"
+                unoptimized
                 className={styles.bgImage}
               />
             </div>
@@ -518,6 +519,7 @@ export function AboutSection({ content = ABOUT_CONTENT }: AboutSectionProps) {
                 alt={content.portraitImage.alt}
                 fill
                 sizes="(max-width: 639px) 100vw, (max-width: 1023px) 92vw, 1280px"
+                unoptimized
                 className={styles.portraitImage}
               />
             </div>
