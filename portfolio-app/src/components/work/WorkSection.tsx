@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useCallback,
   useEffect,
   useRef,
@@ -42,11 +43,10 @@ function normalizeDeg(deg: number): number {
 }
 
 /**
- * Section 2 ("La Rueda de Proyección"): Full-bleed blurred atmospheric showcase
- * revealed directly underneath the lifting Hero curtain, with a centered cinema
- * viewfinder that morphs dynamically to each video's aspect ratio (16:9 / 9:16),
- * live-mirrors active video luminance into the blurred backdrop, and syncs 1:1
- * with a symmetric downward-curving circular title wheel on scroll.
+ * Section 2 ("La Rueda de Proyección"):
+ * - Desktop & Tablet (>= 768px): Dynamic 16:9 / 9:16 viewfinder + scroll-scrubbed circular wheel.
+ * - Mobile (< 768px): Full-width 3D stacked vertical cards matching the blurred backdrop,
+ *   4-corner L-bracket viewfinder, and straight horizontal title sequence reference.
  */
 export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -59,6 +59,9 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
   const wheelRotorRef = useRef<HTMLDivElement | null>(null);
   const slotButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const mobileCardRefs = useRef<(HTMLElement | null)[]>([]);
+  const mobileCardInnerRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const mobileCardVeilRefs = useRef<(HTMLDivElement | null)[]>([]);
   const activeIndexRef = useRef(0);
 
   const projects = content.projects;
@@ -71,6 +74,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
   const [latentActive, setLatentActive] = useState(false);
   const [wheelRadius, setWheelRadius] = useState(780);
   const [isDesktopScrollWheel, setIsDesktopScrollWheel] = useState(true);
+  const [isMobileLayout, setIsMobileLayout] = useState(false);
   const [ratios, setRatios] = useState<number[]>(() =>
     projects.map((p) => p.aspectRatio)
   );
@@ -87,7 +91,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
     activeIndexRef.current = activeIndex;
   }, [activeIndex]);
 
-  // Measure Row 2 available box so any aspect ratio (16:9 desktop or 9:16 mobile) fits cleanly
+  // Measure Row 2 available box for desktop/tablet
   useEffect(() => {
     const stageEl = centerStageRef.current;
     if (!stageEl) return;
@@ -99,7 +103,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
         setStageBounds({
           width: w,
           height: h,
-          isMobile: window.innerWidth < 640,
+          isMobile: window.innerWidth < 768,
         });
       }
     };
@@ -108,7 +112,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
     const ro = new ResizeObserver(measure);
     ro.observe(stageEl);
     return () => ro.disconnect();
-  }, []);
+  }, [isMobileLayout]);
 
   const maxBoxW = stageBounds.isMobile
     ? stageBounds.width * 0.92
@@ -117,14 +121,14 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
   const fitWidth = Math.min(maxBoxW, maxBoxH * activeAspectRatio);
   const fitHeight = fitWidth / Math.max(0.25, activeAspectRatio);
   const frameBoxStyle =
-    stageBounds.width > 0 && stageBounds.height > 0
+    !isMobileLayout && stageBounds.width > 0 && stageBounds.height > 0
       ? {
           width: `${Math.round(fitWidth)}px`,
           height: `${Math.round(fitHeight)}px`,
         }
       : undefined;
 
-  // Apply wheel rotation & centered slot luminance directly to DOM
+  // Apply circular wheel rotation & centered slot luminance (desktop/tablet)
   const applyWheelTransform = useCallback(
     (continuousIndex: number, progress: number) => {
       const rotorEl = wheelRotorRef.current;
@@ -155,20 +159,19 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
     [projectCount]
   );
 
-  // Measure responsive wheel radius & desktop/mobile mode
+  // Responsive metrics: Desktop/Tablet (>= 768px) vs Mobile (< 768px)
   useEffect(() => {
     const updateMetrics = () => {
       const w = window.innerWidth;
       const reduced = prefersReducedMotion();
-      const desktopMode = w >= 768 && !reduced;
-      setIsDesktopScrollWheel(desktopMode);
+      const mobile = w < 768;
+      setIsMobileLayout(mobile);
+      setIsDesktopScrollWheel(!mobile && !reduced);
 
       if (w >= 1200) {
         setWheelRadius(Math.round(Math.min(860, Math.max(680, w * 0.56))));
       } else if (w >= 768) {
         setWheelRadius(Math.round(Math.max(540, w * 0.68)));
-      } else {
-        setWheelRadius(Math.round(Math.max(360, w * 0.95)));
       }
     };
 
@@ -177,15 +180,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
     return () => window.removeEventListener("resize", updateMetrics);
   }, []);
 
-  // Sync wheel rotation when discrete activeIndex changes in mobile / reduced-motion mode
-  useEffect(() => {
-    if (!isDesktopScrollWheel) {
-      const progress = projectCount > 1 ? activeIndex / (projectCount - 1) : 0;
-      applyWheelTransform(activeIndex, progress);
-    }
-  }, [activeIndex, applyWheelTransform, isDesktopScrollWheel, projectCount]);
-
-  // Continuous scroll-scrubbed wheel rotation + subtle project/video switching on desktop/tablet
+  // Desktop & Tablet (>= 768px): 1:1 scroll-scrubbed circular wheel rotation (unchanged)
   useEffect(() => {
     const sectionEl = sectionRef.current;
     if (!sectionEl || !isDesktopScrollWheel) return;
@@ -229,9 +224,82 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
     };
   }, [applyWheelTransform, isDesktopScrollWheel, projectCount]);
 
+  // Mobile (< 768px): 3D Stacked Vertical Cards scroll physics (compositor-only transform + veil opacity)
+  useEffect(() => {
+    if (!isMobileLayout || prefersReducedMotion()) return;
+
+    let rafId = 0;
+
+    const syncMobileStack = () => {
+      rafId = 0;
+      const vh = Math.max(1, window.innerHeight);
+      let currentActive = 0;
+
+      for (let i = 0; i < projectCount; i++) {
+        const cardEl = mobileCardRefs.current[i];
+        const innerEl = mobileCardInnerRefs.current[i];
+        const veilEl = mobileCardVeilRefs.current[i];
+        if (!cardEl || !innerEl) continue;
+
+        const rect = cardEl.getBoundingClientRect();
+        if (rect.top <= vh * 0.55) {
+          currentActive = i;
+        }
+
+        const nextCard = mobileCardRefs.current[i + 1];
+        let cover = 0;
+        if (nextCard) {
+          const nextRect = nextCard.getBoundingClientRect();
+          cover = clamp01((vh - nextRect.top) / vh);
+        }
+
+        const scale = 1 - cover * 0.085;
+        const y = -cover * 16;
+        const rx = cover * 3.5;
+
+        innerEl.style.transform = `perspective(1100px) translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotateX(${rx.toFixed(2)}deg)`;
+        if (veilEl) {
+          veilEl.style.opacity = (cover * 0.78).toFixed(3);
+        }
+      }
+
+      if (currentActive !== activeIndexRef.current) {
+        activeIndexRef.current = currentActive;
+        setActiveIndex(currentActive);
+      }
+    };
+
+    const scheduleSync = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(syncMobileStack);
+      }
+    };
+
+    syncMobileStack();
+    window.addEventListener("scroll", scheduleSync, { passive: true });
+    window.addEventListener("resize", scheduleSync, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleSync);
+      window.removeEventListener("resize", scheduleSync);
+    };
+  }, [isMobileLayout, projectCount]);
+
   const selectProject = useCallback(
     (targetIndex: number) => {
       const clamped = ((targetIndex % projectCount) + projectCount) % projectCount;
+
+      if (isMobileLayout && sectionRef.current) {
+        setActiveIndex(clamped);
+        const vh = Math.max(1, window.innerHeight);
+        const sectionDocTop =
+          window.scrollY + sectionRef.current.getBoundingClientRect().top;
+        const targetY =
+          clamped === 0 ? sectionDocTop + vh : sectionDocTop + vh * (clamped + 1);
+        window.scrollTo({ top: Math.round(targetY), behavior: "smooth" });
+        return;
+      }
 
       if (!isDesktopScrollWheel || !sectionRef.current) {
         setActiveIndex(clamped);
@@ -241,9 +309,12 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
       const sectionEl = sectionRef.current;
       const vh = Math.max(1, window.innerHeight);
       const activeSpan = Math.max(1, sectionEl.offsetHeight - vh * 2.2);
+      const sectionDocTop = window.scrollY + sectionEl.getBoundingClientRect().top;
       const targetProgress =
         projectCount > 1 ? clamped / (projectCount - 1) : 0;
-      const targetScrollY = Math.round(vh + targetProgress * activeSpan);
+      const targetScrollY = Math.round(
+        sectionDocTop + vh + targetProgress * activeSpan
+      );
 
       const lenis = (window as unknown as { lenis?: LenisLike }).lenis;
       if (lenis) {
@@ -252,7 +323,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
         window.scrollTo({ top: targetScrollY, behavior: "smooth" });
       }
     },
-    [isDesktopScrollWheel, projectCount]
+    [isDesktopScrollWheel, isMobileLayout, projectCount]
   );
 
   const stepProject = useCallback(
@@ -262,7 +333,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
     [selectProject]
   );
 
-  // Ensure reveal fires reliably as soon as user starts scrolling past Hero top (immune to ScrollTrigger timing)
+  // Reveal flag as soon as user starts scrolling past Hero
   useEffect(() => {
     const checkReveal = () => {
       if (window.scrollY > 32 || prefersReducedMotion()) {
@@ -273,6 +344,8 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
     window.addEventListener("scroll", checkReveal, { passive: true });
     return () => window.removeEventListener("scroll", checkReveal);
   }, []);
+
+  // Smart Shutdown: pause loops & offscreen videos when section leaves viewport
   useEffect(() => {
     const node = sectionRef.current;
     if (!node || !("IntersectionObserver" in window)) return;
@@ -283,32 +356,14 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
           setLatentActive(entry.isIntersecting);
         }
       },
-      { threshold: 0.08 }
+      { threshold: 0.05 }
     );
 
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
 
-  // Pause latent loops & offscreen video playback when section leaves viewport
-  useEffect(() => {
-    const node = sectionRef.current;
-    if (!node || !("IntersectionObserver" in window)) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          setLatentActive(entry.isIntersecting);
-        }
-      },
-      { threshold: 0.08 }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  // Play only active inline video once Hero begins lifting & section is visible
+  // Play only active inline video when section is visible & revealed
   useEffect(() => {
     videoRefs.current.forEach((videoEl, idx) => {
       if (!videoEl) return;
@@ -319,11 +374,11 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
         videoEl.pause();
       }
     });
-  }, [activeIndex, latentActive, modalOpen, muted, revealed]);
+  }, [activeIndex, isMobileLayout, latentActive, modalOpen, muted, revealed]);
 
-  // Low-res canvas mirror: projects real playing video colors softly into blurred container backdrop
+  // Low-res canvas mirror: desktop/tablet only (Hardware Symphony: disabled on mobile)
   useEffect(() => {
-    if (!latentActive || prefersReducedMotion()) return;
+    if (!latentActive || isMobileLayout || prefersReducedMotion()) return;
     const canvas = ambientCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -334,7 +389,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
 
     const drawAmbient = (now: number) => {
       rafId = window.requestAnimationFrame(drawAmbient);
-      if (now - lastTick < 80) return; // ~12fps subtle atmospheric glow
+      if (now - lastTick < 80) return;
       lastTick = now;
 
       const activeVideo = videoRefs.current[activeIndexRef.current];
@@ -345,15 +400,14 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
 
     rafId = window.requestAnimationFrame(drawAmbient);
     return () => window.cancelAnimationFrame(rafId);
-  }, [latentActive]);
+  }, [isMobileLayout, latentActive]);
 
-  // GSAP ScrollTrigger: 2-speed parallax across desktop/tablet
+  // GSAP ScrollTrigger: 2-speed parallax ONLY on desktop/tablet (>= 768px)
   useEffect(() => {
     const sectionEl = sectionRef.current;
     if (!sectionEl) return;
 
     gsap.registerPlugin(ScrollTrigger);
-
     const mm = gsap.matchMedia();
 
     const ctx = gsap.context(() => {
@@ -451,379 +505,571 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
   const activeFormatLabel =
     activeAspectRatio >= 1 ? "DESKTOP · 16:9" : "MOBILE · 9:16";
 
+  const renderFrameDock = (targetIndex?: number) => (
+    <div className={styles.viewfinderControlsDock}>
+      <button
+        type="button"
+        className={styles.frameIconBtn}
+        onClick={() => setMuted((prev) => !prev)}
+        aria-label={muted ? "Activar sonido" : "Silenciar sonido"}
+        aria-pressed={!muted}
+        title={muted ? "Activar sonido" : "Silenciar sonido"}
+      >
+        {muted ? (
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={styles.frameIconSvg}
+            aria-hidden="true"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="22" y1="9" x2="16" y2="15" />
+            <line x1="16" y1="9" x2="22" y2="15" />
+          </svg>
+        ) : (
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={styles.frameIconSvg}
+            aria-hidden="true"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+        )}
+      </button>
+
+      <button
+        type="button"
+        className={styles.frameIconBtn}
+        onClick={() => {
+          if (typeof targetIndex === "number") {
+            setActiveIndex(targetIndex);
+          }
+          setModalOpen(true);
+        }}
+        aria-label="Expandir video"
+        title="Expandir video"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={styles.frameIconSvg}
+          aria-hidden="true"
+        >
+          <polyline points="15 3 21 3 21 9" />
+          <polyline points="9 21 3 21 3 15" />
+          <line x1="21" y1="3" x2="14" y2="10" />
+          <line x1="3" y1="21" x2="10" y2="14" />
+        </svg>
+      </button>
+    </div>
+  );
+
   return (
     <section
       ref={sectionRef}
       className={styles.workSection}
       data-theme="dark"
       data-revealed={revealed ? "true" : "false"}
+      data-offscreen={!latentActive ? "true" : "false"}
       aria-label="Trabajo destacado"
       onKeyDown={handleSectionKeyDown}
     >
       <div id="work" className={styles.workAnchor} aria-hidden="true" />
 
-      <div className={styles.workStage}>
-        {/* Layer 1: Full-bleed deeply blurred atmospheric projection of active video/frame */}
-        <div
-          ref={ambientLayerRef}
-          className={styles.ambientBackdrop}
-          data-latent-active={latentActive ? "true" : "false"}
-          aria-hidden="true"
-        >
-          {projects.map((project, index) => {
-            const isActive = index === activeIndex;
-            return (
-              <div
-                key={project.id}
-                className={styles.ambientSlide}
-                data-active={isActive ? "true" : "false"}
-                style={{ backgroundColor: project.backdropTint }}
-              >
-                <Image
-                  src={project.media.src}
-                  alt=""
-                  fill
-                  sizes="100vw"
-                  priority={index === 0}
-                  className={styles.ambientImage}
-                />
-              </div>
-            );
-          })}
-
-          {/* Low-res live atmospheric video canvas mirror */}
-          <canvas
-            ref={ambientCanvasRef}
-            width={64}
-            height={36}
-            className={styles.ambientLiveCanvas}
-          />
-          <div className={styles.ambientVignette} />
-        </div>
-
-        {/* Layer 2: Editorial Screening Room Grid */}
-        <div className={styles.workContainer}>
-          {/* Row 1: Top Camera Viewfinder Meter Scale */}
-          <header className={styles.topRuleBar}>
-            <div className={styles.cameraMeterRow} aria-hidden="true">
-              {CAMERA_METER_TICKS.map((tick) => {
-                const isCenter = tick === 16;
-                const isMajor = tick % 8 === 0;
-                const isMid = !isMajor && tick % 4 === 0;
-                const tier = isCenter
-                  ? "center"
-                  : isMajor
-                    ? "major"
-                    : isMid
-                      ? "mid"
-                      : "minor";
-
-                return (
-                  <span
-                    key={tick}
-                    className={styles.cameraMeterTick}
-                    data-tier={tier}
-                    data-mobile-hide={tick % 2 === 1 ? "true" : undefined}
+      {/* ================================================================
+          DESKTOP & TABLET (>= 768px): FROZEN ORIGINAL CIRCULAR WHEEL
+         ================================================================ */}
+      {!isMobileLayout && (
+        <div className={styles.workStage}>
+          <div
+            ref={ambientLayerRef}
+            className={styles.ambientBackdrop}
+            data-latent-active={latentActive ? "true" : "false"}
+            aria-hidden="true"
+          >
+            {projects.map((project, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <div
+                  key={project.id}
+                  className={styles.ambientSlide}
+                  data-active={isActive ? "true" : "false"}
+                  style={{ backgroundColor: project.backdropTint }}
+                >
+                  <Image
+                    src={project.media.src}
+                    alt=""
+                    fill
+                    sizes="100vw"
+                    priority={index === 0}
+                    className={styles.ambientImage}
                   />
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
+            <canvas
+              ref={ambientCanvasRef}
+              width={64}
+              height={36}
+              className={styles.ambientLiveCanvas}
+            />
+            <div className={styles.ambientVignette} />
+          </div>
 
-            <div className={styles.topMetaRow}>
-              <div className={styles.maskClip}>
-                <span className={styles.metaText} data-work-birth>
-                  {content.sectionTag}
-                </span>
+          <div className={styles.workContainer}>
+            <header className={styles.topRuleBar}>
+              <div className={styles.cameraMeterRow} aria-hidden="true">
+                {CAMERA_METER_TICKS.map((tick) => {
+                  const isCenter = tick === 16;
+                  const isMajor = tick % 8 === 0;
+                  const isMid = !isMajor && tick % 4 === 0;
+                  const tier = isCenter
+                    ? "center"
+                    : isMajor
+                      ? "major"
+                      : isMid
+                        ? "mid"
+                        : "minor";
+
+                  return (
+                    <span
+                      key={tick}
+                      className={styles.cameraMeterTick}
+                      data-tier={tier}
+                    />
+                  );
+                })}
               </div>
 
-              <div className={styles.maskClip}>
-                <span className={styles.metaYear} data-work-birth>
-                  {activeProject.year}
-                </span>
+              <div className={styles.topMetaRow}>
+                <div className={styles.maskClip}>
+                  <span className={styles.metaText} data-work-birth>
+                    {content.sectionTag}
+                  </span>
+                </div>
+                <div className={styles.maskClip}>
+                  <span className={styles.metaYear} data-work-birth>
+                    {activeProject.year}
+                  </span>
+                </div>
               </div>
-            </div>
-          </header>
+            </header>
 
-          {/* Row 2: Centered Dynamic Aspect-Ratio Cinema Viewfinder Frame (16:9 / 9:16) */}
-          <div ref={centerStageRef} className={styles.centerStage}>
-            <div ref={frameWrapRef} className={styles.viewfinderParallaxWrap}>
-              <div className={styles.viewfinderBox} style={frameBoxStyle}>
-                <div className={styles.viewfinderFrame}>
-                  <button
-                    type="button"
-                    className={styles.viewfinderClickSurface}
-                    onClick={() => setModalOpen(true)}
-                    aria-label={`Expandir video: ${activeProject.discipline} (${activeProject.index})`}
-                  >
-                    <div className={styles.viewfinderMediaTrack}>
-                      {projects.map((project, index) => {
-                        const isActive = index === activeIndex;
-                        const slidePhase =
-                          index < activeIndex
-                            ? "past"
-                            : index === activeIndex
-                              ? "active"
-                              : "upcoming";
-
-                        return (
-                          <div
-                            key={project.id}
-                            className={styles.viewfinderSlide}
-                            data-active={isActive ? "true" : "false"}
-                            data-phase={slidePhase}
-                            data-latent-active={
-                              isActive && latentActive ? "true" : "false"
-                            }
-                          >
-                            {project.media.type === "video" &&
-                            project.media.videoSrc ? (
-                              <video
-                                ref={(el) => {
-                                  videoRefs.current[index] = el;
-                                }}
-                                src={project.media.videoSrc}
-                                poster={project.media.poster ?? project.media.src}
-                                muted={muted}
-                                loop
-                                playsInline
-                                preload={isActive ? "auto" : "metadata"}
-                                onLoadedMetadata={(e) =>
-                                  handleVideoMetadata(index, e.currentTarget)
-                                }
-                                className={styles.viewfinderVideo}
-                              />
-                            ) : (
-                              <Image
-                                src={project.media.src}
-                                alt={isActive ? project.media.alt : ""}
-                                fill
-                                sizes="(max-width: 639px) 92vw, (max-width: 1023px) 78vw, 880px"
-                                priority={index === 0}
-                                className={styles.viewfinderImage}
-                              />
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </button>
-
-                  {/* Icon Controls Dock: Sound toggle + Expand video */}
-                  <div className={styles.viewfinderControlsDock}>
+            <div ref={centerStageRef} className={styles.centerStage}>
+              <div ref={frameWrapRef} className={styles.viewfinderParallaxWrap}>
+                <div className={styles.viewfinderBox} style={frameBoxStyle}>
+                  <div className={styles.viewfinderFrame}>
                     <button
                       type="button"
-                      className={styles.frameIconBtn}
-                      onClick={() => setMuted((prev) => !prev)}
-                      aria-label={muted ? "Activar sonido" : "Silenciar sonido"}
-                      aria-pressed={!muted}
-                      title={muted ? "Activar sonido" : "Silenciar sonido"}
-                    >
-                      {muted ? (
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.75"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className={styles.frameIconSvg}
-                          aria-hidden="true"
-                        >
-                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                          <line x1="22" y1="9" x2="16" y2="15" />
-                          <line x1="16" y1="9" x2="22" y2="15" />
-                        </svg>
-                      ) : (
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.75"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className={styles.frameIconSvg}
-                          aria-hidden="true"
-                        >
-                          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                        </svg>
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      className={styles.frameIconBtn}
+                      className={styles.viewfinderClickSurface}
                       onClick={() => setModalOpen(true)}
-                      aria-label="Expandir video"
-                      title="Expandir video"
+                      aria-label={`Expandir video: ${activeProject.discipline} (${activeProject.index})`}
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.75"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className={styles.frameIconSvg}
-                        aria-hidden="true"
-                      >
-                        <polyline points="15 3 21 3 21 9" />
-                        <polyline points="9 21 3 21 3 15" />
-                        <line x1="21" y1="3" x2="14" y2="10" />
-                        <line x1="3" y1="21" x2="10" y2="14" />
-                      </svg>
+                      <div className={styles.viewfinderMediaTrack}>
+                        {projects.map((project, index) => {
+                          const isActive = index === activeIndex;
+                          const slidePhase =
+                            index < activeIndex
+                              ? "past"
+                              : index === activeIndex
+                                ? "active"
+                                : "upcoming";
+
+                          return (
+                            <div
+                              key={project.id}
+                              className={styles.viewfinderSlide}
+                              data-active={isActive ? "true" : "false"}
+                              data-phase={slidePhase}
+                              data-latent-active={
+                                isActive && latentActive ? "true" : "false"
+                              }
+                            >
+                              {project.media.type === "video" &&
+                              project.media.videoSrc ? (
+                                <video
+                                  ref={(el) => {
+                                    videoRefs.current[index] = el;
+                                  }}
+                                  src={project.media.videoSrc}
+                                  poster={project.media.poster ?? project.media.src}
+                                  muted={muted}
+                                  loop
+                                  playsInline
+                                  preload={isActive ? "auto" : "metadata"}
+                                  onLoadedMetadata={(e) =>
+                                    handleVideoMetadata(index, e.currentTarget)
+                                  }
+                                  className={styles.viewfinderVideo}
+                                />
+                              ) : (
+                                <Image
+                                  src={project.media.src}
+                                  alt={isActive ? project.media.alt : ""}
+                                  fill
+                                  sizes="(max-width: 1023px) 78vw, 880px"
+                                  priority={index === 0}
+                                  className={styles.viewfinderImage}
+                                />
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
                     </button>
+                    {renderFrameDock()}
                   </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Row 3: Downward-Curving Circular Project Wheel with inner scroll progress bar */}
-          <div
-            ref={wheelViewportRef}
-            className={styles.wheelViewport}
-            role="tablist"
-            aria-label="Rueda circular de trabajos destacados"
-          >
-            <div className={styles.wheelPivotAnchor}>
-              <div
-                className={styles.wheelArcRing}
-                style={{
-                  width: `${wheelRadius * 2}px`,
-                  height: `${wheelRadius * 2}px`,
-                  marginLeft: `${-wheelRadius}px`,
-                }}
-                aria-hidden="true"
-              />
-              <span className={styles.wheelApexTick} aria-hidden="true" />
+            <div
+              ref={wheelViewportRef}
+              className={styles.wheelViewport}
+              role="tablist"
+              aria-label="Rueda circular de trabajos destacados"
+            >
+              <div className={styles.wheelPivotAnchor}>
+                <div
+                  className={styles.wheelArcRing}
+                  style={{
+                    width: `${wheelRadius * 2}px`,
+                    height: `${wheelRadius * 2}px`,
+                    marginLeft: `${-wheelRadius}px`,
+                  }}
+                  aria-hidden="true"
+                />
+                <span className={styles.wheelApexTick} aria-hidden="true" />
 
-              <div
-                ref={wheelRotorRef}
-                className={styles.wheelRotor}
-                data-transition-mode={
-                  isDesktopScrollWheel ? "scrub" : "smooth"
-                }
-                style={{ transformOrigin: `0px ${wheelRadius}px` }}
-              >
-                {CYCLES.map((cycle) =>
-                  projects.map((project, index) => {
-                    const slotIndex = cycle * projectCount + index;
-                    const baseAngle = (slotIndex - projectCount) * STEP_DEG;
-                    const plusAngle = baseAngle + STEP_DEG / 2;
-                    const isMiddleCycle = cycle === 1;
-                    const isSelected = isMiddleCycle && index === activeIndex;
-                    const isActiveLabel = index === activeIndex;
+                <div
+                  ref={wheelRotorRef}
+                  className={styles.wheelRotor}
+                  data-transition-mode={
+                    isDesktopScrollWheel ? "scrub" : "smooth"
+                  }
+                  style={{ transformOrigin: `0px ${wheelRadius}px` }}
+                >
+                  {CYCLES.map((cycle) =>
+                    projects.map((project, index) => {
+                      const slotIndex = cycle * projectCount + index;
+                      const baseAngle = (slotIndex - projectCount) * STEP_DEG;
+                      const plusAngle = baseAngle + STEP_DEG / 2;
+                      const isMiddleCycle = cycle === 1;
+                      const isSelected = isMiddleCycle && index === activeIndex;
+                      const isActiveLabel = index === activeIndex;
 
-                    return (
-                      <div key={`${cycle}-${project.id}`}>
-                        <div
-                          className={styles.wheelArm}
-                          style={{
-                            transformOrigin: `0px ${wheelRadius}px`,
-                            transform: `rotate(${baseAngle}deg)`,
-                          }}
-                        >
-                          <button
-                            ref={(el) => {
-                              slotButtonRefs.current[slotIndex] = el;
+                      return (
+                        <div key={`${cycle}-${project.id}`}>
+                          <div
+                            className={styles.wheelArm}
+                            style={{
+                              transformOrigin: `0px ${wheelRadius}px`,
+                              transform: `rotate(${baseAngle}deg)`,
                             }}
-                            type="button"
-                            role={isMiddleCycle ? "tab" : undefined}
-                            aria-selected={
-                              isMiddleCycle ? isSelected : undefined
-                            }
-                            tabIndex={isMiddleCycle ? 0 : -1}
-                            aria-hidden={isMiddleCycle ? undefined : true}
-                            data-active={isActiveLabel ? "true" : "false"}
-                            className={styles.wheelTitleButton}
-                            onClick={() => selectProject(index)}
                           >
-                            <span className={styles.maskClip}>
-                              <span
-                                className={styles.wheelTitleText}
-                                data-work-birth
-                              >
-                                {project.title}
+                            <button
+                              ref={(el) => {
+                                slotButtonRefs.current[slotIndex] = el;
+                              }}
+                              type="button"
+                              role={isMiddleCycle ? "tab" : undefined}
+                              aria-selected={
+                                isMiddleCycle ? isSelected : undefined
+                              }
+                              tabIndex={isMiddleCycle ? 0 : -1}
+                              aria-hidden={isMiddleCycle ? undefined : true}
+                              data-active={isActiveLabel ? "true" : "false"}
+                              className={styles.wheelTitleButton}
+                              onClick={() => selectProject(index)}
+                            >
+                              <span className={styles.maskClip}>
+                                <span
+                                  className={styles.wheelTitleText}
+                                  data-work-birth
+                                >
+                                  {project.title}
+                                </span>
                               </span>
-                            </span>
-                          </button>
-                        </div>
+                            </button>
+                          </div>
 
-                        <div
-                          className={styles.wheelArm}
-                          style={{
-                            transformOrigin: `0px ${wheelRadius}px`,
-                            transform: `rotate(${plusAngle}deg)`,
-                          }}
-                          aria-hidden="true"
-                        >
-                          <span className={styles.wheelPlus}>+</span>
+                          <div
+                            className={styles.wheelArm}
+                            style={{
+                              transformOrigin: `0px ${wheelRadius}px`,
+                              transform: `rotate(${plusAngle}deg)`,
+                            }}
+                            aria-hidden="true"
+                          >
+                            <span className={styles.wheelPlus}>+</span>
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Row 4: Bottom Diegetic Metadata & Controls */}
-          <footer className={styles.bottomMetaRow}>
-            <div className={styles.bottomLeft}>
-              <div className={styles.maskClip}>
-                <span className={styles.bottomLabel} data-work-birth>
-                  {activeProject.discipline}
-                </span>
+                      );
+                    })
+                  )}
+                </div>
               </div>
             </div>
 
-            <div className={styles.bottomCenter}>
-              <div className={styles.bottomCenterGroup}>
+            <footer className={styles.bottomMetaRow}>
+              <div className={styles.bottomLeft}>
                 <div className={styles.maskClip}>
-                  <span className={styles.bottomSecondary} data-work-birth>
-                    {activeFormatLabel}
+                  <span className={styles.bottomLabel} data-work-birth>
+                    {activeProject.discipline}
                   </span>
                 </div>
-                <span className={styles.wheelProgressTrack} aria-hidden="true">
-                  <span ref={progressBarRef} className={styles.playheadFill} />
-                </span>
               </div>
-            </div>
 
-            <div className={styles.bottomRight}>
-              <div className={styles.pagerGroup}>
-                <button
-                  type="button"
-                  className={styles.pagerBtn}
-                  onClick={() => stepProject(-1)}
-                  aria-label="Proyecto anterior"
-                >
-                  ←
-                </button>
-                <span className={styles.pagerCounter}>
-                  <span className={styles.pagerActiveNum}>
-                    {activeProject.index}
+              <div className={styles.bottomCenter}>
+                <div className={styles.bottomCenterGroup}>
+                  <div className={styles.maskClip}>
+                    <span className={styles.bottomSecondary} data-work-birth>
+                      {activeFormatLabel}
+                    </span>
+                  </div>
+                  <span className={styles.wheelProgressTrack} aria-hidden="true">
+                    <span ref={progressBarRef} className={styles.playheadFill} />
                   </span>
-                  <span className={styles.pagerDivider}>/</span>
-                  <span>{String(projectCount).padStart(2, "0")}</span>
-                </span>
-                <button
-                  type="button"
-                  className={styles.pagerBtn}
-                  onClick={() => stepProject(1)}
-                  aria-label="Siguiente proyecto"
-                >
-                  →
-                </button>
+                </div>
               </div>
-            </div>
-          </footer>
-        </div>
-      </div>
 
-      {/* Cinema Screening Modal (adapts automatically to 16:9 or 9:16 video aspect ratio) */}
+              <div className={styles.bottomRight}>
+                <div className={styles.pagerGroup}>
+                  <button
+                    type="button"
+                    className={styles.pagerBtn}
+                    onClick={() => stepProject(-1)}
+                    aria-label="Proyecto anterior"
+                  >
+                    ←
+                  </button>
+                  <span className={styles.pagerCounter}>
+                    <span className={styles.pagerActiveNum}>
+                      {activeProject.index}
+                    </span>
+                    <span className={styles.pagerDivider}>/</span>
+                    <span>{String(projectCount).padStart(2, "0")}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.pagerBtn}
+                    onClick={() => stepProject(1)}
+                    aria-label="Siguiente proyecto"
+                  >
+                    →
+                  </button>
+                </div>
+              </div>
+            </footer>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================
+          MOBILE (< 768px): FULL-WIDTH 3D STACKED VERTICAL CARDS
+          Matches reference: blurred video bg + 4 L-bracket viewfinder +
+          straight horizontal title sequence ("prev + ACTIVE + next")
+         ================================================================ */}
+      {isMobileLayout && (
+        <div className={styles.mobileDeck}>
+          {projects.map((project, index) => {
+            const isActive = index === activeIndex;
+            const ratio = ratios[index] ?? project.aspectRatio;
+            const isPortrait = ratio < 1;
+
+            return (
+              <Fragment key={project.id}>
+                <article
+                  ref={(el) => {
+                    mobileCardRefs.current[index] = el;
+                  }}
+                  className={styles.mobileDeckCard}
+                  style={{ zIndex: index + 1 }}
+                  data-active={isActive ? "true" : "false"}
+                  aria-label={`${project.index} ${project.title}`}
+                >
+                  <div
+                    ref={(el) => {
+                      mobileCardInnerRefs.current[index] = el;
+                    }}
+                    className={styles.mobileCardInner}
+                  >
+                    {/* Layer 0: Full-bleed blurred video backdrop matching piece palette */}
+                    <div
+                      className={styles.mobileCardBackdrop}
+                      style={{ backgroundColor: project.backdropTint }}
+                      aria-hidden="true"
+                    >
+                      <Image
+                        src={project.media.src}
+                        alt=""
+                        fill
+                        sizes="35vw"
+                        priority={index === 0}
+                        className={styles.mobileCardBgBlur}
+                      />
+                      <div className={styles.mobileCardBgVignette} />
+                    </div>
+
+                    {/* Layer 1: Symmetric mobile composition (Left-aligned compact Meta + Video + Infinite Marquee) */}
+                    <div className={styles.mobileCardGrid}>
+                      <div className={styles.mobileCardMainStage}>
+                        <div className={styles.mobileCardCenter}>
+                          <div
+                            className={styles.mobileCardFrameGroup}
+                            data-portrait={isPortrait ? "true" : "false"}
+                          >
+                            {/* Summarized single-line metadata aligned flush-left with the video frame */}
+                            <header className={styles.mobileCardHeaderMeta}>
+                              <div className={styles.mobileCardHeaderRow}>
+                                <span className={styles.mobileCardHeaderMid}>
+                                  {project.index}/
+                                  {String(projectCount).padStart(2, "0")}
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span>{project.discipline}</span>
+                              </div>
+                            </header>
+
+                            <div
+                              className={styles.mobileCardFrame}
+                              data-portrait={isPortrait ? "true" : "false"}
+                            >
+                              <button
+                                type="button"
+                                className={styles.viewfinderClickSurface}
+                                onClick={() => {
+                                  setActiveIndex(index);
+                                  setModalOpen(true);
+                                }}
+                                aria-label={`Expandir video: ${project.title}`}
+                              >
+                                {project.media.type === "video" &&
+                                project.media.videoSrc ? (
+                                  <video
+                                    ref={(el) => {
+                                      videoRefs.current[index] = el;
+                                    }}
+                                    src={project.media.videoSrc}
+                                    poster={
+                                      project.media.poster ?? project.media.src
+                                    }
+                                    muted={muted}
+                                    loop
+                                    playsInline
+                                    preload={
+                                      index <= activeIndex + 1 ? "auto" : "none"
+                                    }
+                                    onLoadedMetadata={(e) =>
+                                      handleVideoMetadata(index, e.currentTarget)
+                                    }
+                                    className={styles.mobileCardVideo}
+                                  />
+                                ) : (
+                                  <Image
+                                    src={project.media.src}
+                                    alt={project.media.alt}
+                                    fill
+                                    sizes="92vw"
+                                    className={styles.viewfinderImage}
+                                  />
+                                )}
+                              </button>
+
+                              {/* 4 white corner L-brackets */}
+                              <span
+                                className={styles.bracketTL}
+                                aria-hidden="true"
+                              />
+                              <span
+                                className={styles.bracketTR}
+                                aria-hidden="true"
+                              />
+                              <span
+                                className={styles.bracketBL}
+                                aria-hidden="true"
+                              />
+                              <span
+                                className={styles.bracketBR}
+                                aria-hidden="true"
+                              />
+
+                              {isActive && renderFrameDock(index)}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Infinite Single-Title Horizontal Carousel ("TITLE + TITLE + TITLE...") */}
+                        <div className={styles.mobileCardMarqueeViewport}>
+                          <h2 className={styles.srOnlyTitle}>{project.title}</h2>
+                          <div
+                            className={styles.mobileCardMarqueeTrack}
+                            aria-hidden="true"
+                          >
+                            {[0, 1].map((half) => (
+                              <div
+                                key={half}
+                                className={styles.mobileCardMarqueeHalf}
+                              >
+                                {[0, 1, 2, 3].map((rep) => (
+                                  <Fragment key={rep}>
+                                    <span
+                                      className={styles.mobileCardMarqueeWord}
+                                    >
+                                      {project.title}
+                                    </span>
+                                    <span className={styles.mobileCardTitlePlus}>
+                                      +
+                                    </span>
+                                  </Fragment>
+                                ))}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Opaque dark veil darkening receding card behind incoming 3D card */}
+                    <div
+                      ref={(el) => {
+                        mobileCardVeilRefs.current[index] = el;
+                      }}
+                      className={styles.mobileCardDepthVeil}
+                      aria-hidden="true"
+                    />
+                  </div>
+                </article>
+
+                {/* Spacer below Card 0 so Hero's 1:1 lift reveals Card 0 cleanly before Card 1 rises */}
+                {index === 0 && (
+                  <div
+                    className={styles.mobileHeroLiftSpacer}
+                    aria-hidden="true"
+                  />
+                )}
+              </Fragment>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Cinema Screening Modal */}
       {modalOpen && (
         <div
           className={styles.modalBackdrop}

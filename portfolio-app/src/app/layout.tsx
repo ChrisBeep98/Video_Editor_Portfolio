@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Jost } from "next/font/google";
+import { Inter, Jost, Six_Caps } from "next/font/google";
 import localFont from "next/font/local";
 import "lenis/dist/lenis.css";
 import "./globals.css";
@@ -22,6 +22,22 @@ const jost = Jost({
   fallback: ["Poppins", "Arial", "sans-serif"],
 });
 
+const sixCaps = Six_Caps({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-credits",
+  display: "swap",
+  fallback: ["Arial Narrow", "sans-serif"],
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  variable: "--font-clean",
+  display: "swap",
+  fallback: ["system-ui", "sans-serif"],
+});
+
 export const metadata: Metadata = {
   title: "Christian Sandoval — Independent Video Editor",
   description:
@@ -31,7 +47,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${harmera.variable} ${jost.variable}`}>
+      <body
+        className={`${harmera.variable} ${jost.variable} ${sixCaps.variable} ${inter.variable}`}
+      >
         <SmoothScrollProvider />
         {children}
       </body>

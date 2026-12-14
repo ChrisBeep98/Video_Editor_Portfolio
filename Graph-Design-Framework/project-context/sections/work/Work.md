@@ -8,7 +8,10 @@ Implemented in `portfolio-app/src/components/work/` (`WorkSection`, `WorkSection
 - **Actos**:
   - **Planteamiento**: Al elevarse el telón del Hero (`0 -> 100svh`), `WorkSection` emerge ya montada detrás con `Text-Birth` en metadatos/títulos y `Curtain` (`clip-path` + counter-zoom) en el visor central.
   - **Giro (Rueda circular por scroll en desktop/tablet)**: Entre `100svh` y `400svh`, el scroll rota una rueda circular cerrada de `15` ranuras (`3 × 5` proyectos, `24°` por paso) con el anillo orbital pasando por el centro vertical de cada palabra, iluminando cada título al alcanzar el ápice `0°` mientras el cuadro/video entrante asciende sutil y suavizado desde abajo dentro del visor `16:9` y el fondo difuminado de pantalla completa se funde con la paleta de la pieza activa.
-  - **Móvil (`< 768px`) y `prefers-reduced-motion`**: `0` pins de capítulos en móvil (solo `100svh` bajo el telón del Hero + `100svh` visible); navegación táctil por tap en la rueda o controles `←` / `→`.
+  - **Móvil (`< 768px`, Tarjetas 3D apiladas verticalmente a ancho completo)**:
+    - Cada pieza es una tarjeta `100vw × 100dvh` (`position: sticky; top: 0;`) con fondo desenfocado luminoso (`blur(34px) brightness(0.78)`), etiqueta única resumida alineada a la izquierda del borde del video (`01/05 · DISCIPLINA` directamente encima del visor) y escenario central simétrico con el visor (**4 esquinas L-bracket**, videos verticales `63:100` hasta `62svh` y horizontales `16:10` hasta `96vw`) + marquee infinito GPU `TITLE + TITLE + ...` pausado en tarjetas inactivas/offscreen.
+    - Al scrollear verticalmente, cada tarjeta entrante sube sobre la anterior mientras la tarjeta saliente retrocede en 3D (`scale: 1 -> 0.915`, `rotateX`, `translate3d` + velo oscuro opaco sin transparencias), reproduciendo únicamente el video activo visible.
+  - **`prefers-reduced-motion`**: `0` pins, transición instantánea y loops/marquee detenidos.
 - **Firma**: Fondo de contenedor 100% difuminado (`blur(76px)` desktop / `blur(44px)` móvil) que muta dinámicamente con la pieza activa + rueda circular inclinada tangencialmente con anillo orbital pasando por detrás de las letras opacas.
 
 ## Content & Media

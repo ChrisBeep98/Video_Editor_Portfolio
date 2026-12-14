@@ -1,0 +1,510 @@
+/* ========================================== */
+/* 🧪 INICIALIZA: TEMPORARY DEBUG PANEL CSS   */
+/* ========================================== */
+
+.triggerBtn {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  z-index: 9999;
+  padding: 18px 9px;
+  background: rgb(14 16 19 / 0.92);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgb(145 174 255 / 0.35);
+  border-right: 0;
+  border-radius: 12px 0 0 12px;
+  color: #91aeff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  cursor: pointer;
+  box-shadow: -6px 0 24px rgb(0 0 0 / 0.45);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.triggerBtn:hover {
+  transform: translate(-3px, -50%);
+  background: #0e1013;
+}
+
+.drawer {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  width: 376px;
+  max-width: calc(100vw - 24px);
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  background: rgb(14 16 19 / 0.93);
+  backdrop-filter: blur(28px);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 16px;
+  color: #f4f6fb;
+  font-family: "Poppins", system-ui, sans-serif;
+  box-shadow: -18px 18px 64px rgb(0 0 0 / 0.72);
+  overflow: hidden;
+}
+
+.drawerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 16px;
+  background: rgb(255 255 255 / 0.03);
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  flex-shrink: 0;
+}
+
+.headerMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.headerEyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #91aeff;
+  text-transform: uppercase;
+}
+
+.headerTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.abBtn,
+.closeBtn {
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.06);
+  color: #e4e8f1;
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  padding: 5px 8px;
+  cursor: pointer;
+}
+
+.abBtn[data-active="true"] {
+  background: rgb(242 204 92 / 0.2);
+  border-color: #f2cc5c;
+  color: #f2cc5c;
+}
+
+.closeBtn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+}
+
+.tabsBar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 8px 12px;
+  background: rgb(255 255 255 / 0.02);
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  flex-shrink: 0;
+}
+
+.tabBtn {
+  border: 0;
+  background: transparent;
+  color: rgb(255 255 255 / 0.55);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 6px 4px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tabBtn[data-active="true"] {
+  background: rgb(145 174 255 / 0.18);
+  color: #91aeff;
+}
+
+.scrollBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.presetGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.presetBtn {
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(255 255 255 / 0.03);
+  color: rgb(255 255 255 / 0.8);
+  border-radius: 9px;
+  padding: 7px 9px;
+  font-size: 11px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.presetBtn[data-active="true"] {
+  background: rgb(145 174 255 / 0.22);
+  border-color: #91aeff;
+  color: #ffffff;
+}
+
+.groupCard {
+  background: rgb(255 255 255 / 0.03);
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.groupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.groupTitle {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.55);
+}
+
+.newAngleChip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgb(242 204 92 / 0.16);
+  color: #f2cc5c;
+  border: 1px solid rgb(242 204 92 / 0.35);
+}
+
+.toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.controlLabel {
+  font-size: 11px;
+  color: rgb(255 255 255 / 0.78);
+}
+
+.toggleTrack {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.18);
+  transition: background-color 0.18s ease;
+  flex-shrink: 0;
+}
+
+.toggleTrack[data-checked="true"] {
+  background: #91aeff;
+}
+
+.toggleThumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  transition: transform 0.18s ease;
+}
+
+.toggleTrack[data-checked="true"] .toggleThumb {
+  transform: translateX(16px);
+}
+
+.sliderWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sliderTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.valueBadge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgb(145 174 255 / 0.16);
+  color: #91aeff;
+}
+
+.rangeInput {
+  width: 100%;
+  accent-color: #91aeff;
+  cursor: pointer;
+}
+
+.selectInput,
+.textInput,
+.textareaInput {
+  width: 100%;
+  background: rgb(0 0 0 / 0.45);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 11px;
+  padding: 7px 9px;
+  outline: none;
+}
+
+.selectInput:focus,
+.textInput:focus,
+.textareaInput:focus {
+  border-color: #91aeff;
+}
+
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: rgb(255 255 255 / 0.04);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 9px;
+}
+
+.segBtn {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: rgb(255 255 255 / 0.55);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  padding: 5px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.segBtn[data-active="true"] {
+  background: rgb(145 174 255 / 0.24);
+  color: #ffffff;
+}
+
+/* Draggable 12-Column Map */
+.colMapWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.colMapCells {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 3px;
+  touch-action: none;
+  user-select: none;
+  cursor: ew-resize;
+}
+
+.colCell {
+  height: 18px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  transition: background-color 0.1s ease;
+}
+
+.colCell[data-filled="true"] {
+  background: #91aeff;
+  border-color: #b6c8ff;
+}
+
+.rowMapCells {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  touch-action: none;
+  user-select: none;
+  cursor: ew-resize;
+}
+
+.rowCell {
+  height: 20px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  display: grid;
+  place-items: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  color: rgb(255 255 255 / 0.55);
+  transition: background-color 0.1s ease, color 0.1s ease;
+}
+
+.rowCell[data-filled="true"] {
+  background: rgb(242 204 92 / 0.28);
+  border-color: #f2cc5c;
+  color: #f2cc5c;
+  font-weight: 700;
+}
+
+.drawerFooter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: rgb(255 255 255 / 0.03);
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  flex-shrink: 0;
+}
+
+.footerBtnRow {
+  display: flex;
+  gap: 8px;
+}
+
+.resetBtn {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.05);
+  color: #d6dce8;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.copyBtn {
+  flex: 2;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid #91aeff;
+  background: rgb(145 174 255 / 0.22);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fallbackJson {
+  width: 100%;
+  height: 76px;
+  background: #07090d;
+  color: #91aeff;
+  border: 1px solid rgb(145 174 255 / 0.35);
+  border-radius: 8px;
+  padding: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+}
+
+/* 12-Column + 6-Row Overlay Visualizer */
+.gridVisualizer {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  padding-inline: var(--spacing-fluid-gutter-sm);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--spacing-static-4);
+}
+
+.rowVisualizer {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  padding-top: clamp(5.5rem, 10.5svh, 6.75rem);
+  padding-bottom: var(--spacing-static-8);
+  display: grid;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+}
+
+.rowGuideBand {
+  border-block: 1px dashed rgb(242 204 92 / 0.32);
+  background: rgb(242 204 92 / 0.03);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 4px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  color: rgb(242 204 92 / 0.85);
+}
+
+.gridColGuide {
+  height: 100%;
+  background: rgb(145 174 255 / 0.08);
+  border-inline: 1px dashed rgb(145 174 255 / 0.28);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  color: rgb(145 174 255 / 0.8);
+}
+
+@media (max-width: 1023px) {
+  .drawer {
+    inset: auto 12px 12px 12px;
+    width: auto;
+    max-width: none;
+    max-height: 70svh;
+  }
+
+  .gridVisualizer {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .gridVisualizer {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--spacing-static-3);
+  }
+}
+
+/* ========================================== */
+/* 🛑 TERMINA: TEMPORARY DEBUG PANEL CSS      */
+/* ========================================== */

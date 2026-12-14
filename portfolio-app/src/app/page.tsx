@@ -1,4 +1,5 @@
 import { AboutSection } from "@/components/about";
+import { ContactSection } from "@/components/contact";
 import { HeroSection } from "@/components/hero";
 import { ProcessSection } from "@/components/process";
 import { ServicesSection } from "@/components/services";
@@ -12,6 +13,7 @@ export default function Home() {
       <ServicesSection />
       <AboutSection />
       <ProcessSection />
+      <ContactSection />
     </main>
   );
 }

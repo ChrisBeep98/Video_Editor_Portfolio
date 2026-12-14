@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
@@ -9,7 +9,6 @@ import {
   EASE,
   REVEAL,
   SCRUB,
-  STAGGER,
   prefersReducedMotion,
 } from "@/lib/motion";
 import { PROCESS_CONTENT, type ProcessContent } from "./process-content";
@@ -19,19 +18,13 @@ interface ProcessSectionProps {
   content?: ProcessContent;
 }
 
-interface LenisLike {
-  scrollTo: (
-    target: number,
-    options?: { duration?: number; immediate?: boolean }
-  ) => void;
-}
-
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 /**
- * Section 5 ("Mi Proceso"): Centered vertical-scroll editorial stage connected cleanly to
- * #about through a dark gradient dissolve, featuring centered "MI PROCESO" header at top,
- * 5 vertical scroll-driven phases (01 DISCOVER -> 05 DELIVER), and centered workflow trigger.
+ * Section 5 ("Mi Proceso"): Centered vertical-scroll editorial section connected to #about
+ * via a dark gradient seam (no overlap). The "MI PROCESO" heading travels naturally with the
+ * vertical scroll alongside all 5 centered phases (01 DISCOVER -> 05 DELIVER) over a sticky
+ * 35mm cinema backdrop with viewport-center spotlight focus.
  */
 export function ProcessSection({ content = PROCESS_CONTENT }: ProcessSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -39,134 +32,12 @@ export function ProcessSection({ content = PROCESS_CONTENT }: ProcessSectionProp
   const bgImageRef = useRef<HTMLDivElement | null>(null);
   const bgBreathRef = useRef<HTMLDivElement | null>(null);
   const bgShutterRef = useRef<HTMLDivElement | null>(null);
-  const topHeaderRef = useRef<HTMLDivElement | null>(null);
-  const progressFillRef = useRef<HTMLSpanElement | null>(null);
   const phaseCardRefs = useRef<(HTMLLIElement | null)[]>([]);
-  const activeIndexRef = useRef(0);
 
   const steps = content.steps;
-  const stepCount = steps.length;
-
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isDesktopScrollStage, setIsDesktopScrollStage] = useState(true);
   const [latentActive, setLatentActive] = useState(false);
 
-  const applyVerticalPhaseTransform = useCallback(
-    (continuousStep: number, progress: number) => {
-      const vh = window.innerHeight || 900;
-      const slotPitch = Math.min(245, Math.max(185, vh * 0.25));
-
-      for (let i = 0; i < stepCount; i++) {
-        const card = phaseCardRefs.current[i];
-        if (!card) continue;
-
-        const offset = i - continuousStep;
-        const absOffset = Math.abs(offset);
-        const focus = clamp01(1 - absOffset * 1.15);
-        const yOffset = offset * slotPitch;
-        const scale = 0.84 + focus * 0.16;
-        const opacity = absOffset > 1.35 ? 0 : Math.max(0.16, 1 - absOffset * 0.78);
-
-        card.style.transform = `translate3d(0, calc(-50% + ${yOffset.toFixed(2)}px), 0) scale(${scale.toFixed(4)})`;
-        card.style.opacity = opacity.toFixed(4);
-        card.dataset.focused = focus > 0.58 ? "true" : "false";
-      }
-
-      if (progressFillRef.current) {
-        progressFillRef.current.style.transform = `scaleX(${Math.max(0.08, progress).toFixed(4)})`;
-      }
-    },
-    [stepCount]
-  );
-
-  // Track responsive mode (>= 768px sticky vertical scroll vs mobile stacked)
-  useEffect(() => {
-    const updateMode = () => {
-      const desktopMode = window.innerWidth >= 768 && !prefersReducedMotion();
-      setIsDesktopScrollStage(desktopMode);
-
-      if (!desktopMode) {
-        for (let i = 0; i < stepCount; i++) {
-          const card = phaseCardRefs.current[i];
-          if (!card) continue;
-          card.style.transform = "";
-          card.style.opacity = "";
-          card.dataset.focused = "true";
-        }
-      }
-    };
-
-    updateMode();
-    window.addEventListener("resize", updateMode, { passive: true });
-    return () => window.removeEventListener("resize", updateMode);
-  }, [stepCount]);
-
-  // 1:1 Vertical Scroll Sync across the 5 centered phases on desktop/tablet
-  useEffect(() => {
-    if (!isDesktopScrollStage) return;
-
-    let rafId = 0;
-
-    const syncFromScroll = () => {
-      rafId = 0;
-      const sectionEl = sectionRef.current;
-      if (!sectionEl) return;
-
-      const rect = sectionEl.getBoundingClientRect();
-      const vh = Math.max(1, window.innerHeight);
-      const scrollSpan = Math.max(1, sectionEl.offsetHeight - vh);
-      const scrolled = clamp01(-rect.top / scrollSpan);
-      const continuousStep = scrolled * Math.max(0, stepCount - 1);
-
-      applyVerticalPhaseTransform(continuousStep, scrolled);
-
-      const nearest = Math.round(continuousStep);
-      if (nearest !== activeIndexRef.current) {
-        activeIndexRef.current = nearest;
-        setActiveIndex(nearest);
-      }
-    };
-
-    const scheduleSync = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(syncFromScroll);
-      }
-    };
-
-    syncFromScroll();
-    window.addEventListener("scroll", scheduleSync, { passive: true });
-    window.addEventListener("resize", scheduleSync, { passive: true });
-
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", scheduleSync);
-      window.removeEventListener("resize", scheduleSync);
-    };
-  }, [applyVerticalPhaseTransform, isDesktopScrollStage, stepCount]);
-
-  const jumpToPhase = useCallback(
-    (targetIndex: number) => {
-      const sectionEl = sectionRef.current;
-      if (!sectionEl || !isDesktopScrollStage) return;
-
-      const clamped = Math.max(0, Math.min(stepCount - 1, targetIndex));
-      const vh = Math.max(1, window.innerHeight);
-      const scrollSpan = Math.max(1, sectionEl.offsetHeight - vh);
-      const sectionDocTop = window.scrollY + sectionEl.getBoundingClientRect().top;
-      const targetProgress = stepCount > 1 ? clamped / (stepCount - 1) : 0;
-      const targetScrollY = Math.round(sectionDocTop + targetProgress * scrollSpan);
-
-      const lenis = (window as unknown as { lenis?: LenisLike }).lenis;
-      if (lenis) {
-        lenis.scrollTo(targetScrollY, { duration: 0.9 });
-      } else {
-        window.scrollTo({ top: targetScrollY, behavior: "smooth" });
-      }
-    },
-    [isDesktopScrollStage, stepCount]
-  );
-
-  // Viewport observer for latent breathing canvas
+  // Viewport observer for latent ambient drift
   useEffect(() => {
     const sectionEl = sectionRef.current;
     if (!sectionEl || !("IntersectionObserver" in window)) return;
@@ -177,14 +48,59 @@ export function ProcessSection({ content = PROCESS_CONTENT }: ProcessSectionProp
           setLatentActive(entry.isIntersecting);
         }
       },
-      { threshold: 0.08 }
+      { threshold: 0.05 }
     );
 
     observer.observe(sectionEl);
     return () => observer.disconnect();
   }, []);
 
-  // Entrance Choreography (Text-Birth & Curtain, 0 plain opacity fades) + Background Parallax
+  // Viewport-center scroll spotlight across the 5 vertical phases (0 pins on items)
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+
+    let rafId = 0;
+
+    const updateSpotlight = () => {
+      rafId = 0;
+      const vh = window.innerHeight || 900;
+      const focusY = vh * 0.52;
+      const falloff = Math.max(240, vh * 0.48);
+
+      for (let i = 0; i < steps.length; i++) {
+        const card = phaseCardRefs.current[i];
+        if (!card) continue;
+
+        const rect = card.getBoundingClientRect();
+        const centerY = rect.top + rect.height * 0.5;
+        const dist = Math.abs(centerY - focusY);
+        const focus = clamp01(1 - dist / falloff);
+        const scale = 0.88 + focus * 0.12;
+        const opacity = 0.24 + focus * 0.76;
+
+        card.style.transform = `scale(${scale.toFixed(4)})`;
+        card.style.opacity = opacity.toFixed(4);
+      }
+    };
+
+    const scheduleSpotlight = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateSpotlight);
+      }
+    };
+
+    updateSpotlight();
+    window.addEventListener("scroll", scheduleSpotlight, { passive: true });
+    window.addEventListener("resize", scheduleSpotlight, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleSpotlight);
+      window.removeEventListener("resize", scheduleSpotlight);
+    };
+  }, [steps.length]);
+
+  // Entrance Choreography (Text-Birth & Curtain) + Slow Background Parallax
   useEffect(() => {
     const sectionEl = sectionRef.current;
     if (!sectionEl) return;
@@ -200,9 +116,8 @@ export function ProcessSection({ content = PROCESS_CONTENT }: ProcessSectionProp
       const bgWrap = bgLayerRef.current;
       const bgImg = bgImageRef.current;
       const bgShutter = bgShutterRef.current;
-
-      const titleTargets = gsap.utils.toArray<HTMLElement>("[data-process-headline]");
-      const navTarget = sectionEl.querySelector<HTMLElement>("[data-process-nav]");
+      const titleEl = sectionEl.querySelector<HTMLElement>("[data-process-headline]");
+      const ruleEl = sectionEl.querySelector<HTMLElement>("[data-process-rule]");
       const ctaTarget = sectionEl.querySelector<HTMLElement>("[data-process-cta]");
 
       const entranceTl = gsap.timeline({
@@ -253,36 +168,34 @@ export function ProcessSection({ content = PROCESS_CONTENT }: ProcessSectionProp
         );
       }
 
-      if (titleTargets.length > 0) {
+      if (titleEl) {
         entranceTl.from(
-          titleTargets,
+          titleEl,
           {
             yPercent: REVEAL.birthPercent,
             duration: DUR.base,
             ease: EASE.dramatic,
-            stagger: STAGGER.base,
             clearProps: "transform",
           },
           0.12
         );
       }
 
-      if (navTarget) {
-        entranceTl.fromTo(
-          navTarget,
-          { clipPath: "inset(0 50% 0 50%)" },
+      if (ruleEl) {
+        entranceTl.from(
+          ruleEl,
           {
-            clipPath: "inset(0 0% 0 0%)",
+            scaleY: 0,
             duration: DUR.fast,
             ease: EASE.dramatic,
-            clearProps: "clipPath",
+            clearProps: "transform",
           },
           0.26
         );
       }
 
       if (ctaTarget) {
-        entranceTl.fromTo(
+        gsap.fromTo(
           ctaTarget,
           { clipPath: "inset(0 100% 0 0)", x: -12 },
           {
@@ -291,8 +204,12 @@ export function ProcessSection({ content = PROCESS_CONTENT }: ProcessSectionProp
             duration: DUR.fast,
             ease: EASE.dramatic,
             clearProps: "clipPath,transform",
-          },
-          0.32
+            scrollTrigger: {
+              trigger: ctaTarget,
+              start: "top 92%",
+              once: true,
+            },
+          }
         );
       }
 
@@ -302,9 +219,9 @@ export function ProcessSection({ content = PROCESS_CONTENT }: ProcessSectionProp
           if (bgImg) {
             gsap.fromTo(
               bgImg,
-              { yPercent: 7 },
+              { yPercent: 8 },
               {
-                yPercent: -7,
+                yPercent: -8,
                 ease: EASE.none,
                 scrollTrigger: {
                   trigger: sectionEl,
@@ -363,9 +280,9 @@ export function ProcessSection({ content = PROCESS_CONTENT }: ProcessSectionProp
       {/* Smooth Dark Gradient Dissolve connecting #about -> #process (no overlap) */}
       <div className={styles.topSeamGradient} aria-hidden="true" />
 
-      <div className={styles.stickyStage}>
-        {/* Layer 0: Full-Bleed 35mm Cinema BTS Photography */}
-        <div ref={bgLayerRef} className={styles.bgLayer} aria-hidden="true">
+      {/* Sticky 100svh Cinema Backdrop */}
+      <div className={styles.stickyBackdrop} aria-hidden="true">
+        <div ref={bgLayerRef} className={styles.bgLayer}>
           <div ref={bgImageRef} className={styles.bgBleedFrame}>
             <div ref={bgBreathRef} className={styles.bgBreathFrame}>
               <Image
@@ -380,9 +297,11 @@ export function ProcessSection({ content = PROCESS_CONTENT }: ProcessSectionProp
           <div ref={bgShutterRef} className={styles.bgShutterVeil} />
           <div className={styles.bgScrim} />
         </div>
+      </div>
 
-        {/* Top Centered Title + Phase Index Navigation */}
-        <header ref={topHeaderRef} className={styles.topHeader}>
+      {/* Centered Vertical Scroll Content (MI PROCESO -> 01..05 -> CTA) */}
+      <div className={styles.scrollTrack}>
+        <header className={styles.titleBlock}>
           <span className={styles.birthMask}>
             <h2
               id="process-heading"
@@ -392,57 +311,33 @@ export function ProcessSection({ content = PROCESS_CONTENT }: ProcessSectionProp
               {content.headlineLines.join(" ")}
             </h2>
           </span>
-
-          <nav
-            className={styles.stepNav}
-            aria-label="Fases del proceso"
-            data-process-nav
-          >
-            {steps.map((step, index) => (
-              <button
-                key={step.index}
-                type="button"
-                className={styles.stepNavBtn}
-                data-active={activeIndex === index ? "true" : "false"}
-                aria-current={activeIndex === index ? "step" : undefined}
-                aria-label={`Ir a ${step.index} ${step.title}`}
-                onClick={() => jumpToPhase(index)}
-              >
-                {step.index}
-              </button>
-            ))}
-          </nav>
+          <span
+            className={styles.titleRule}
+            data-process-rule
+            aria-hidden="true"
+          />
         </header>
 
-        {/* Center Stage: Vertical Scroll Drum across the 5 Phases */}
-        <div className={styles.phaseViewport}>
-          <ol className={styles.phaseList}>
-            {steps.map((step, index) => (
-              <li
-                key={step.index}
-                ref={(el) => {
-                  phaseCardRefs.current[index] = el;
-                }}
-                className={styles.phaseCard}
-                data-focused={index === activeIndex ? "true" : "false"}
-              >
-                <span className={styles.phaseIndex}>{step.index}</span>
-                <h3 className={styles.phaseTitle}>{step.title}</h3>
-                <div className={styles.phaseCopyGroup}>
-                  <p className={styles.phaseDetails}>{step.details}</p>
-                  <p className={styles.phaseClosing}>{step.closing}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <ol className={styles.phasesTrack}>
+          {steps.map((step, index) => (
+            <li
+              key={step.index}
+              ref={(el) => {
+                phaseCardRefs.current[index] = el;
+              }}
+              className={styles.phaseCard}
+            >
+              <span className={styles.phaseIndex}>{step.index}</span>
+              <h3 className={styles.phaseTitle}>{step.title}</h3>
+              <div className={styles.phaseCopyGroup}>
+                <p className={styles.phaseDetails}>{step.details}</p>
+                <p className={styles.phaseClosing}>{step.closing}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
 
-        {/* Bottom Centered Progress + Workflow CTA */}
-        <footer className={styles.bottomFooter}>
-          <div className={styles.progressTrack} aria-hidden="true">
-            <span ref={progressFillRef} className={styles.progressFill} />
-          </div>
-
+        <footer className={styles.footerBlock}>
           <span className={styles.curtainMask}>
             <a
               href={content.ctaHref}

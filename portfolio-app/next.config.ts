@@ -6,6 +6,7 @@ const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: projectRoot,
+  allowedDevOrigins: ["192.168.18.221", "192.168.*.*", "10.*.*.*", "127.0.0.1"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
