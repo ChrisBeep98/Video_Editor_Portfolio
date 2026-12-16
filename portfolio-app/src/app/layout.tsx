@@ -33,7 +33,7 @@ const sixCaps = Six_Caps({
 
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
+  weight: ["300", "400", "500", "600"],
   variable: "--font-clean",
   display: "swap",
   fallback: ["system-ui", "sans-serif"],
@@ -52,7 +52,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         className={`${harmera.variable} ${jost.variable} ${sixCaps.variable} ${inter.variable}`}
         style={
           {
-            "--noise-texture-url": `url("${withBasePath("/media/Textures/NOise_TExture.png")}")`,
+            "--noise-texture-url": `url("${withBasePath("/media/Textures/NOise_TExture.webp")}")`,
           } as CSSProperties
         }
       >

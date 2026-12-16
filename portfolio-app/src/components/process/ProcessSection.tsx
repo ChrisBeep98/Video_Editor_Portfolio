@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
@@ -107,6 +113,50 @@ function SoundStemGlyph({ trackId }: { trackId: ProcessSoundTrackId }) {
   );
 }
 
+const DEFAULT_DENSITY_NODES = [
+  { x: 3.5, y: 55 },
+  { x: 19, y: 63.5 },
+  { x: 37, y: 49.5 },
+  { x: 60, y: 15.5 },
+  { x: 80.5, y: 54 },
+  { x: 96.5, y: 55 },
+] as const;
+
+function buildDensitySplinePath(
+  points: readonly { x: number; y: number }[]
+): string {
+  const pts = points.map((p) => ({
+    x: (p.x / 100) * 320,
+    y: (p.y / 100) * 96,
+  }));
+  if (pts.length < 2) return "";
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+
+function renderHighlightedCopy(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, idx) =>
+    part.startsWith("**") && part.endsWith("**") ? (
+      <strong key={idx} className={styles.stepDescStrong}>
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      part
+    )
+  );
+}
+
 /**
  * Section 5 ("Mi Proceso"): 7-card editorial UI showcase ("Importar · Sound Design · Editar · Perfeccionar · Color · Motion · Delivery")
  * featuring pure interactive UI widgets backed by AWWWARDS-RUBRIC choreography.
@@ -116,8 +166,12 @@ export function ProcessSection({
   theme = "light",
 }: ProcessSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
   const phaseDotRef = useRef<HTMLSpanElement | null>(null);
   const breathTweenRef = useRef<gsap.core.Tween | null>(null);
+  const colorVideoRef = useRef<HTMLVideoElement | null>(null);
   const deliveryVideoRef = useRef<HTMLVideoElement | null>(null);
 
   const [latentActive, setLatentActive] = useState(false);
@@ -133,16 +187,20 @@ export function ProcessSection({
     )
   );
   const [colorSplit, setColorSplit] = useState(46);
-  const [colorPlaying, setColorPlaying] = useState(false);
-  const [colorScopeMode, setColorScopeMode] = useState<"RGB" | "LUMA">("RGB");
-  const [colorLookId, setColorLookId] = useState<
-    "original" | "frio" | "calido" | "teal" | "nocturno"
-  >("calido");
-  const [colorExposure, setColorExposure] = useState(30);
-  const [colorContrast, setColorContrast] = useState(18);
-  const [colorTemp, setColorTemp] = useState(650);
-  const [colorSaturation, setColorSaturation] = useState(12);
-  const [activeWheel, setActiveWheel] = useState<"sombras" | "medios" | "luces">("medios");
+  const [colorPlaying, setColorPlaying] = useState(true);
+  const [colorScrubPct, setColorScrubPct] = useState(36);
+  const [colorExported, setColorExported] = useState(false);
+  const [colorPrimariesOn, setColorPrimariesOn] = useState(true);
+  const [colorPrimariesVal, setColorPrimariesVal] = useState(91);
+  const [colorSpectrumOn, setColorSpectrumOn] = useState(true);
+  const [colorSpectrumTab, setColorSpectrumTab] = useState<0 | 1 | 2>(0);
+  const [colorSpatialPos, setColorSpatialPos] = useState({ x: 84, y: 34 });
+  const [colorSpectralPos, setColorSpectralPos] = useState({ x: 46.5, y: 49.5 });
+  const [colorDensityOn, setColorDensityOn] = useState(true);
+  const [colorDensityTab, setColorDensityTab] = useState<0 | 1 | 2>(0);
+  const [colorDensityNodes, setColorDensityNodes] = useState<
+    { x: number; y: number }[]
+  >(() => DEFAULT_DENSITY_NODES.map((p) => ({ ...p })));
   const [motionPlaying, setMotionPlaying] = useState(false);
   const [motionEasing, setMotionEasing] = useState<"Ease" | "Cubic" | "Expo">("Ease");
   const [visibleMotionLayers, setVisibleMotionLayers] = useState<Record<string, boolean>>({
@@ -170,17 +228,20 @@ export function ProcessSection({
           setLatentActive(entry.isIntersecting);
         }
       },
-      { threshold: 0.05, rootMargin: "200px 0px" }
+      { threshold: 0.01, rootMargin: "200px 0px" }
     );
 
     observer.observe(sectionEl);
     return () => observer.disconnect();
   }, []);
 
-  // GSAP Entrance Choreography (Text-Birth + Layered Curtain Cards + Parallax Depth, 0 pins)
+  // GSAP Entrance + Pinned Horizontal Reel Choreography (>= 768px)
   useEffect(() => {
     const sectionEl = sectionRef.current;
-    if (!sectionEl) return;
+    const stageEl = stageRef.current;
+    const viewportEl = viewportRef.current;
+    const trackEl = trackRef.current;
+    if (!sectionEl || !stageEl || !viewportEl || !trackEl) return;
 
     gsap.registerPlugin(ScrollTrigger);
 
@@ -189,28 +250,13 @@ export function ProcessSection({
     }
 
     const mm = gsap.matchMedia();
+    let refreshRaf = 0;
+    let resizeObserver: ResizeObserver | null = null;
+
     const ctx = gsap.context(() => {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const birthTargets = gsap.utils.toArray<HTMLElement>(
           "[data-process-birth]"
-        );
-        const cardColumns = gsap.utils.toArray<HTMLElement>(
-          "[data-process-card]"
-        );
-        const drawerPanels = gsap.utils.toArray<HTMLElement>(
-          "[data-process-nle-panel]"
-        );
-        const sliderFills = gsap.utils.toArray<HTMLElement>(
-          "[data-process-slider-fill]"
-        );
-        const soundPills = gsap.utils.toArray<HTMLElement>(
-          "[data-sound-pill]"
-        );
-        const topFloat = gsap.utils.toArray<HTMLElement>(
-          "[data-process-float-top]"
-        );
-        const bottomFloat = gsap.utils.toArray<HTMLElement>(
-          "[data-process-float-bottom]"
         );
 
         if (birthTargets.length > 0) {
@@ -228,29 +274,88 @@ export function ProcessSection({
             },
           });
         }
+      });
 
-        if (cardColumns.length > 0) {
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+        const cardColumns = gsap.utils.toArray<HTMLElement>(
+          "[data-process-card]"
+        );
+        const drawerPanels = gsap.utils.toArray<HTMLElement>(
+          "[data-process-nle-panel]"
+        );
+        const sliderFills = gsap.utils.toArray<HTMLElement>(
+          "[data-process-slider-fill]"
+        );
+        const soundPills = gsap.utils.toArray<HTMLElement>(
+          "[data-sound-pill]"
+        );
+
+        const initialCards = cardColumns.slice(0, 1);
+        if (initialCards.length > 0) {
           gsap.fromTo(
-            cardColumns,
+            initialCards,
             {
-              clipPath: "inset(10% 0 0 0 round 26px)",
-              y: REVEAL.md,
-              willChange: "clip-path,transform",
+              y: 24,
+              opacity: 0,
+              willChange: "transform,opacity",
             },
             {
-              clipPath: "inset(0% 0 0 0 round 26px)",
               y: 0,
+              opacity: 1,
               duration: DUR.slow,
               ease: EASE.dramatic,
-              stagger: STAGGER.wave,
-              clearProps: "clipPath,transform,willChange",
+              clearProps: "transform,opacity,willChange",
               scrollTrigger: {
-                trigger: sectionEl.querySelector("[data-process-grid]") ?? sectionEl,
+                trigger: stageEl,
                 start: "top 84%",
                 once: true,
               },
             }
           );
+        }
+
+        const getScrollDistance = () => {
+          const lastCard = trackEl.querySelector<HTMLElement>(
+            "[data-process-last-card]"
+          );
+          if (lastCard) {
+            const lastCardCenter =
+              lastCard.offsetLeft + lastCard.offsetWidth / 2;
+            const viewportCenter = viewportEl.clientWidth / 2;
+            return Math.max(0, lastCardCenter - viewportCenter);
+          }
+          return Math.max(0, trackEl.scrollWidth - viewportEl.clientWidth);
+        };
+
+        const horizontalTween = gsap.to(trackEl, {
+          x: () => -getScrollDistance(),
+          ease: EASE.none,
+          scrollTrigger: {
+            trigger: stageEl,
+            pin: true,
+            anticipatePin: 1,
+            scrub: 0.85,
+            start: "top top",
+            end: () => `+=${Math.max(1, getScrollDistance())}`,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        if (soundPills.length > 0) {
+          gsap.from(soundPills, {
+            y: 16,
+            opacity: 0,
+            duration: DUR.base,
+            ease: EASE.dramatic,
+            stagger: STAGGER.tight,
+            clearProps: "transform,opacity,willChange",
+            scrollTrigger: {
+              trigger: soundPills[0],
+              containerAnimation: horizontalTween,
+              start: "left 92%",
+              once: true,
+            },
+          });
         }
 
         for (const panel of drawerPanels) {
@@ -261,7 +366,8 @@ export function ProcessSection({
             clearProps: "transform,willChange",
             scrollTrigger: {
               trigger: panel,
-              start: "top 86%",
+              containerAnimation: horizontalTween,
+              start: "left 92%",
               once: true,
             },
           });
@@ -276,66 +382,35 @@ export function ProcessSection({
             clearProps: "willChange",
             scrollTrigger: {
               trigger: sliderFills[0],
-              start: "top 90%",
+              containerAnimation: horizontalTween,
+              start: "left 90%",
               once: true,
             },
           });
         }
 
-        if (soundPills.length > 0) {
-          gsap.from(soundPills, {
-            y: 16,
-            opacity: 0,
-            duration: DUR.base,
-            ease: EASE.dramatic,
-            stagger: STAGGER.tight,
-            clearProps: "transform,opacity,willChange",
-            scrollTrigger: {
-              trigger: soundPills[0],
-              start: "top 88%",
-              once: true,
-            },
+        if ("ResizeObserver" in window) {
+          resizeObserver = new ResizeObserver(() => {
+            if (refreshRaf) cancelAnimationFrame(refreshRaf);
+            refreshRaf = requestAnimationFrame(() => {
+              ScrollTrigger.refresh();
+            });
           });
+          resizeObserver.observe(trackEl);
+          resizeObserver.observe(viewportEl);
         }
 
-        // Subtle 2-Speed Scroll Parallax on overlapping Media Ingest dock vs bottom readouts (compositor-only)
-        if (topFloat.length > 0 && bottomFloat.length > 0) {
-          gsap.fromTo(
-            topFloat,
-            { y: 5 },
-            {
-              y: -5,
-              ease: EASE.none,
-              scrollTrigger: {
-                trigger: sectionEl,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 0.45,
-                invalidateOnRefresh: true,
-              },
-            }
-          );
-
-          gsap.fromTo(
-            bottomFloat,
-            { y: -4 },
-            {
-              y: 4,
-              ease: EASE.none,
-              scrollTrigger: {
-                trigger: sectionEl,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 0.45,
-                invalidateOnRefresh: true,
-              },
-            }
-          );
-        }
+        return () => {
+          if (refreshRaf) cancelAnimationFrame(refreshRaf);
+          resizeObserver?.disconnect();
+          resizeObserver = null;
+        };
       });
     }, sectionEl);
 
     return () => {
+      if (refreshRaf) cancelAnimationFrame(refreshRaf);
+      resizeObserver?.disconnect();
       mm.revert();
       ctx.revert();
     };
@@ -374,6 +449,18 @@ export function ProcessSection({
     }
   }, [latentActive]);
 
+  // Smart Shutdown for Card 05 Color video preview
+  useEffect(() => {
+    const videoEl = colorVideoRef.current;
+    if (!videoEl) return;
+
+    if (latentActive && colorPlaying && !prefersReducedMotion()) {
+      void videoEl.play().catch(() => {});
+    } else {
+      videoEl.pause();
+    }
+  }, [latentActive, colorPlaying]);
+
   // Smart Shutdown for Card 06 background video preview
   useEffect(() => {
     const videoEl = deliveryVideoRef.current;
@@ -411,10 +498,43 @@ export function ProcessSection({
     styles.soundBarP3,
   ] as const;
 
-  const activeColorLook =
-    content.colorSuite.looks.find((l) => l.id === colorLookId) ??
-    content.colorSuite.looks[2];
-  const gradedFilter = `${activeColorLook.filter} brightness(${(1 + colorExposure / 260).toFixed(2)}) contrast(${(1 + colorContrast / 110).toFixed(2)}) saturate(${(1 + colorSaturation / 70).toFixed(2)})`;
+  const primariesDelta = colorPrimariesOn ? (colorPrimariesVal - 91) / 140 : 0;
+  const satDelta = colorSpectrumOn
+    ? (colorSpatialPos.x - 84) / 220 + (colorSpectralPos.x - 46.5) / 220
+    : -0.06;
+  const hueShift = colorSpectrumOn
+    ? ((colorSpectralPos.y - 49.5) * 0.35).toFixed(1)
+    : "0";
+  const densityContrast = colorDensityOn
+    ? 1.12 + (15.5 - colorDensityNodes[3].y) / 180
+    : 0.96;
+  const colorPreviewFilter = `brightness(${(1 + primariesDelta).toFixed(2)}) contrast(${densityContrast.toFixed(2)}) saturate(${Math.max(0.5, 1.26 + satDelta).toFixed(2)}) hue-rotate(${hueShift}deg)`;
+  const densitySplinePath = buildDensitySplinePath(colorDensityNodes);
+
+  const handlePadPointer = (
+    e: ReactPointerEvent<HTMLDivElement>,
+    setter: (next: { x: number; y: number }) => void
+  ) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const x = Math.min(92, Math.max(8, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.min(88, Math.max(12, ((e.clientY - rect.top) / rect.height) * 100));
+    setter({ x, y });
+  };
+
+  const handleDensityNodePointer = (
+    index: number,
+    e: ReactPointerEvent<HTMLButtonElement>
+  ) => {
+    const graphEl = e.currentTarget.parentElement;
+    if (!graphEl) return;
+    const rect = graphEl.getBoundingClientRect();
+    if (rect.height <= 0) return;
+    const nextY = Math.min(86, Math.max(10, ((e.clientY - rect.top) / rect.height) * 100));
+    setColorDensityNodes((prev) =>
+      prev.map((node, idx) => (idx === index ? { ...node, y: nextY } : node))
+    );
+  };
 
   const handleSelectDeliveryPreset = (preset: ProcessDeliveryPreset) => {
     setDeliveryPresetId(preset.id);
@@ -494,44 +614,61 @@ export function ProcessSection({
       data-latent-active={latentActive ? "true" : "false"}
       aria-label="Mi proceso de edición de video"
     >
-      <div className={styles.processContainer}>
-        {/* Minimal Editorial Section Header */}
-        <header className={styles.sectionHeader}>
-          <div className={styles.eyebrowRow}>
-            <span
-              ref={phaseDotRef}
-              className={styles.phaseLed}
-              aria-hidden="true"
-            />
-            <span className={styles.birthMask}>
-              <span className={styles.eyebrowText} data-process-birth>
-                {content.eyebrow}
-              </span>
-            </span>
-          </div>
-
-          <div className={styles.headerMainRow}>
-            <h2 className={styles.sectionHeadline}>
-              <span className={styles.birthMask}>
-                <span className={styles.headlineInner} data-process-birth>
-                  {content.headline}
+      {/* Pinned Full-Viewport Horizontal Showcase Stage (>= 768px) / Native Scroll-Snap Carousel (Mobile) */}
+      <div
+        ref={stageRef}
+        className={styles.horizontalStage}
+        data-process-stage
+      >
+        <div ref={viewportRef} className={styles.horizontalViewport}>
+          <div ref={trackRef} className={styles.cardsTrack} data-process-grid>
+            {/* Opening Left Editorial Lockup — scrolls smoothly alongside the 7 process cards */}
+            <header className={styles.introSlide}>
+              <div className={styles.eyebrowRow}>
+                <span
+                  ref={phaseDotRef}
+                  className={styles.phaseLed}
+                  aria-hidden="true"
+                />
+                <span className={styles.birthMask}>
+                  <span className={styles.eyebrowText} data-process-birth>
+                    {content.eyebrow}
+                  </span>
                 </span>
-              </span>
-            </h2>
-            <p className={styles.sectionSubtitle}>
-              <span className={styles.birthMask}>
-                <span className={styles.subtitleInner} data-process-birth>
-                  {content.subtitle}
-                </span>
-              </span>
-            </p>
-          </div>
-        </header>
+              </div>
 
-        {/* 3-Card Asymmetric UI Showcase Grid */}
-        <div className={styles.cardsGrid} data-process-grid>
-          {/* CARD 01 — IMPORTAR (Pitch-Black Minimal Stage + Static Center Pill + 3D Pillowy Perimeter Media Tiles) */}
-          <article className={styles.stepColumn}>
+              <div className={styles.introLockup}>
+                <h2 className={styles.sectionHeadline}>
+                  {content.headline.split("\n").map((line, lineIdx) => (
+                    <span key={`${line}-${lineIdx}`} className={styles.headlineLine}>
+                      <span className={styles.birthMask}>
+                        <span className={styles.headlineInner} data-process-birth>
+                          {line}
+                        </span>
+                      </span>
+                    </span>
+                  ))}
+                </h2>
+
+                <div className={styles.introInlineNote}>
+                  <span className={styles.introNoteRule} aria-hidden="true" />
+                  <p className={styles.sectionSubtitle}>
+                    {content.subtitle.split("\n").map((line, lineIdx) => (
+                      <span key={`${line}-${lineIdx}`} className={styles.subtitleLine}>
+                        <span className={styles.birthMask}>
+                          <span className={styles.subtitleInner} data-process-birth>
+                            {line}
+                          </span>
+                        </span>
+                      </span>
+                    ))}
+                  </p>
+                </div>
+              </div>
+            </header>
+
+            {/* CARD 01 — IMPORTAR (Pitch-Black Minimal Stage + Static Center Pill + 3D Pillowy Perimeter Media Tiles) */}
+            <article className={styles.stepColumn}>
             <div
               className={`${styles.cardFrame} ${styles.cardDark} ${styles.cardImportStage}`}
               data-process-card
@@ -574,7 +711,7 @@ export function ProcessSection({
             {importStep && (
               <div className={styles.stepCopy}>
                 <h3 className={styles.stepTitle}>{importStep.title}</h3>
-                <p className={styles.stepDesc}>{importStep.description}</p>
+                <p className={styles.stepDesc}>{renderHighlightedCopy(importStep.description)}</p>
               </div>
             )}
           </article>
@@ -734,7 +871,7 @@ export function ProcessSection({
             {soundStep && (
               <div className={styles.stepCopy}>
                 <h3 className={styles.stepTitle}>{soundStep.title}</h3>
-                <p className={styles.stepDesc}>{soundStep.description}</p>
+                <p className={styles.stepDesc}>{renderHighlightedCopy(soundStep.description)}</p>
               </div>
             )}
           </article>
@@ -877,7 +1014,7 @@ export function ProcessSection({
             {editStep && (
               <div className={styles.stepCopy}>
                 <h3 className={styles.stepTitle}>{editStep.title}</h3>
-                <p className={styles.stepDesc}>{editStep.description}</p>
+                <p className={styles.stepDesc}>{renderHighlightedCopy(editStep.description)}</p>
               </div>
             )}
           </article>
@@ -1039,43 +1176,184 @@ export function ProcessSection({
             {enhanceStep && (
               <div className={styles.stepCopy}>
                 <h3 className={styles.stepTitle}>{enhanceStep.title}</h3>
-                <p className={styles.stepDesc}>{enhanceStep.description}</p>
+                <p className={styles.stepDesc}>{renderHighlightedCopy(enhanceStep.description)}</p>
               </div>
             )}
           </article>
 
-          {/* CARD 04 — COLOR (Exact match: 4K 24FPS Header + ANTES/DESPUÉS Player | 3 Wheels + RGB Scope + 4 Sliders | 5 Look Presets) */}
+          {/* CARD 05 — COLOR (Exact Grading Suite Match: Toolbar + Cinema Preview + Primaries + Spectrum XY Pads + Density Curve) */}
           <article className={styles.stepColumn}>
-            <div className={`${styles.cardFrame} ${styles.cardDark} ${styles.cardColorSuite}`} data-process-card>
-              {/* Top Spec Pill Row */}
-              <div className={styles.colorTopMetaRow}>
-                <span className={styles.colorSpecPill}>{content.colorSuite.specBadge}</span>
+            <div
+              className={`${styles.cardFrame} ${styles.cardDark} ${styles.cardColorSuite}`}
+              data-process-card
+            >
+              {/* 1. Top Suite Toolbar */}
+              <div className={styles.colorTopBar}>
+                <button
+                  type="button"
+                  className={styles.colorToolIconBtn}
+                  aria-label="Añadir nodo de color"
+                >
+                  <svg viewBox="0 0 16 16" className={styles.colorSvgIcon} aria-hidden="true">
+                    <path
+                      d="M8 3.2 V12.8 M3.2 8 H12.8"
+                      stroke="currentColor"
+                      strokeWidth="1.35"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </button>
+
+                <div className={styles.colorTopIcons}>
+                  {/* Node wheel */}
+                  <button
+                    type="button"
+                    className={styles.colorToolIconBtn}
+                    aria-label="Rueda de color"
+                  >
+                    <svg viewBox="0 0 16 16" className={styles.colorSvgIcon} aria-hidden="true">
+                      <circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" strokeWidth="1.2" />
+                      <path d="M8 8 L8 3 M8 8 L12.3 10.5 M8 8 L3.7 10.5" stroke="currentColor" strokeWidth="1.1" />
+                    </svg>
+                  </button>
+
+                  {/* Active purple scopes pill */}
+                  <button
+                    type="button"
+                    className={styles.colorScopePillActive}
+                    aria-label="Monitor de forma de onda activo"
+                  >
+                    <svg viewBox="0 0 16 16" className={styles.colorSvgIcon} aria-hidden="true">
+                      <path
+                        d="M4.2 4.5 V11.5 M6.7 3.8 V12.2 M9.3 4.8 V11.2 M11.8 4 V12"
+                        stroke="currentColor"
+                        strokeWidth="1.45"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </button>
+
+                  {/* Camera + chevron */}
+                  <button
+                    type="button"
+                    className={styles.colorToolComboBtn}
+                    aria-label="Perfil de cámara"
+                  >
+                    <svg viewBox="0 0 18 14" className={styles.colorSvgIconWide} aria-hidden="true">
+                      <rect x="2" y="3.5" width="10.5" height="8" rx="1.6" fill="none" stroke="currentColor" strokeWidth="1.15" />
+                      <circle cx="7.2" cy="7.5" r="1.8" fill="none" stroke="currentColor" strokeWidth="1.1" />
+                      <path d="M14 5.8 L15.8 7.5 L17.6 5.8" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+                    </svg>
+                  </button>
+
+                  {/* Monitor + chevron */}
+                  <button
+                    type="button"
+                    className={styles.colorToolComboBtn}
+                    aria-label="Salida de monitor"
+                  >
+                    <svg viewBox="0 0 18 14" className={styles.colorSvgIconWide} aria-hidden="true">
+                      <rect x="2" y="2.5" width="10.5" height="7" rx="1.3" fill="none" stroke="currentColor" strokeWidth="1.15" />
+                      <path d="M5.5 11.5 H9 M7.25 9.5 V11.5 M14 5.8 L15.8 7.5 L17.6 5.8" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+                    </svg>
+                  </button>
+
+                  {/* Crop / Reticle */}
+                  <button
+                    type="button"
+                    className={styles.colorToolIconBtn}
+                    aria-label="Encuadre de visor"
+                  >
+                    <svg viewBox="0 0 16 16" className={styles.colorSvgIcon} aria-hidden="true">
+                      <path
+                        d="M3.5 6 V3.8 C3.5 3.6 3.6 3.5 3.8 3.5 H6 M10 3.5 H12.2 C12.4 3.5 12.5 3.6 12.5 3.8 V6 M12.5 10 V12.2 C12.5 12.4 12.4 12.5 12.2 12.5 H10 M6 12.5 H3.8 C3.6 12.5 3.5 12.4 3.5 12.2 V10"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.2"
+                        strokeLinecap="round"
+                      />
+                      <circle cx="8" cy="8" r="1.5" fill="currentColor" />
+                    </svg>
+                  </button>
+
+                  {/* Menu */}
+                  <button
+                    type="button"
+                    className={styles.colorToolIconBtn}
+                    aria-label="Menú de ajustes"
+                  >
+                    <svg viewBox="0 0 16 16" className={styles.colorSvgIcon} aria-hidden="true">
+                      <path
+                        d="M3 4.8 H13 M3 8 H13 M3 11.2 H13"
+                        stroke="currentColor"
+                        strokeWidth="1.25"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </button>
+
+                  {/* Info */}
+                  <button
+                    type="button"
+                    className={styles.colorToolIconBtn}
+                    aria-label="Información del nodo"
+                  >
+                    <svg viewBox="0 0 16 16" className={styles.colorSvgIcon} aria-hidden="true">
+                      <circle cx="8" cy="8" r="5.5" fill="currentColor" fillOpacity="0.88" />
+                      <path d="M8 7.3 V11" stroke="#111017" strokeWidth="1.35" strokeLinecap="round" />
+                      <circle cx="8" cy="5.2" r="0.85" fill="#111017" />
+                    </svg>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className={styles.colorExportBtn}
+                  data-exported={colorExported ? "true" : "false"}
+                  onClick={() => setColorExported((prev) => !prev)}
+                >
+                  <span>{colorExported ? "Exported" : content.colorSuite.exportLabel}</span>
+                  <svg viewBox="0 0 14 14" className={styles.colorExportIcon} aria-hidden="true">
+                    <path
+                      d="M7 2.5 V8.8 M4.4 6.4 L7 9 L9.6 6.4 M3 11.2 H11"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
               </div>
 
-              {/* Player Module: ANTES / DESPUÉS Split + Transport */}
-              <div className={styles.colorPlayerShell}>
-                <div className={styles.colorStage}>
-                  <Image
-                    src={content.colorSuite.previewSrc}
-                    alt={content.colorSuite.previewAlt}
-                    fill
-                    sizes="580px"
-                    className={styles.colorPreviewAfter}
-                    style={{ filter: gradedFilter }}
+              {/* 2. Cinema Preview + Scrubber Bar */}
+              <div className={styles.colorPlayerModule}>
+                <div className={styles.colorPreviewViewport}>
+                  <video
+                    ref={colorVideoRef}
+                    src={content.colorSuite.previewVideoSrc}
+                    poster={content.colorSuite.previewSrc}
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    aria-label={content.colorSuite.previewAlt}
+                    className={styles.colorPreviewVideo}
+                    style={{ filter: colorPreviewFilter }}
+                    onTimeUpdate={(e) => {
+                      const vid = e.currentTarget;
+                      if (vid.duration && Number.isFinite(vid.duration)) {
+                        setColorScrubPct((vid.currentTime / vid.duration) * 100);
+                      }
+                    }}
                   />
 
+                  {/* Flat LOG "ANTES" split overlay — zero frame drift on a single video */}
                   <div
-                    className={styles.colorPreviewBeforeWrap}
-                    style={{ clipPath: `inset(0 ${100 - colorSplit}% 0 0)` }}
-                  >
-                    <Image
-                      src={content.colorSuite.previewSrc}
-                      alt=""
-                      fill
-                      sizes="580px"
-                      className={styles.colorPreviewBefore}
-                    />
-                  </div>
+                    className={styles.colorBeforeOverlay}
+                    style={{ width: `${colorSplit}%` }}
+                    aria-hidden="true"
+                  />
 
                   <span className={styles.colorTagAntes}>ANTES</span>
                   <span className={styles.colorTagDespues}>DESPUÉS</span>
@@ -1099,263 +1377,458 @@ export function ProcessSection({
                   />
                 </div>
 
-                <div className={styles.colorTransportBar}>
+                <div className={styles.colorScrubberRow}>
                   <button
                     type="button"
-                    className={styles.motionPlayBtn}
-                    aria-label={colorPlaying ? "Pausar colorimetría" : "Reproducir colorimetría"}
+                    className={styles.colorPlayBtn}
                     onClick={() => setColorPlaying((prev) => !prev)}
+                    aria-label={colorPlaying ? "Pausar vista previa" : "Reproducir vista previa"}
                   >
-                    {colorPlaying ? "▶" : "❚❚"}
+                    {colorPlaying ? (
+                      <svg viewBox="0 0 12 12" className={styles.colorPlaySvg} aria-hidden="true">
+                        <rect x="3.2" y="2.6" width="1.9" height="6.8" rx="0.6" fill="currentColor" />
+                        <rect x="6.9" y="2.6" width="1.9" height="6.8" rx="0.6" fill="currentColor" />
+                      </svg>
+                    ) : (
+                      <svg viewBox="0 0 12 12" className={styles.colorPlaySvg} aria-hidden="true">
+                        <path d="M3.6 2.5 L9.4 6 L3.6 9.5 Z" fill="currentColor" />
+                      </svg>
+                    )}
                   </button>
 
-                  <span className={styles.motionTimecode}>
-                    {content.colorSuite.timecode.split(" / ")[0]}{" "}
-                    <span className={styles.motionTimeTotal}>
-                      / {content.colorSuite.timecode.split(" / ")[1]}
-                    </span>
-                  </span>
-
-                  <div className={styles.motionScrubTrack} aria-hidden="true">
-                    <span className={styles.colorScrubFill} />
-                    <span className={styles.colorScrubThumb} />
-                  </div>
-
-                  <div className={styles.motionStepBtns} aria-hidden="true">
-                    <span>|‹</span>
-                    <span>›|</span>
+                  <div className={styles.colorScrubTrack}>
+                    <span
+                      className={styles.colorScrubFill}
+                      style={{ width: `${colorScrubPct}%` }}
+                    />
+                    <span
+                      className={styles.colorScrubThumb}
+                      style={{ left: `${colorScrubPct}%` }}
+                    />
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={colorScrubPct}
+                      aria-label="Línea de tiempo de vista previa de color"
+                      className={styles.colorRangeOverlay}
+                      onChange={(e) => {
+                        const pct = Number(e.currentTarget.value);
+                        setColorScrubPct(pct);
+                        const videoEl = colorVideoRef.current;
+                        if (videoEl && videoEl.duration && Number.isFinite(videoEl.duration)) {
+                          videoEl.currentTime = (pct / 100) * videoEl.duration;
+                        }
+                      }}
+                    />
                   </div>
                 </div>
               </div>
 
-              {/* Middle 2-Column Console (3 Color Wheels + RGB Scope | 4 Sliders) */}
-              <div className={styles.colorConsoleGrid}>
-                {/* Left: 3 Color Wheels + RGB Parade Bar */}
-                <div className={styles.colorWheelsScopeBox}>
-                  <div className={styles.colorWheelsRow}>
-                    {content.colorSuite.wheels.map((wheel) => {
-                      const isFocused = activeWheel === wheel.id;
-                      return (
-                        <button
-                          key={wheel.id}
-                          type="button"
-                          className={styles.colorWheelItem}
-                          data-active={isFocused ? "true" : "false"}
-                          onClick={() => setActiveWheel(wheel.id)}
-                        >
-                          <span className={styles.colorWheelLabel}>{wheel.label}</span>
-                          <span
-                            className={styles.colorWheelRing}
-                            style={{ transform: `rotate(${wheel.hueAngle}deg)` }}
-                          >
-                            <span className={styles.colorWheelInner}>
-                              <span className={styles.colorWheelDot} />
-                            </span>
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className={styles.colorRgbScopeBar}>
-                    <div className={styles.colorParadeBox} aria-hidden="true">
-                      <svg viewBox="0 0 180 42" className={styles.colorParadeSvg} preserveAspectRatio="none">
-                        <defs>
-                          <linearGradient id="cParadeR" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#ff4c4c" stopOpacity="0.96" />
-                            <stop offset="100%" stopColor="#8a1616" stopOpacity="0.2" />
-                          </linearGradient>
-                          <linearGradient id="cParadeG" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#46f572" stopOpacity="0.94" />
-                            <stop offset="100%" stopColor="#147a32" stopOpacity="0.2" />
-                          </linearGradient>
-                          <linearGradient id="cParadeB" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#4685ff" stopOpacity="0.96" />
-                            <stop offset="100%" stopColor="#16308c" stopOpacity="0.2" />
-                          </linearGradient>
-                        </defs>
-                        <g stroke="rgb(255 255 255 / 0.07)" strokeWidth="0.5">
-                          <line x1="60" y1="0" x2="60" y2="42" />
-                          <line x1="120" y1="0" x2="120" y2="42" />
-                          <line x1="0" y1="21" x2="180" y2="21" />
-                        </g>
+              {/* 3. Primaries Module */}
+              <div
+                className={`${styles.colorModuleCard} ${styles.colorPrimariesModule}`}
+                data-enabled={colorPrimariesOn ? "true" : "false"}
+              >
+                <div className={styles.colorModHeader}>
+                  <div className={styles.colorModLeft}>
+                    <button
+                      type="button"
+                      className={styles.colorPowerBtn}
+                      aria-pressed={colorPrimariesOn}
+                      aria-label="Activar o desactivar Primaries"
+                      onClick={() => setColorPrimariesOn((prev) => !prev)}
+                    >
+                      <svg viewBox="0 0 14 14" className={styles.colorModSvg} aria-hidden="true">
                         <path
-                          d="M2 39 L7 26 L12 31 L17 14 L22 26 L27 8 L32 22 L37 12 L42 28 L47 11 L52 24 L58 39 Z"
-                          fill="url(#cParadeR)"
-                        />
-                        <path
-                          d="M62 39 L67 24 L72 15 L77 28 L82 9 L87 22 L92 12 L97 26 L102 8 L107 24 L112 18 L118 39 Z"
-                          fill="url(#cParadeG)"
-                        />
-                        <path
-                          d="M122 39 L127 28 L132 16 L137 26 L142 10 L147 22 L152 13 L157 26 L162 11 L167 25 L172 19 L178 39 Z"
-                          fill="url(#cParadeB)"
+                          d="M4.3 3.4 A4.6 4.6 0 1 0 9.7 3.4 M7 2.1 V6.5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.25"
+                          strokeLinecap="round"
                         />
                       </svg>
-                    </div>
+                    </button>
+                    <span className={styles.colorModTitle}>{content.colorSuite.modules.primaries}</span>
+                    <span className={styles.colorModChevron} aria-hidden="true">⌄</span>
+                  </div>
 
+                  <div className={styles.colorModRight}>
+                    <span className={styles.colorModPct}>
+                      {colorPrimariesOn ? content.colorSuite.defaultPercent : "0%"}
+                    </span>
                     <button
                       type="button"
-                      className={styles.colorScopeModeBtn}
-                      aria-label="Cambiar modo de scope"
-                      onClick={() =>
-                        setColorScopeMode((m) => (m === "RGB" ? "LUMA" : "RGB"))
-                      }
+                      className={styles.colorResetBtn}
+                      aria-label="Restablecer Primaries"
+                      onClick={() => {
+                        setColorPrimariesOn(true);
+                        setColorPrimariesVal(91);
+                      }}
                     >
-                      {colorScopeMode} ⌄
+                      <svg viewBox="0 0 14 14" className={styles.colorModSvg} aria-hidden="true">
+                        <path
+                          d="M3.2 7 A3.8 3.8 0 1 0 4.6 4 M3.1 2.2 V4.6 H5.5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
                     </button>
                   </div>
                 </div>
 
-                {/* Right: 4 Clean Grading Sliders */}
-                <div className={styles.colorSlidersPanel}>
-                  {/* EXPOSICIÓN */}
-                  <div className={styles.colorSliderItem}>
-                    <div className={styles.colorSliderLabelRow}>
-                      <span>EXPOSICIÓN</span>
-                      <span className={styles.colorSliderVal}>
-                        {colorExposure >= 0 ? "+" : ""}
-                        {(colorExposure / 100).toFixed(2)}
-                      </span>
-                    </div>
-                    <div className={styles.colorBarTrack}>
+                <div className={styles.colorPrimariesTrackWrap}>
+                  <div className={styles.colorPrimariesCapsule}>
+                    {[13, 28.5, 44, 59.5, 75].map((tickLeft) => (
                       <span
-                        className={styles.colorBarFillWhite}
-                        style={{ width: `${((colorExposure + 80) / 160) * 100}%` }}
+                        key={tickLeft}
+                        className={styles.colorPrimaryTick}
+                        style={{ left: `${tickLeft}%` }}
+                        aria-hidden="true"
                       />
-                      <span
-                        className={styles.colorBarThumb}
-                        style={{ left: `${((colorExposure + 80) / 160) * 100}%` }}
-                      />
-                      <input
-                        type="range"
-                        min={-80}
-                        max={80}
-                        value={colorExposure}
-                        aria-label="Exposición"
-                        className={styles.colorBarInput}
-                        onChange={(e) => setColorExposure(Number(e.currentTarget.value))}
-                      />
-                    </div>
+                    ))}
+                    <span
+                      className={styles.colorPrimaryDot}
+                      style={{ left: `${colorPrimariesVal}%` }}
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="range"
+                      min={10}
+                      max={92}
+                      value={colorPrimariesVal}
+                      aria-label="Ajuste de Primaries"
+                      className={styles.colorRangeOverlay}
+                      onChange={(e) => setColorPrimariesVal(Number(e.currentTarget.value))}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 4. Spectrum Module (Dual XY Pads) */}
+              <div
+                className={`${styles.colorModuleCard} ${styles.colorSpectrumModule}`}
+                data-enabled={colorSpectrumOn ? "true" : "false"}
+              >
+                <div className={styles.colorModHeader}>
+                  <div className={styles.colorModLeft}>
+                    <button
+                      type="button"
+                      className={styles.colorPowerBtn}
+                      aria-pressed={colorSpectrumOn}
+                      aria-label="Activar o desactivar Spectrum"
+                      onClick={() => setColorSpectrumOn((prev) => !prev)}
+                    >
+                      <svg viewBox="0 0 14 14" className={styles.colorModSvg} aria-hidden="true">
+                        <path
+                          d="M4.3 3.4 A4.6 4.6 0 1 0 9.7 3.4 M7 2.1 V6.5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.25"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </button>
+                    <span className={styles.colorModTitle}>{content.colorSuite.modules.spectrum}</span>
+                    <span className={styles.colorModChevron} aria-hidden="true">⌄</span>
+                    <span className={styles.colorToneBadge} aria-hidden="true">T</span>
                   </div>
 
-                  {/* CONTRASTE */}
-                  <div className={styles.colorSliderItem}>
-                    <div className={styles.colorSliderLabelRow}>
-                      <span>CONTRASTE</span>
-                      <span className={styles.colorSliderVal}>
-                        {colorContrast >= 0 ? `+${colorContrast}` : colorContrast}
-                      </span>
-                    </div>
-                    <div className={styles.colorBarTrack}>
-                      <span
-                        className={styles.colorBarFillWhite}
-                        style={{ width: `${((colorContrast + 40) / 80) * 100}%` }}
-                      />
-                      <span
-                        className={styles.colorBarThumb}
-                        style={{ left: `${((colorContrast + 40) / 80) * 100}%` }}
-                      />
-                      <input
-                        type="range"
-                        min={-40}
-                        max={40}
-                        value={colorContrast}
-                        aria-label="Contraste"
-                        className={styles.colorBarInput}
-                        onChange={(e) => setColorContrast(Number(e.currentTarget.value))}
-                      />
-                    </div>
+                  <div className={styles.colorModRight}>
+                    <span className={styles.colorModPct}>
+                      {colorSpectrumOn ? content.colorSuite.defaultPercent : "0%"}
+                    </span>
+                    <button
+                      type="button"
+                      className={styles.colorResetBtn}
+                      aria-label="Restablecer Spectrum"
+                      onClick={() => {
+                        setColorSpectrumOn(true);
+                        setColorSpatialPos({ x: 84, y: 34 });
+                        setColorSpectralPos({ x: 46.5, y: 49.5 });
+                      }}
+                    >
+                      <svg viewBox="0 0 14 14" className={styles.colorModSvg} aria-hidden="true">
+                        <path
+                          d="M3.2 7 A3.8 3.8 0 1 0 4.6 4 M3.1 2.2 V4.6 H5.5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div className={styles.colorSpectrumBody}>
+                  <div className={styles.colorSideRail}>
+                    <button
+                      type="button"
+                      className={styles.colorSideBtn}
+                      data-active={colorSpectrumTab === 0 ? "true" : "false"}
+                      aria-label="Modo espacial"
+                      onClick={() => setColorSpectrumTab(0)}
+                    >
+                      <svg viewBox="0 0 16 16" className={styles.colorSideSvg} aria-hidden="true">
+                        <circle cx="5" cy="8" r="0.9" fill="currentColor" />
+                        <circle cx="8" cy="8" r="0.9" fill="currentColor" />
+                        <circle cx="11" cy="8" r="0.9" fill="currentColor" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.colorSideBtn}
+                      data-active={colorSpectrumTab === 1 ? "true" : "false"}
+                      aria-label="Modo mezcla cromática"
+                      onClick={() => setColorSpectrumTab(1)}
+                    >
+                      <svg viewBox="0 0 16 16" className={styles.colorSideSvg} aria-hidden="true">
+                        <circle cx="8" cy="5.6" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.1" />
+                        <circle cx="6.2" cy="9.4" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.1" />
+                        <circle cx="9.8" cy="9.4" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.1" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.colorSideBtn}
+                      data-active={colorSpectrumTab === 2 ? "true" : "false"}
+                      aria-label="Modo selector puntual"
+                      onClick={() => setColorSpectrumTab(2)}
+                    >
+                      <svg viewBox="0 0 16 16" className={styles.colorSideSvg} aria-hidden="true">
+                        <circle cx="8" cy="8" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.1" strokeDasharray="3.2 2" />
+                        <circle cx="8" cy="8" r="1.1" fill="currentColor" />
+                      </svg>
+                    </button>
                   </div>
 
-                  {/* TEMPERATURA */}
-                  <div className={styles.colorSliderItem}>
-                    <div className={styles.colorSliderLabelRow}>
-                      <span>TEMPERATURA</span>
-                      <span className={styles.colorSliderVal}>
-                        {colorTemp >= 0 ? `+${colorTemp} K` : `${colorTemp} K`}
-                      </span>
+                  <div className={styles.colorPadsGrid}>
+                    {/* Spatial Volume XY Pad */}
+                    <div className={styles.colorPadColumn}>
+                      <div className={styles.colorPadBorderSpatial}>
+                        <div
+                          className={`${styles.colorPadSurface} ${styles.colorPadSurfaceSpatial}`}
+                          onPointerDown={(e) => {
+                            e.currentTarget.setPointerCapture(e.pointerId);
+                            handlePadPointer(e, setColorSpatialPos);
+                          }}
+                          onPointerMove={(e) => {
+                            if (e.buttons === 1) handlePadPointer(e, setColorSpatialPos);
+                          }}
+                        >
+                          <span className={styles.colorPadCrosshairH} aria-hidden="true" />
+                          <span className={styles.colorPadCrosshairV} aria-hidden="true" />
+                          <span
+                            className={styles.colorPadPuck}
+                            style={{
+                              left: `${colorSpatialPos.x}%`,
+                              top: `${colorSpatialPos.y}%`,
+                            }}
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </div>
+                      <span className={styles.colorPadCaption}>{content.colorSuite.pads.spatial}</span>
                     </div>
-                    <div className={`${styles.colorBarTrack} ${styles.colorTrackTemp}`}>
-                      <span
-                        className={styles.colorBarThumb}
-                        style={{ left: `${((colorTemp + 1000) / 2000) * 100}%` }}
-                      />
-                      <input
-                        type="range"
-                        min={-1000}
-                        max={1000}
-                        step={50}
-                        value={colorTemp}
-                        aria-label="Temperatura"
-                        className={styles.colorBarInput}
-                        onChange={(e) => setColorTemp(Number(e.currentTarget.value))}
-                      />
-                    </div>
-                  </div>
 
-                  {/* SATURACIÓN */}
-                  <div className={styles.colorSliderItem}>
-                    <div className={styles.colorSliderLabelRow}>
-                      <span>SATURACIÓN</span>
-                      <span className={styles.colorSliderVal}>
-                        {colorSaturation >= 0 ? `+${colorSaturation}` : colorSaturation}
-                      </span>
-                    </div>
-                    <div className={`${styles.colorBarTrack} ${styles.colorTrackSat}`}>
-                      <span
-                        className={styles.colorBarThumb}
-                        style={{ left: `${((colorSaturation + 40) / 80) * 100}%` }}
-                      />
-                      <input
-                        type="range"
-                        min={-40}
-                        max={40}
-                        value={colorSaturation}
-                        aria-label="Saturación"
-                        className={styles.colorBarInput}
-                        onChange={(e) => setColorSaturation(Number(e.currentTarget.value))}
-                      />
+                    {/* Spectral Balance XY Pad */}
+                    <div className={styles.colorPadColumn}>
+                      <div className={styles.colorPadBorderSpectral}>
+                        <div
+                          className={`${styles.colorPadSurface} ${styles.colorPadSurfaceSpectral}`}
+                          onPointerDown={(e) => {
+                            e.currentTarget.setPointerCapture(e.pointerId);
+                            handlePadPointer(e, setColorSpectralPos);
+                          }}
+                          onPointerMove={(e) => {
+                            if (e.buttons === 1) handlePadPointer(e, setColorSpectralPos);
+                          }}
+                        >
+                          <span className={styles.colorPadCrosshairH} aria-hidden="true" />
+                          <span className={styles.colorPadCrosshairV} aria-hidden="true" />
+                          <span
+                            className={styles.colorPadPuck}
+                            style={{
+                              left: `${colorSpectralPos.x}%`,
+                              top: `${colorSpectralPos.y}%`,
+                            }}
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </div>
+                      <span className={styles.colorPadCaption}>{content.colorSuite.pads.spectral}</span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Bottom Strip: 5 Graded Look Presets (ORIGINAL | FRÍO | CÁLIDO | TEAL | NOCTURNO) */}
-              <div className={styles.colorPresetsGrid}>
-                {content.colorSuite.looks.map((look) => {
-                  const isActiveLook = colorLookId === look.id;
-                  return (
+              {/* 5. Density Module (Rainbow Spline Curve) */}
+              <div
+                className={`${styles.colorModuleCard} ${styles.colorDensityModule}`}
+                data-enabled={colorDensityOn ? "true" : "false"}
+              >
+                <div className={styles.colorModHeader}>
+                  <div className={styles.colorModLeft}>
                     <button
-                      key={look.id}
                       type="button"
-                      className={styles.colorPresetTileBtn}
-                      data-active={isActiveLook ? "true" : "false"}
-                      aria-label={`Aplicar look ${look.label}`}
-                      onClick={() => setColorLookId(look.id)}
+                      className={styles.colorPowerBtn}
+                      aria-pressed={colorDensityOn}
+                      aria-label="Activar o desactivar Density"
+                      onClick={() => setColorDensityOn((prev) => !prev)}
                     >
-                      <span className={styles.colorPresetFrame}>
-                        <Image
-                          src={content.colorSuite.previewSrc}
-                          alt=""
-                          fill
-                          sizes="110px"
-                          className={styles.colorPresetImg}
-                          style={{ filter: look.filter }}
+                      <svg viewBox="0 0 14 14" className={styles.colorModSvg} aria-hidden="true">
+                        <path
+                          d="M4.3 3.4 A4.6 4.6 0 1 0 9.7 3.4 M7 2.1 V6.5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.25"
+                          strokeLinecap="round"
                         />
-                        <span className={styles.colorPresetSheen} aria-hidden="true" />
-                      </span>
-                      <span className={styles.colorPresetLabel}>{look.label}</span>
+                      </svg>
                     </button>
-                  );
-                })}
+                    <span className={styles.colorModTitle}>{content.colorSuite.modules.density}</span>
+                    <span className={styles.colorModChevron} aria-hidden="true">⌄</span>
+                  </div>
+
+                  <div className={styles.colorModRight}>
+                    <span className={styles.colorModPct}>
+                      {colorDensityOn ? content.colorSuite.defaultPercent : "0%"}
+                    </span>
+                    <button
+                      type="button"
+                      className={styles.colorResetBtn}
+                      aria-label="Restablecer Density"
+                      onClick={() => {
+                        setColorDensityOn(true);
+                        setColorDensityNodes(DEFAULT_DENSITY_NODES.map((p) => ({ ...p })));
+                      }}
+                    >
+                      <svg viewBox="0 0 14 14" className={styles.colorModSvg} aria-hidden="true">
+                        <path
+                          d="M3.2 7 A3.8 3.8 0 1 0 4.6 4 M3.1 2.2 V4.6 H5.5"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div className={styles.colorDensityBody}>
+                  <div className={styles.colorSideRail}>
+                    <button
+                      type="button"
+                      className={styles.colorSideBtn}
+                      data-active={colorDensityTab === 0 ? "true" : "false"}
+                      aria-label="Curva espectral de densidad"
+                      onClick={() => setColorDensityTab(0)}
+                    >
+                      <svg viewBox="0 0 16 16" className={styles.colorSideSvg} aria-hidden="true">
+                        <path d="M3.5 11 A4.5 4.5 0 0 1 12.5 11" fill="none" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" />
+                        <path d="M5.2 11 A2.8 2.8 0 0 1 10.8 11" fill="none" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" />
+                        <path d="M6.9 11 A1.1 1.1 0 0 1 9.1 11" fill="none" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.colorSideBtn}
+                      data-active={colorDensityTab === 1 ? "true" : "false"}
+                      aria-label="Contraste tonal"
+                      onClick={() => setColorDensityTab(1)}
+                    >
+                      <svg viewBox="0 0 16 16" className={styles.colorSideSvg} aria-hidden="true">
+                        <circle cx="8" cy="8" r="4.8" fill="none" stroke="currentColor" strokeWidth="1.1" />
+                        <path d="M8 3.2 A4.8 4.8 0 0 1 8 12.8 Z" fill="currentColor" fillOpacity="0.82" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.colorSideBtn}
+                      data-active={colorDensityTab === 2 ? "true" : "false"}
+                      aria-label="Brillo general"
+                      onClick={() => setColorDensityTab(2)}
+                    >
+                      <svg viewBox="0 0 16 16" className={styles.colorSideSvg} aria-hidden="true">
+                        <circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.15" />
+                        <path
+                          d="M8 2.6 V4 M8 12 V13.4 M2.6 8 H4 M12 8 H13.4 M4.2 4.2 L5.2 5.2 M10.8 10.8 L11.8 11.8 M11.8 4.2 L10.8 5.2 M5.2 10.8 L4.2 11.8"
+                          stroke="currentColor"
+                          strokeWidth="1.1"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div className={styles.colorDensityGraph}>
+                    <svg
+                      viewBox="0 0 320 96"
+                      preserveAspectRatio="none"
+                      className={styles.colorDensitySvg}
+                      aria-hidden="true"
+                    >
+                      <defs>
+                        <linearGradient id="colorDensitySpectrum" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="#ff4d2e" />
+                          <stop offset="22%" stopColor="#ff9a2e" />
+                          <stop offset="38%" stopColor="#94eb42" />
+                          <stop offset="56%" stopColor="#1fe8ae" />
+                          <stop offset="68%" stopColor="#3298ff" />
+                          <stop offset="82%" stopColor="#8147ff" />
+                          <stop offset="100%" stopColor="#ff2e97" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d={densitySplinePath}
+                        fill="none"
+                        stroke="url(#colorDensitySpectrum)"
+                        strokeWidth="4.5"
+                        strokeOpacity="0.28"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                      <path
+                        d={densitySplinePath}
+                        fill="none"
+                        stroke="url(#colorDensitySpectrum)"
+                        strokeWidth="2.1"
+                        strokeLinecap="round"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    </svg>
+
+                    {colorDensityNodes.map((node, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        className={styles.colorDensityNode}
+                        style={{ left: `${node.x}%`, top: `${node.y}%` }}
+                        aria-label={`Punto de densidad ${idx + 1}`}
+                        onPointerDown={(e) => {
+                          e.currentTarget.setPointerCapture(e.pointerId);
+                          handleDensityNodePointer(idx, e);
+                        }}
+                        onPointerMove={(e) => {
+                          if (e.buttons === 1) handleDensityNodePointer(idx, e);
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
 
             {colorStep && (
               <div className={styles.stepCopy}>
                 <h3 className={styles.stepTitle}>{colorStep.title}</h3>
-                <p className={styles.stepDesc}>{colorStep.description}</p>
+                <p className={styles.stepDesc}>{renderHighlightedCopy(colorStep.description)}</p>
               </div>
             )}
           </article>
@@ -1596,13 +2069,13 @@ export function ProcessSection({
             {motionStep && (
               <div className={styles.stepCopy}>
                 <h3 className={styles.stepTitle}>{motionStep.title}</h3>
-                <p className={styles.stepDesc}>{motionStep.description}</p>
+                <p className={styles.stepDesc}>{renderHighlightedCopy(motionStep.description)}</p>
               </div>
             )}
           </article>
 
           {/* CARD 06 — DELIVERY (Unified with Motion UI: 3 Modular #101216 Panels, Indigo-Violet Accents & Tight Studio Rhythm) */}
-          <article className={styles.stepColumn}>
+          <article className={styles.stepColumn} data-process-last-card>
             <div
               className={`${styles.cardFrame} ${styles.cardDark} ${styles.cardDeliveryPad}`}
               data-process-card
@@ -2018,10 +2491,11 @@ export function ProcessSection({
             {deliveryStep && (
               <div className={styles.stepCopy}>
                 <h3 className={styles.stepTitle}>{deliveryStep.title}</h3>
-                <p className={styles.stepDesc}>{deliveryStep.description}</p>
+                <p className={styles.stepDesc}>{renderHighlightedCopy(deliveryStep.description)}</p>
               </div>
             )}
           </article>
+          </div>
         </div>
       </div>
     </section>

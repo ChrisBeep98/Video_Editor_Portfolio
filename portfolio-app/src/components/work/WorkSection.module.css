@@ -100,7 +100,7 @@
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background-image: var(--noise-texture-url, url("/media/Textures/NOise_TExture.png"));
+  background-image: var(--noise-texture-url, url("/media/Textures/NOise_TExture.webp"));
   background-repeat: repeat;
   background-size: 720px auto;
   mix-blend-mode: screen;
@@ -672,115 +672,300 @@
   opacity: 0.45;
 }
 
-/* Cinema Screening Modal */
-.modalBackdrop {
+/* Minimalist Full-Viewport Cinema Screening Overlay (Portaled to document.body) */
+.screeningOverlay {
   position: fixed;
   inset: 0;
-  z-index: 60;
-  background: rgb(6 9 15 / 0.88);
-  backdrop-filter: blur(18px);
+  z-index: 400;
+  width: 100vw;
+  height: 100dvh;
+  min-height: 100svh;
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--color-surface-bg-base) 96%, transparent);
+  backdrop-filter: blur(20px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--spacing-fluid-gutter-sm);
+  overflow: hidden;
+  --ease-awwwards: cubic-bezier(0.22, 1, 0.36, 1);
+  animation: screeningBackdropIn var(--motion-duration-fast) var(--ease-awwwards) both;
 }
 
-.modalDialog {
-  width: min(960px, 100%);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-static-3);
+.screeningOverlay[data-closing="true"] {
+  animation: screeningBackdropOut var(--motion-duration-micro) var(--motion-easing-snap) both;
+  pointer-events: none;
 }
 
-.modalHeader {
+.screeningTopBar {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-static-4);
-  flex-wrap: wrap;
+  gap: var(--spacing-static-3);
+  padding: clamp(14px, 2.2svh, 22px) var(--spacing-fluid-gutter-sm);
+  pointer-events: none;
 }
 
-.modalMeta {
+.screeningIdentity {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-static-3);
-  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+  pointer-events: auto;
 }
 
-.modalIndex {
-  font-family: var(--typography-family-data);
-  font-size: var(--typography-scale-overline-font-size);
-  letter-spacing: var(--typography-scale-overline-letter-spacing);
-  color: var(--color-brand-yellow);
-}
-
-.modalTitle {
-  font-family: var(--typography-family-data);
-  font-size: var(--typography-scale-overline-font-size);
-  letter-spacing: var(--typography-scale-overline-letter-spacing);
-  color: var(--color-text-primary);
-}
-
-.modalBadge {
-  padding: 3px 10px;
+.screeningLiveDot {
+  width: 5px;
+  height: 5px;
   border-radius: var(--shape-radius-pill);
-  border: var(--shape-border-width-hairline) solid rgb(255 255 255 / 0.18);
+  background: var(--color-brand-yellow);
+  flex-shrink: 0;
+  animation: workReticlePulse 2.8s ease-in-out infinite;
+}
+
+.screeningCounter {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   font-family: var(--typography-family-data);
   font-size: var(--typography-scale-timecode-font-size);
   letter-spacing: var(--typography-scale-timecode-letter-spacing);
   color: var(--color-text-muted);
+  flex-shrink: 0;
 }
 
-.modalActions {
+.screeningCounterCurrent {
+  color: var(--color-brand-yellow);
+}
+
+.screeningCounterSlash {
+  opacity: 0.45;
+}
+
+.screeningTitleMask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.screeningTitleText {
+  display: inline-block;
+  font-family: var(--typography-family-data);
+  font-size: var(--typography-scale-overline-font-size);
+  letter-spacing: var(--typography-scale-overline-letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  animation: screeningTextBirth var(--motion-duration-fast) var(--ease-awwwards) both;
+}
+
+.screeningTopActions {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-static-2);
+  gap: 10px;
+  pointer-events: auto;
 }
 
-.modalNavBtn,
-.modalCloseBtn {
-  height: 34px;
-  padding: 0 12px;
-  border-radius: var(--shape-radius-pill);
-  border: var(--shape-border-width-hairline) solid rgb(255 255 255 / 0.22);
-  background: rgb(17 20 27 / 0.88);
-  color: var(--color-text-primary);
+.screeningEscHint {
   font-family: var(--typography-family-data);
   font-size: var(--typography-scale-timecode-font-size);
   letter-spacing: var(--typography-scale-timecode-letter-spacing);
+  color: color-mix(in srgb, var(--color-text-primary) 42%, transparent);
+  user-select: none;
+}
+
+.screeningCloseBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--shape-radius-pill);
+  border: var(--shape-border-width-hairline) solid color-mix(in srgb, var(--color-text-primary) 20%, transparent);
+  background: color-mix(in srgb, var(--color-surface-bg-base) 56%, transparent);
+  color: var(--color-text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-duration-micro) var(--motion-easing-snap),
+    color var(--motion-duration-micro) var(--motion-easing-snap),
+    background-color var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.screeningCloseIcon {
+  transition: transform var(--motion-duration-micro) var(--motion-easing-snap);
+}
+
+.screeningCloseBtn:hover,
+.screeningCloseBtn:focus-visible {
+  border-color: var(--color-brand-yellow);
+  color: var(--color-brand-yellow);
+  background: color-mix(in srgb, var(--color-surface-bg-base) 82%, transparent);
+  outline: none;
+}
+
+.screeningCloseBtn:hover .screeningCloseIcon,
+.screeningCloseBtn:focus-visible .screeningCloseIcon {
+  transform: rotate(90deg);
+}
+
+.screeningMobileNavBtn {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--shape-radius-pill);
+  border: var(--shape-border-width-hairline) solid color-mix(in srgb, var(--color-text-primary) 20%, transparent);
+  background: color-mix(in srgb, var(--color-surface-bg-base) 68%, transparent);
+  color: var(--color-text-primary);
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   transition:
     border-color var(--motion-duration-micro) var(--motion-easing-snap),
     color var(--motion-duration-micro) var(--motion-easing-snap);
 }
 
-.modalNavBtn:hover,
-.modalCloseBtn:hover {
+.screeningMobileNavBtn:hover,
+.screeningMobileNavBtn:focus-visible {
   border-color: var(--color-brand-yellow);
   color: var(--color-brand-yellow);
+  outline: none;
 }
 
-.modalFrame {
-  position: relative;
-  margin-inline: auto;
-  width: min(960px, 100%);
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: var(--shape-radius-xl);
-  background: var(--color-surface-bg-raised);
-  border: var(--shape-border-width-hairline) solid rgb(255 255 255 / 0.14);
-  box-shadow: var(--elevation-5);
+.screeningEdgeNav {
+  position: fixed;
+  top: 50%;
+  z-index: 10;
+  width: 44px;
+  height: 44px;
+  transform: translate3d(0, -50%, 0);
+  border-radius: var(--shape-radius-pill);
+  border: var(--shape-border-width-hairline) solid color-mix(in srgb, var(--color-text-primary) 16%, transparent);
+  background: color-mix(in srgb, var(--color-surface-bg-base) 52%, transparent);
+  color: color-mix(in srgb, var(--color-text-primary) 76%, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
   transition:
-    width 500ms var(--ease-awwwards),
-    aspect-ratio 500ms var(--ease-awwwards);
+    transform var(--motion-duration-micro) var(--motion-easing-snap),
+    border-color var(--motion-duration-micro) var(--motion-easing-snap),
+    color var(--motion-duration-micro) var(--motion-easing-snap);
 }
 
-.modalVideo,
-.modalImage {
+.screeningEdgePrev {
+  left: clamp(12px, 2vw, 28px);
+}
+
+.screeningEdgeNext {
+  right: clamp(12px, 2vw, 28px);
+}
+
+.screeningEdgePrev:hover,
+.screeningEdgePrev:focus-visible {
+  transform: translate3d(-3px, -50%, 0);
+  border-color: var(--color-brand-yellow);
+  color: var(--color-brand-yellow);
+  outline: none;
+}
+
+.screeningEdgeNext:hover,
+.screeningEdgeNext:focus-visible {
+  transform: translate3d(3px, -50%, 0);
+  border-color: var(--color-brand-yellow);
+  color: var(--color-brand-yellow);
+  outline: none;
+}
+
+.screeningStage {
+  position: relative;
+  z-index: 2;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.screeningFrame {
+  pointer-events: auto;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--shape-radius-md);
+  background: var(--color-surface-bg-base);
+  box-shadow: var(--elevation-5);
+  animation: screeningCurtainIn var(--motion-duration-base) var(--ease-awwwards) both;
+}
+
+.screeningVideo,
+.screeningImage {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
+  background: var(--color-surface-bg-base);
+}
+
+.screeningProgressTrack {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  z-index: 12;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--color-text-primary) 10%, transparent);
+}
+
+.screeningProgressFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-brand-yellow);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+@keyframes screeningBackdropIn {
+  from {
+    clip-path: inset(6% 0 6% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes screeningBackdropOut {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(6% 0 6% 0);
+  }
+}
+
+@keyframes screeningCurtainIn {
+  from {
+    clip-path: inset(5% 0 5% 0);
+    transform: scale(1.03);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+  }
+}
+
+@keyframes screeningTextBirth {
+  from {
+    transform: translate3d(0, 115%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 @keyframes workAmbientBreath {
@@ -831,9 +1016,39 @@
     background: var(--color-surface-bg-base);
   }
 
-  .modalBackdrop {
+  .screeningOverlay {
     backdrop-filter: none;
-    background: color-mix(in srgb, var(--color-surface-bg-base) 96%, transparent);
+    background: var(--color-surface-bg-base);
+  }
+
+  .screeningEdgeNav,
+  .screeningEscHint {
+    display: none;
+  }
+
+  .screeningMobileNavBtn {
+    display: inline-flex;
+  }
+
+  .screeningTopBar {
+    padding: max(12px, env(safe-area-inset-top)) 14px 18px;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-surface-bg-base) 78%, transparent) 0%,
+      transparent 100%
+    );
+  }
+
+  .screeningStage {
+    width: 100vw;
+    height: 100dvh;
+  }
+
+  .screeningFrame {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .viewfinderControlsDock {
@@ -1205,7 +1420,19 @@
   .wheelRotor[data-transition-mode="smooth"],
   .wheelTitleButton,
   .pagerBtn,
-  .modalFrame {
+  .screeningCloseBtn,
+  .screeningCloseIcon,
+  .screeningMobileNavBtn,
+  .screeningEdgeNav {
     transition: none;
+  }
+
+  .screeningOverlay,
+  .screeningFrame,
+  .screeningTitleText,
+  .screeningLiveDot {
+    animation: none;
+    clip-path: none;
+    transform: none;
   }
 }

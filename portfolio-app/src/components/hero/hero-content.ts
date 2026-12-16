@@ -69,7 +69,7 @@ export const HERO_CONTENT: HeroContent = {
   introCard: {
     title: "Hola, soy Christian",
     subtitle: "Editor & Colorista",
-    thumbSrc: withBasePath("/media/hero-reel.gif"),
+    thumbSrc: withBasePath("/media/hero-reel.webp"),
   },
   supportingSegments: [
     { text: "Edición cinematográfica", highlight: true },
@@ -91,9 +91,9 @@ export const HERO_CONTENT: HeroContent = {
     ],
   },
   media: {
-    src: withBasePath("/media/hero-cinema-still.jpg"),
+    src: withBasePath("/media/hero-cinema-still.webp"),
     alt: "Fotograma cinematográfico en 35mm con iluminación ámbar direccional y sombras azul profundo",
-    poster: withBasePath("/media/hero-cinema-still.jpg"),
+    poster: withBasePath("/media/hero-cinema-still.webp"),
     type: "image",
   },
 };

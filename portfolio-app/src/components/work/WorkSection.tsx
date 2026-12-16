@@ -18,6 +18,7 @@ import {
   prefersReducedMotion,
 } from "@/lib/motion";
 import { WORK_CONTENT, type WorkSectionContent } from "./work-content";
+import { WorkScreeningOverlay } from "./WorkScreeningOverlay";
 import styles from "./WorkSection.module.css";
 
 interface WorkSectionProps {
@@ -29,6 +30,8 @@ interface LenisLike {
     target: number,
     options?: { duration?: number; immediate?: boolean }
   ) => void;
+  stop?: () => void;
+  start?: () => void;
 }
 
 const STEP_DEG = 24; // 15 slots (3 cycles of 5) * 24deg = 360deg closed wheel
@@ -70,6 +73,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [modalInitialTime, setModalInitialTime] = useState(0);
   const [muted, setMuted] = useState(true);
   const [latentActive, setLatentActive] = useState(false);
   const [wheelRadius, setWheelRadius] = useState(780);
@@ -333,6 +337,30 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
     [selectProject]
   );
 
+  const openScreening = useCallback((targetIndex?: number) => {
+    const idx =
+      typeof targetIndex === "number" ? targetIndex : activeIndexRef.current;
+    const inlineTime = videoRefs.current[idx]?.currentTime ?? 0;
+    setModalInitialTime(inlineTime > 0.2 ? inlineTime : 0);
+    if (idx !== activeIndexRef.current) {
+      activeIndexRef.current = idx;
+      setActiveIndex(idx);
+    }
+    setModalOpen(true);
+  }, []);
+
+  const stepModalProject = useCallback(
+    (delta: number) => {
+      setModalInitialTime(0);
+      setActiveIndex((prev) => {
+        const next = ((prev + delta) % projectCount + projectCount) % projectCount;
+        activeIndexRef.current = next;
+        return next;
+      });
+    },
+    [projectCount]
+  );
+
   // Reveal flag as soon as user starts scrolling past Hero
   useEffect(() => {
     const checkReveal = () => {
@@ -376,9 +404,11 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
     });
   }, [activeIndex, isMobileLayout, latentActive, modalOpen, muted, revealed]);
 
-  // Low-res canvas mirror: desktop/tablet only (Hardware Symphony: disabled on mobile)
+  // Low-res canvas mirror: desktop/tablet only (Hardware Symphony: disabled on mobile & during screening)
   useEffect(() => {
-    if (!latentActive || isMobileLayout || prefersReducedMotion()) return;
+    if (!latentActive || isMobileLayout || modalOpen || prefersReducedMotion()) {
+      return;
+    }
     const canvas = ambientCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -400,7 +430,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
 
     rafId = window.requestAnimationFrame(drawAmbient);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isMobileLayout, latentActive]);
+  }, [isMobileLayout, latentActive, modalOpen]);
 
   // GSAP ScrollTrigger: 2-speed parallax ONLY on desktop/tablet (>= 768px)
   useEffect(() => {
@@ -462,23 +492,6 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
     };
   }, []);
 
-  useEffect(() => {
-    if (!modalOpen) return;
-
-    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setModalOpen(false);
-      } else if (event.key === "ArrowRight") {
-        stepProject(1);
-      } else if (event.key === "ArrowLeft") {
-        stepProject(-1);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [modalOpen, stepProject]);
-
   const handleSectionKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (modalOpen) return;
     if (event.key === "ArrowRight") {
@@ -501,9 +514,6 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
       });
     }
   };
-
-  const activeFormatLabel =
-    activeAspectRatio >= 1 ? "DESKTOP · 16:9" : "MOBILE · 9:16";
 
   const renderFrameDock = (targetIndex?: number) => (
     <div className={styles.viewfinderControlsDock}>
@@ -551,12 +561,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
       <button
         type="button"
         className={styles.frameIconBtn}
-        onClick={() => {
-          if (typeof targetIndex === "number") {
-            setActiveIndex(targetIndex);
-          }
-          setModalOpen(true);
-        }}
+        onClick={() => openScreening(targetIndex)}
         aria-label="Expandir video"
         title="Expandir video"
       >
@@ -678,7 +683,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
                     <button
                       type="button"
                       className={styles.viewfinderClickSurface}
-                      onClick={() => setModalOpen(true)}
+                      onClick={() => openScreening()}
                       aria-label={`Expandir video: ${activeProject.discipline} (${activeProject.index})`}
                     >
                       <div className={styles.viewfinderMediaTrack}>
@@ -709,6 +714,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
                                   }}
                                   src={project.media.videoSrc}
                                   poster={project.media.poster ?? project.media.src}
+                                  crossOrigin="anonymous"
                                   muted={muted}
                                   loop
                                   playsInline
@@ -840,7 +846,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
                 <div className={styles.bottomCenterGroup}>
                   <div className={styles.maskClip}>
                     <span className={styles.bottomSecondary} data-work-birth>
-                      {activeFormatLabel}
+                      {activeProject.category}
                     </span>
                   </div>
                   <span className={styles.wheelProgressTrack} aria-hidden="true">
@@ -955,10 +961,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
                               <button
                                 type="button"
                                 className={styles.viewfinderClickSurface}
-                                onClick={() => {
-                                  setActiveIndex(index);
-                                  setModalOpen(true);
-                                }}
+                                onClick={() => openScreening(index)}
                                 aria-label={`Expandir video: ${project.title}`}
                               >
                                 {project.media.type === "video" &&
@@ -971,6 +974,7 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
                                     poster={
                                       project.media.poster ?? project.media.src
                                     }
+                                    crossOrigin="anonymous"
                                     muted={muted}
                                     loop
                                     playsInline
@@ -1071,90 +1075,16 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
         </div>
       )}
 
-      {/* Cinema Screening Modal */}
-      {modalOpen && (
-        <div
-          className={styles.modalBackdrop}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Vista previa: ${activeProject.discipline}`}
-          onClick={() => setModalOpen(false)}
-        >
-          <div
-            className={styles.modalDialog}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className={styles.modalHeader}>
-              <div className={styles.modalMeta}>
-                <span className={styles.modalIndex}>{activeProject.index}</span>
-                <span className={styles.modalTitle}>
-                  {activeProject.discipline}
-                </span>
-                <span className={styles.modalBadge}>{activeFormatLabel}</span>
-              </div>
-
-              <div className={styles.modalActions}>
-                <button
-                  type="button"
-                  className={styles.modalNavBtn}
-                  onClick={() => stepProject(-1)}
-                  aria-label="Cuadro anterior"
-                >
-                  ←
-                </button>
-                <button
-                  type="button"
-                  className={styles.modalNavBtn}
-                  onClick={() => stepProject(1)}
-                  aria-label="Siguiente cuadro"
-                >
-                  →
-                </button>
-                <button
-                  type="button"
-                  className={styles.modalCloseBtn}
-                  onClick={() => setModalOpen(false)}
-                >
-                  {content.modalCloseLabel}
-                </button>
-              </div>
-            </div>
-
-            <div
-              className={styles.modalFrame}
-              style={{
-                aspectRatio: `${activeAspectRatio}`,
-                maxHeight: "76svh",
-                width:
-                  activeAspectRatio >= 1
-                    ? "min(960px, 100%)"
-                    : `min(90vw, calc(76svh * ${activeAspectRatio.toFixed(4)}))`,
-              }}
-            >
-              {activeProject.media.type === "video" &&
-              activeProject.media.videoSrc ? (
-                <video
-                  src={activeProject.media.videoSrc}
-                  poster={activeProject.media.poster ?? activeProject.media.src}
-                  controls
-                  autoPlay
-                  loop
-                  playsInline
-                  className={styles.modalVideo}
-                />
-              ) : (
-                <Image
-                  src={activeProject.media.src}
-                  alt={activeProject.media.alt}
-                  fill
-                  sizes="(max-width: 960px) 94vw, 960px"
-                  className={styles.modalImage}
-                />
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Minimalist Full-Viewport Cinema Screening Overlay (Portaled above header) */}
+      <WorkScreeningOverlay
+        open={modalOpen}
+        projects={projects}
+        activeIndex={activeIndex}
+        activeAspectRatio={activeAspectRatio}
+        initialTime={modalInitialTime}
+        onClose={() => setModalOpen(false)}
+        onStep={stepModalProject}
+      />
     </section>
   );
 }

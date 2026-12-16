@@ -43,7 +43,7 @@ export interface ContactSectionContent {
 
 export const CONTACT_CONTENT: ContactSectionContent = {
   visual: {
-    src: withBasePath("/media/contact-film-strip.jpg"),
+    src: withBasePath("/media/contact-film-strip.webp"),
     alt: "Tira de película analógica Kodak de 35 mm en blanco y negro con perforaciones",
   },
   inquiries: {
