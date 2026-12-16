@@ -25,7 +25,6 @@ const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
  * and a continuous 3-to-1 scroll-scrubbed contraction ("Christian / Sandoval / Moná" -> "Christian").
  */
 export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
-  const siteHeaderRef = useRef<HTMLDivElement | null>(null);
   const curtainTrackRef = useRef<HTMLDivElement | null>(null);
   const heroCurtainRef = useRef<HTMLElement | null>(null);
   const heroContainerRef = useRef<HTMLDivElement | null>(null);
@@ -171,10 +170,6 @@ export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
       if (timelineEl) {
         timelineEl.style.opacity = (1 - clamp01(p / 0.14)).toFixed(3);
       }
-
-      if (siteHeaderRef.current) {
-        siteHeaderRef.current.dataset.pastHero = p >= 0.85 ? "true" : "false";
-      }
     };
 
     const scheduleSync = () => {
@@ -202,11 +197,7 @@ export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
 
   return (
     <>
-      <div
-        ref={siteHeaderRef}
-        className={styles.siteHeaderFixed}
-        data-theme="dark"
-      >
+      <div className={styles.siteHeaderFixed} data-theme="dark">
         <HeroHeader
           wordmarkLines={content.wordmarkLines}
           nav={content.nav}

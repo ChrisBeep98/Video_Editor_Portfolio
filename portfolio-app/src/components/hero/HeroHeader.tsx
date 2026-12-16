@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type RefObject } from "react";
-import { PortfolioButton } from "@/components/ui/PortfolioButton";
 import type { HeroNavItem } from "./hero-content";
 import { MobileMenuDrawer } from "./MobileMenuDrawer";
 import styles from "./HeroSection.module.css";
@@ -107,15 +106,17 @@ export function HeroHeader({
             className={styles.ctaMotionSlot}
             style={{ "--enter-delay": "1900ms" } as CSSProperties}
           >
-            <PortfolioButton
-              variant="capsule-primary"
-              size="standard"
-              gradient="var(--gradient-mask-capsule)"
-              href={ctaHref}
-              className={styles.headerCapsuleBtn}
-            >
-              {ctaLabel}
-            </PortfolioButton>
+            <a href={ctaHref} className={styles.headerCtaBtn}>
+              <span className={styles.headerCtaCurtain} aria-hidden="true" />
+              <span className={styles.headerCtaTextTrack}>
+                <span>{ctaLabel}</span>
+                <span aria-hidden="true">{ctaLabel}</span>
+              </span>
+              <span className={styles.headerCtaArrow} aria-hidden="true">
+                <span>↗</span>
+                <span>↗</span>
+              </span>
+            </a>
           </div>
         </div>
 
@@ -139,9 +140,8 @@ export function HeroHeader({
               strokeLinecap="round"
               aria-hidden="true"
             >
-              <line x1="3" y1="6.5" x2="21" y2="6.5" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="17.5" x2="21" y2="17.5" />
+              <line x1="3" y1="8.5" x2="21" y2="8.5" />
+              <line x1="8" y1="15.5" x2="21" y2="15.5" />
             </svg>
           </button>
         </div>
