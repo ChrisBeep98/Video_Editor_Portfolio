@@ -4,7 +4,6 @@ export type ProcessCardKind =
   | "import"
   | "sound"
   | "edit"
-  | "enhance"
   | "color"
   | "motion"
   | "delivery";
@@ -48,14 +47,6 @@ export interface ProcessStepItem {
 }
 
 export type ProcessStep = ProcessStepItem;
-
-export interface ProcessSliderSpec {
-  id: string;
-  label: string;
-  defaultValue: number;
-  activeDiamond?: boolean;
-  showArrows?: boolean;
-}
 
 export interface ProcessTrackClip {
   id: string;
@@ -124,19 +115,10 @@ export interface ProcessContent {
     clips: ProcessTrackClip[];
     filmstripSrcs: readonly string[];
   };
-  inspector: {
-    title: string;
-    subtitle: string;
-    assets: readonly { src: string; alt: string }[];
-    leftAction: string;
-    rightAction: string;
-    sliders: ProcessSliderSpec[];
-  };
   colorSuite: {
     previewSrc: string;
     previewVideoSrc: string;
     previewAlt: string;
-    exportLabel: string;
     modules: {
       primaries: string;
       spectrum: string;
@@ -180,12 +162,12 @@ export const PROCESS_CONTENT: ProcessContent = {
   eyebrow: "(04) — DE LA IDEA AL CORTE FINAL",
   headline: "ASÍ FUNCIONA MI\nPROCESO",
   subtitle:
-    "De material bruto a pieza\nlista para publicar, en\nsiete etapas claras.",
+    "De material bruto a pieza\nlista para publicar, en\nseis etapas claras.",
   steps: [
     {
       id: "import",
       index: "01",
-      title: "Importar",
+      title: "Importar Material",
       description:
         "Recibo todo tu material, **referencias y objetivos** para organizar el proyecto desde cero y tener **cada toma lista** antes de empezar a cortar.",
     },
@@ -199,35 +181,28 @@ export const PROCESS_CONTENT: ProcessContent = {
     {
       id: "edit",
       index: "03",
-      title: "Editar",
+      title: "Edición Narrativa",
       description:
         "Armo la historia en la línea de tiempo buscando el **ritmo exacto**, seleccionando tus **mejores tomas** para mantener la atención de principio a fin.",
     },
     {
-      id: "enhance",
-      index: "04",
-      title: "Perfeccionar",
-      description:
-        "Pulimos cada **detalle fino del montaje**: ajusto tiempos, limpio imperfecciones y afino las transiciones hasta que todo **fluya de forma natural**.",
-    },
-    {
       id: "color",
-      index: "05",
-      title: "Color",
+      index: "04",
+      title: "Color Grading",
       description:
         "Equilibro la **luz y el contraste** de cada plano para darle una **estética cinematográfica** coherente que conecte con la identidad de tu marca.",
     },
     {
       id: "motion",
-      index: "06",
-      title: "Motion",
+      index: "05",
+      title: "Motion Graphics",
       description:
         "Diseño **títulos, gráficos animados y transiciones a medida** que refuerzan tu mensaje y **elevan el acabado visual** sin recargar la imagen.",
     },
     {
       id: "delivery",
-      index: "07",
-      title: "Delivery",
+      index: "06",
+      title: "Entrega Final",
       description:
         "Exporto y optimizo tu video en la **máxima calidad** y en **cada formato que necesites**, listo para publicar en web, cine o redes sociales.",
     },
@@ -355,30 +330,11 @@ export const PROCESS_CONTENT: ProcessContent = {
       withBasePath("/media/work-03-reels.webp"),
     ],
   },
-  inspector: {
-    title: "3D Carousel",
-    subtitle: "Select up to 20 assets",
-    assets: [
-      { src: withBasePath("/media/work-04-producto.webp"), alt: "Detalle macro luminoso para edición" },
-      { src: withBasePath("/media/work-05-entrevistas.webp"), alt: "Encuadre cálido de entrevista" },
-      { src: withBasePath("/media/work-03-reels.webp"), alt: "Composición dinámica vertical" },
-      { src: withBasePath("/media/work-01-corporativo.webp"), alt: "Encuadre cinematográfico en azul" },
-      { src: withBasePath("/media/work-02-marca.webp"), alt: "Toma de producto con luz lateral" },
-    ],
-    leftAction: "Manage",
-    rightAction: "Remove BG",
-    sliders: [
-      { id: "rot-a", label: "Rotation", defaultValue: 73, activeDiamond: true, showArrows: true },
-      { id: "rot-b", label: "Rotation", defaultValue: 38, activeDiamond: false, showArrows: false },
-      { id: "tilt", label: "Tilt", defaultValue: 73, activeDiamond: false, showArrows: false },
-    ],
-  },
   colorSuite: {
     previewSrc: withBasePath("/media/color-cinema-oak.webp"),
     previewVideoSrc: "https://res.cloudinary.com/dnx0dmhq3/video/upload/v1797444027/Nodo_Arquitecture_01_euxr5d.mp4",
     previewAlt:
       "Fotograma cinematográfico al atardecer con etalonaje cálido dorado y sombras verde azulado",
-    exportLabel: "Export",
     modules: {
       primaries: "Primaries",
       spectrum: "Spectrum",

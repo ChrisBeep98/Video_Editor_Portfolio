@@ -1,15 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import {
-  DUR,
-  EASE,
-  SCRUB,
-  TRIGGER,
-  prefersReducedMotion,
-} from "@/lib/motion";
+import { EASE, prefersReducedMotion } from "@/lib/motion";
 import {
   CONTACT_CONTENT,
   type ContactSectionContent,
@@ -100,112 +94,281 @@ export function ContactSection({
   content = CONTACT_CONTENT,
 }: ContactSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const anchorRef = useRef<HTMLDivElement | null>(null);
+  const curtainContentRef = useRef<HTMLDivElement | null>(null);
+  const curtainVeilRef = useRef<HTMLDivElement | null>(null);
   const filmPlateRef = useRef<HTMLDivElement | null>(null);
-  const creditsBlockRef = useRef<HTMLDivElement | null>(null);
+  const [latentActive, setLatentActive] = useState(false);
 
-  // Coordinate fixed HeroHeader retraction while viewing footer section
+  // Track curtain visibility (rAF-throttled Smart Shutdown) & HeroHeader retraction
   useEffect(() => {
-    const sectionEl = sectionRef.current;
-    if (!sectionEl) return;
+    const anchorEl = anchorRef.current;
+    if (!anchorEl) return;
 
-    const syncHeaderCollision = () => {
-      const rect = sectionEl.getBoundingClientRect();
-      const inContact =
-        rect.top <= window.innerHeight * 0.22 && rect.bottom > 120;
+    let rafId = 0;
+
+    const syncCurtainVisibility = () => {
+      rafId = 0;
+      const anchorRect = anchorEl.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const isVisible = anchorRect.top < vh + 40;
+      setLatentActive((prev) => (prev === isVisible ? prev : isVisible));
+      const inContact = anchorRect.top <= vh * 0.22;
       document.documentElement.dataset.inContact = inContact ? "true" : "false";
     };
 
-    syncHeaderCollision();
-    window.addEventListener("scroll", syncHeaderCollision, { passive: true });
-    window.addEventListener("resize", syncHeaderCollision, { passive: true });
+    const scheduleSync = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(syncCurtainVisibility);
+      }
+    };
+
+    syncCurtainVisibility();
+    window.addEventListener("scroll", scheduleSync, { passive: true });
+    window.addEventListener("resize", scheduleSync, { passive: true });
 
     return () => {
-      window.removeEventListener("scroll", syncHeaderCollision);
-      window.removeEventListener("resize", syncHeaderCollision);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleSync);
+      window.removeEventListener("resize", scheduleSync);
       document.documentElement.dataset.inContact = "false";
     };
   }, []);
 
-  // GSAP Film Plate entrance/parallax and Masked Text-Birth reveals
+  // Act I: Single consolidated 1:1 Theater Curtain Scrub (veil + stage rise + film parallax)
+  // Acts II–IV: 4-Act Hierarchical Masked Text-Birth & Layered Unveiling triggered as curtain uncovers content
   useEffect(() => {
     const sectionEl = sectionRef.current;
-    if (!sectionEl || prefersReducedMotion()) return;
+    const anchorEl = anchorRef.current;
+    if (!sectionEl || !anchorEl || prefersReducedMotion()) return;
 
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
-      if (filmPlateRef.current) {
-        gsap.fromTo(
-          filmPlateRef.current,
-          { opacity: 0, scale: 1.04 },
-          {
-            opacity: 1,
-            scale: 1,
-            duration: DUR.slow,
-            ease: EASE.dramatic,
-            clearProps: "scale",
-            scrollTrigger: {
-              trigger: sectionEl,
-              start: TRIGGER.standard,
-              once: true,
-            },
-          }
-        );
+      const curtainTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: anchorEl,
+          start: "top bottom",
+          end: "top top",
+          scrub: 0.65,
+          invalidateOnRefresh: true,
+        },
+      });
 
-        gsap.fromTo(
-          filmPlateRef.current,
-          { yPercent: -2 },
-          {
-            yPercent: 4,
-            ease: "none",
-            scrollTrigger: {
-              trigger: sectionEl,
-              start: "top bottom",
-              end: "bottom bottom",
-              scrub: SCRUB.smooth,
-            },
-          }
+      if (curtainVeilRef.current) {
+        curtainTl.fromTo(
+          curtainVeilRef.current,
+          { opacity: 0.72 },
+          { opacity: 0, ease: EASE.none },
+          0
         );
       }
 
-      const birthTargets = sectionEl.querySelectorAll<HTMLElement>(
-        "[data-contact-birth]"
+      if (curtainContentRef.current) {
+        curtainTl.fromTo(
+          curtainContentRef.current,
+          { scale: 0.965, yPercent: 2.5 },
+          { scale: 1, yPercent: 0, ease: EASE.none },
+          0
+        );
+      }
+
+      if (filmPlateRef.current) {
+        curtainTl.fromTo(
+          filmPlateRef.current,
+          { scale: 1.08, yPercent: -5 },
+          { scale: 1, yPercent: 0, ease: EASE.none },
+          0
+        );
+      }
+
+      const tl = gsap.timeline({
+        paused: true,
+        defaults: { force3D: true },
+      });
+
+      const eyebrows = sectionEl.querySelectorAll<HTMLElement>(
+        "[data-contact-eyebrow]"
       );
-      if (birthTargets.length > 0) {
-        gsap.fromTo(
-          birthTargets,
-          { yPercent: 112 },
+      if (eyebrows.length > 0) {
+        tl.fromTo(
+          eyebrows,
+          { yPercent: 115, opacity: 0 },
           {
             yPercent: 0,
-            duration: DUR.base,
+            opacity: 1,
+            duration: 0.62,
             ease: EASE.dramatic,
-            stagger: 0.05,
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: sectionEl,
-              start: TRIGGER.standard,
-              once: true,
-            },
-          }
+            stagger: 0.08,
+            clearProps: "transform,opacity",
+          },
+          0
         );
       }
 
-      if (creditsBlockRef.current) {
-        gsap.fromTo(
-          creditsBlockRef.current,
-          { yPercent: 4 },
+      const displays = sectionEl.querySelectorAll<HTMLElement>(
+        "[data-contact-birth]"
+      );
+      if (displays.length > 0) {
+        tl.fromTo(
+          displays,
+          { yPercent: 116 },
           {
-            yPercent: -2,
-            ease: "none",
-            scrollTrigger: {
-              trigger: sectionEl,
-              start: "top bottom",
-              end: "bottom bottom",
-              scrub: SCRUB.smooth,
-            },
-          }
+            yPercent: 0,
+            duration: 0.88,
+            ease: EASE.dramatic,
+            stagger: 0.12,
+            clearProps: "transform",
+          },
+          0.08
         );
       }
+
+      const pills = sectionEl.querySelectorAll<HTMLElement>(
+        "[data-contact-pill]"
+      );
+      if (pills.length > 0) {
+        tl.fromTo(
+          pills,
+          { y: 22, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.68,
+            ease: EASE.dramatic,
+            stagger: 0.085,
+            clearProps: "transform,opacity",
+          },
+          0.24
+        );
+      }
+
+      const creditsEyebrow = sectionEl.querySelectorAll<HTMLElement>(
+        "[data-contact-credits-eyebrow]"
+      );
+      if (creditsEyebrow.length > 0) {
+        tl.fromTo(
+          creditsEyebrow,
+          { yPercent: 115, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.65,
+            ease: EASE.dramatic,
+            clearProps: "transform,opacity",
+          },
+          0.44
+        );
+      }
+
+      const row1Roles = sectionEl.querySelectorAll<HTMLElement>(
+        '[data-contact-row="1"] [data-contact-role]'
+      );
+      if (row1Roles.length > 0) {
+        tl.fromTo(
+          row1Roles,
+          { yPercent: 112, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.65,
+            ease: EASE.dramatic,
+            stagger: 0.08,
+            clearProps: "transform,opacity",
+          },
+          0.54
+        );
+      }
+
+      const row1Names = sectionEl.querySelectorAll<HTMLElement>(
+        '[data-contact-row="1"] [data-contact-credit-name]'
+      );
+      if (row1Names.length > 0) {
+        tl.fromTo(
+          row1Names,
+          { yPercent: 116 },
+          {
+            yPercent: 0,
+            duration: 0.82,
+            ease: EASE.dramatic,
+            stagger: 0.08,
+            clearProps: "transform",
+          },
+          0.56
+        );
+      }
+
+      const row2Roles = sectionEl.querySelectorAll<HTMLElement>(
+        '[data-contact-row="2"] [data-contact-role]'
+      );
+      if (row2Roles.length > 0) {
+        tl.fromTo(
+          row2Roles,
+          { yPercent: 112, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.65,
+            ease: EASE.dramatic,
+            stagger: 0.09,
+            clearProps: "transform,opacity",
+          },
+          0.72
+        );
+      }
+
+      const row2Names = sectionEl.querySelectorAll<HTMLElement>(
+        '[data-contact-row="2"] [data-contact-credit-name]'
+      );
+      if (row2Names.length > 0) {
+        tl.fromTo(
+          row2Names,
+          { yPercent: 116 },
+          {
+            yPercent: 0,
+            duration: 0.82,
+            ease: EASE.dramatic,
+            stagger: 0.09,
+            clearProps: "transform",
+          },
+          0.74
+        );
+      }
+
+      const footerItems = sectionEl.querySelectorAll<HTMLElement>(
+        "[data-contact-footer-item]"
+      );
+      if (footerItems.length > 0) {
+        tl.fromTo(
+          footerItems,
+          { y: 14, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.6,
+            ease: EASE.out,
+            stagger: 0.08,
+            clearProps: "transform,opacity",
+          },
+          0.9
+        );
+      }
+
+      tl.progress(0).pause();
+
+      ScrollTrigger.create({
+        trigger: anchorEl,
+        start: "top 34%",
+        onEnter: () => tl.play(),
+        invalidateOnRefresh: true,
+      });
+
+      ScrollTrigger.create({
+        trigger: anchorEl,
+        start: "top bottom",
+        onLeaveBack: () => tl.pause(0),
+        invalidateOnRefresh: true,
+      });
     }, sectionRef);
 
     return () => ctx.revert();
@@ -225,159 +388,219 @@ export function ContactSection({
   };
 
   return (
-    <section
-      id="contact"
-      ref={sectionRef}
-      className={styles.contactSection}
-      data-theme="dark"
-      aria-label="Contacto y créditos de cierre"
-    >
-      {/* Background Cinematic 35mm Film Strip Visual */}
-      <div className={styles.filmBackdrop} aria-hidden="true">
-        <div ref={filmPlateRef} className={styles.filmPlateInner}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={content.visual.src}
-            alt={content.visual.alt}
-            className={styles.filmPlateImg}
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-      </div>
+    <>
+      <div
+        ref={anchorRef}
+        id="contact"
+        className={styles.contactAnchor}
+        aria-hidden="true"
+      />
 
-      <div className={styles.sectionContainer}>
-        {/* A. Center Stage: Project Inquiries, Social Links & Cinematic Credits */}
-        <div className={styles.centerStage}>
-          <div className={styles.infoGrid}>
-            <div className={styles.infoBlock}>
-              <span className={styles.infoLabel}>{content.inquiries.label}</span>
-              <span className={styles.birthMask}>
-                <span className={styles.infoDisplay} data-contact-birth>
-                  {content.inquiries.display}
-                </span>
-              </span>
-              <a
-                href={`mailto:${content.inquiries.email}`}
-                className={styles.emailPill}
-              >
-                <span>{content.inquiries.email}</span>
-                <svg
-                  viewBox="0 0 24 24"
-                  width="14"
-                  height="14"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M7 17L17 7" />
-                  <path d="M9 7h8v8" />
-                </svg>
-              </a>
+      <section
+        ref={sectionRef}
+        className={styles.contactSection}
+        data-theme="dark"
+        data-latent-active={latentActive ? "true" : "false"}
+        data-offscreen={!latentActive ? "true" : "false"}
+        aria-label="Contacto y créditos de cierre"
+      >
+        <div ref={curtainContentRef} className={styles.curtainContent}>
+          {/* Background Cinematic 35mm Film Strip Visual */}
+          <div className={styles.filmBackdrop} aria-hidden="true">
+            <div ref={filmPlateRef} className={styles.filmPlateInner}>
+              <div className={styles.filmBreathWrap}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={content.visual.src}
+                  alt={content.visual.alt}
+                  className={styles.filmPlateImg}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
             </div>
+          </div>
 
-            <div className={styles.infoBlock}>
-              <span className={styles.infoLabel}>{content.social.label}</span>
-              <span className={styles.birthMask}>
-                <span className={styles.infoDisplay} data-contact-birth>
-                  {content.social.display}
-                </span>
-              </span>
-              <div className={styles.socialPills}>
-                {content.social.links.map((soc) => (
+          <div className={styles.sectionContainer}>
+            {/* A. Center Stage: Project Inquiries, Social Links & Cinematic Credits */}
+            <div className={styles.centerStage}>
+              <div className={styles.infoGrid}>
+                <div className={styles.infoBlock}>
+                  <span className={styles.infoLabelMask}>
+                    <span className={styles.infoLabel} data-contact-eyebrow>
+                      {content.inquiries.label}
+                    </span>
+                  </span>
+                  <span className={styles.birthMask}>
+                    <span className={styles.infoDisplay} data-contact-birth>
+                      {content.inquiries.display}
+                    </span>
+                  </span>
                   <a
-                    key={soc.platform}
-                    href={soc.href}
-                    aria-label={soc.label}
-                    data-platform={soc.platform}
-                    className={styles.socialPill}
+                    href={`mailto:${content.inquiries.email}`}
+                    className={styles.emailPill}
+                    data-contact-pill
                   >
-                    <SocialIcon platform={soc.platform} />
-                    <span className={styles.socialPillLabel}>{soc.label}</span>
+                    <span>{content.inquiries.email}</span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="14"
+                      height="14"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M7 17L17 7" />
+                      <path d="M9 7h8v8" />
+                    </svg>
                   </a>
-                ))}
+                </div>
+
+                <div className={styles.infoBlock}>
+                  <span className={styles.infoLabelMask}>
+                    <span className={styles.infoLabel} data-contact-eyebrow>
+                      {content.social.label}
+                    </span>
+                  </span>
+                  <span className={styles.birthMask}>
+                    <span className={styles.infoDisplay} data-contact-birth>
+                      {content.social.display}
+                    </span>
+                  </span>
+                  <div className={styles.socialPills}>
+                    {content.social.links.map((soc) => {
+                      const isExternal = soc.href.startsWith("http");
+                      return (
+                        <a
+                          key={soc.platform}
+                          href={soc.href}
+                          target={isExternal ? "_blank" : undefined}
+                          rel={isExternal ? "noopener noreferrer" : undefined}
+                          aria-label={soc.label}
+                          data-platform={soc.platform}
+                          data-contact-pill
+                          className={styles.socialPill}
+                        >
+                          <SocialIcon platform={soc.platform} />
+                          <span className={styles.socialPillLabel}>
+                            {soc.label}
+                          </span>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <div className={styles.creditsStage}>
+                <div className={styles.creditsEyebrowMask}>
+                  <p
+                    className={styles.creditsEyebrow}
+                    data-contact-credits-eyebrow
+                  >
+                    {content.credits.eyebrow}
+                  </p>
+                </div>
+
+                <div className={styles.creditsCluster}>
+                  <div className={styles.creditsRow} data-contact-row="1">
+                    {content.credits.rowOne.map((credit) => (
+                      <div
+                        key={credit.roleLines.join("-")}
+                        className={styles.creditUnit}
+                      >
+                        <span className={styles.birthMask}>
+                          <span className={styles.creditRole} data-contact-role>
+                            {credit.roleLines.map((line) => (
+                              <span key={line}>{line}</span>
+                            ))}
+                          </span>
+                        </span>
+                        <span className={styles.birthMask}>
+                          <span
+                            className={styles.creditName}
+                            data-contact-credit-name
+                          >
+                            {credit.name}
+                          </span>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className={styles.creditsRow} data-contact-row="2">
+                    {content.credits.rowTwo.map((credit) => (
+                      <div
+                        key={credit.roleLines.join("-")}
+                        className={styles.creditUnit}
+                      >
+                        <span className={styles.birthMask}>
+                          <span className={styles.creditRole} data-contact-role>
+                            {credit.roleLines.map((line) => (
+                              <span key={line}>{line}</span>
+                            ))}
+                          </span>
+                        </span>
+                        <span className={styles.birthMask}>
+                          <span
+                            className={styles.creditName}
+                            data-contact-credit-name
+                          >
+                            {credit.name}
+                          </span>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
+
+            {/* B. Minimal Bottom Footer */}
+            <footer className={styles.bottomFooter}>
+              <a
+                href={content.footer.leftHref}
+                className={styles.footerActionBtn}
+                data-contact-footer-item
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToTarget(content.footer.leftHref);
+                }}
+              >
+                {content.footer.leftLabel}
+              </a>
+
+              <span
+                className={styles.footerCopyright}
+                data-contact-footer-item
+              >
+                {content.footer.copyright}
+              </span>
+
+              <button
+                type="button"
+                className={styles.footerActionBtn}
+                data-contact-footer-item
+                onClick={() => scrollToTarget(0)}
+              >
+                {content.footer.rightLabel}
+              </button>
+            </footer>
           </div>
-
-          <div ref={creditsBlockRef} className={styles.creditsStage}>
-            <p className={styles.creditsEyebrow}>{content.credits.eyebrow}</p>
-
-            <div className={styles.creditsCluster}>
-              <div className={styles.creditsRow}>
-                {content.credits.rowOne.map((credit) => (
-                  <div
-                    key={credit.roleLines.join("-")}
-                    className={styles.creditUnit}
-                  >
-                    <span className={styles.creditRole}>
-                      {credit.roleLines.map((line) => (
-                        <span key={line}>{line}</span>
-                      ))}
-                    </span>
-                    <span className={styles.birthMask}>
-                      <span className={styles.creditName} data-contact-birth>
-                        {credit.name}
-                      </span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <div className={styles.creditsRow}>
-                {content.credits.rowTwo.map((credit) => (
-                  <div
-                    key={credit.roleLines.join("-")}
-                    className={styles.creditUnit}
-                  >
-                    <span className={styles.creditRole}>
-                      {credit.roleLines.map((line) => (
-                        <span key={line}>{line}</span>
-                      ))}
-                    </span>
-                    <span className={styles.birthMask}>
-                      <span className={styles.creditName} data-contact-birth>
-                        {credit.name}
-                      </span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          {/* Upper analog film-grain overlay across the entire footer */}
+          <div className={styles.noiseOverlay} aria-hidden="true" />
         </div>
 
-        {/* B. Minimal Bottom Footer */}
-        <footer className={styles.bottomFooter}>
-          <a
-            href={content.footer.leftHref}
-            className={styles.footerActionBtn}
-            onClick={(e) => {
-              e.preventDefault();
-              scrollToTarget(content.footer.leftHref);
-            }}
-          >
-            {content.footer.leftLabel}
-          </a>
-
-          <span className={styles.footerCopyright}>
-            {content.footer.copyright}
-          </span>
-
-          <button
-            type="button"
-            className={styles.footerActionBtn}
-            onClick={() => scrollToTarget(0)}
-          >
-            {content.footer.rightLabel}
-          </button>
-        </footer>
-      </div>
-      {/* Upper analog film-grain overlay across the entire footer */}
-      <div className={styles.noiseOverlay} aria-hidden="true" />
-    </section>
+        {/* Scrubbed Theater Curtain Depth Veil */}
+        <div
+          ref={curtainVeilRef}
+          className={styles.curtainVeil}
+          aria-hidden="true"
+        />
+      </section>
+    </>
   );
 }

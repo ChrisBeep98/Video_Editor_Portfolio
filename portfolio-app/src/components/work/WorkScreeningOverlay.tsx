@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import { prefersReducedMotion } from "@/lib/motion";
 import type { WorkProjectItem } from "./work-content";
+import { WorkVideoSkeleton } from "./WorkVideoSkeleton";
 import styles from "./WorkSection.module.css";
 
 export interface WorkScreeningOverlayProps {
@@ -49,10 +50,13 @@ export function WorkScreeningOverlay({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const progressLineRef = useRef<HTMLSpanElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const waitTimerRef = useRef<number | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const initialSeekPendingRef = useRef(false);
 
   const [closing, setClosing] = useState(false);
+  const [isBuffering, setIsBuffering] = useState(false);
+  const [bufferProgress, setBufferProgress] = useState(0);
   const [viewport, setViewport] = useState<{
     width: number;
     height: number;
@@ -87,7 +91,47 @@ export function WorkScreeningOverlay({
       if (closeTimerRef.current !== null) {
         window.clearTimeout(closeTimerRef.current);
       }
+      if (waitTimerRef.current !== null) {
+        window.clearTimeout(waitTimerRef.current);
+      }
     };
+  }, []);
+
+  const markModalReady = useCallback(() => {
+    if (waitTimerRef.current !== null) {
+      window.clearTimeout(waitTimerRef.current);
+      waitTimerRef.current = null;
+    }
+    setIsBuffering(false);
+  }, []);
+
+  const scheduleModalBuffering = useCallback((immediate = false) => {
+    if (waitTimerRef.current !== null) {
+      window.clearTimeout(waitTimerRef.current);
+      waitTimerRef.current = null;
+    }
+    if (immediate) {
+      setIsBuffering(true);
+      return;
+    }
+    waitTimerRef.current = window.setTimeout(() => {
+      waitTimerRef.current = null;
+      const el = videoRef.current;
+      if (el && el.readyState >= 3) return;
+      setIsBuffering(true);
+    }, 180);
+  }, []);
+
+  const updateModalBuffer = useCallback((videoEl: HTMLVideoElement) => {
+    const duration = videoEl.duration;
+    if (!Number.isFinite(duration) || duration <= 0 || videoEl.buffered.length === 0) {
+      return;
+    }
+    const bufferedEnd = videoEl.buffered.end(videoEl.buffered.length - 1);
+    const pct = Math.min(1, Math.max(0, bufferedEnd / duration));
+    setBufferProgress((prev) =>
+      Math.abs(prev - pct) < 0.03 && pct < 0.99 ? prev : pct
+    );
   }, []);
 
   // Track initialTime seek only for the opening session
@@ -180,6 +224,13 @@ export function WorkScreeningOverlay({
     }
     if (!videoEl) return;
 
+    setBufferProgress(0);
+    if (videoEl.readyState >= 3) {
+      markModalReady();
+    } else {
+      scheduleModalBuffering(true);
+    }
+
     let rafId = 0;
     const reduced = prefersReducedMotion();
 
@@ -259,7 +310,13 @@ export function WorkScreeningOverlay({
       videoEl.removeEventListener("ended", stopRaf);
       videoEl.removeEventListener("timeupdate", syncProgress);
     };
-  }, [open, activeProject.id, initialTime]);
+  }, [
+    open,
+    activeProject.id,
+    initialTime,
+    markModalReady,
+    scheduleModalBuffering,
+  ]);
 
   if (!open || typeof document === "undefined") return null;
 
@@ -445,17 +502,34 @@ export function WorkScreeningOverlay({
         >
           {activeProject.media.type === "video" &&
           activeProject.media.videoSrc ? (
-            <video
-              ref={videoRef}
-              key={activeProject.media.videoSrc}
-              src={activeProject.media.videoSrc}
-              poster={activeProject.media.poster ?? activeProject.media.src}
-              controls
-              autoPlay
-              loop
-              playsInline
-              className={styles.screeningVideo}
-            />
+            <>
+              <video
+                ref={videoRef}
+                key={activeProject.media.videoSrc}
+                src={activeProject.media.videoSrc}
+                poster={activeProject.media.poster ?? activeProject.media.src}
+                controls
+                autoPlay
+                loop
+                playsInline
+                onLoadStart={() => scheduleModalBuffering(false)}
+                onWaiting={() => scheduleModalBuffering(false)}
+                onStalled={() => scheduleModalBuffering(false)}
+                onCanPlay={markModalReady}
+                onCanPlayThrough={markModalReady}
+                onPlaying={markModalReady}
+                onError={markModalReady}
+                onProgress={(e) => updateModalBuffer(e.currentTarget)}
+                onLoadedMetadata={(e) => updateModalBuffer(e.currentTarget)}
+                className={styles.screeningVideo}
+              />
+              <WorkVideoSkeleton
+                visible={isBuffering}
+                posterSrc={activeProject.media.poster ?? activeProject.media.src}
+                tint={activeProject.backdropTint}
+                progress={bufferProgress}
+              />
+            </>
           ) : (
             <Image
               src={activeProject.media.src}

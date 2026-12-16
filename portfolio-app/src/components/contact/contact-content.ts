@@ -49,7 +49,7 @@ export const CONTACT_CONTENT: ContactSectionContent = {
   inquiries: {
     label: "CONSULTAS",
     display: "PROYECTOS",
-    email: "hola@christiansandoval.art",
+    email: "christiansandovaldesign@gmail.com",
   },
   social: {
     label: "REDES",
@@ -58,17 +58,12 @@ export const CONTACT_CONTENT: ContactSectionContent = {
       {
         platform: "instagram",
         label: "Instagram",
-        href: "mailto:hola@christiansandoval.art",
+        href: "https://www.instagram.com/christiansandovalmona/",
       },
       {
         platform: "whatsapp",
         label: "WhatsApp",
-        href: "mailto:hola@christiansandoval.art",
-      },
-      {
-        platform: "facebook",
-        label: "Facebook",
-        href: "mailto:hola@christiansandoval.art",
+        href: "https://api.whatsapp.com/send/?phone=573107135820&text&type=phone_number&app_absent=0",
       },
     ],
   },

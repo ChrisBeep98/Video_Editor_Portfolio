@@ -180,16 +180,9 @@ export function ProcessSection({
     useState<ProcessSoundTrackId>("foley");
   const [isPlaying, setIsPlaying] = useState(false);
   const [selectedClipId, setSelectedClipId] = useState<string>("clip-3d");
-  const [activeAction, setActiveAction] = useState<"left" | "right" | null>(null);
-  const [sliderValues, setSliderValues] = useState<Record<string, number>>(() =>
-    Object.fromEntries(
-      content.inspector.sliders.map((slider) => [slider.id, slider.defaultValue])
-    )
-  );
   const [colorSplit, setColorSplit] = useState(46);
   const [colorPlaying, setColorPlaying] = useState(true);
   const [colorScrubPct, setColorScrubPct] = useState(36);
-  const [colorExported, setColorExported] = useState(false);
   const [colorPrimariesOn, setColorPrimariesOn] = useState(true);
   const [colorPrimariesVal, setColorPrimariesVal] = useState(91);
   const [colorSpectrumOn, setColorSpectrumOn] = useState(true);
@@ -283,9 +276,6 @@ export function ProcessSection({
         const drawerPanels = gsap.utils.toArray<HTMLElement>(
           "[data-process-nle-panel]"
         );
-        const sliderFills = gsap.utils.toArray<HTMLElement>(
-          "[data-process-slider-fill]"
-        );
         const soundPills = gsap.utils.toArray<HTMLElement>(
           "[data-sound-pill]"
         );
@@ -368,22 +358,6 @@ export function ProcessSection({
               trigger: panel,
               containerAnimation: horizontalTween,
               start: "left 92%",
-              once: true,
-            },
-          });
-        }
-
-        if (sliderFills.length > 0) {
-          gsap.from(sliderFills, {
-            scaleX: 0,
-            duration: DUR.base,
-            ease: EASE.dramatic,
-            stagger: STAGGER.tight,
-            clearProps: "willChange",
-            scrollTrigger: {
-              trigger: sliderFills[0],
-              containerAnimation: horizontalTween,
-              start: "left 90%",
               once: true,
             },
           });
@@ -476,7 +450,6 @@ export function ProcessSection({
   const importStep = content.steps.find((step) => step.id === "import");
   const soundStep = content.steps.find((step) => step.id === "sound");
   const editStep = content.steps.find((step) => step.id === "edit");
-  const enhanceStep = content.steps.find((step) => step.id === "enhance");
   const colorStep = content.steps.find((step) => step.id === "color");
   const motionStep = content.steps.find((step) => step.id === "motion");
   const deliveryStep = content.steps.find((step) => step.id === "delivery");
@@ -1019,314 +992,13 @@ export function ProcessSection({
             )}
           </article>
 
-          {/* CARD 03 — PERFECCIONAR (Obsidian inspector + 3x2 grid + interactive keyframe sliders) */}
-          <article className={styles.stepColumn}>
-            <div className={`${styles.cardFrame} ${styles.cardDark} ${styles.cardEnhancePad}`} data-process-card>
-              <div className={styles.inspectorPanel}>
-                <div className={styles.inspectorHeader}>
-                  <div>
-                    <div className={styles.inspectorTitle}>{content.inspector.title}</div>
-                    <div className={styles.inspectorSubtitle}>
-                      {content.inspector.subtitle}
-                    </div>
-                  </div>
-                  <div className={styles.inspectorHeaderIcons} aria-hidden="true">
-                    <svg viewBox="0 0 16 16" className={styles.inspectorIconSvg}>
-                      <rect
-                        x="3"
-                        y="4.5"
-                        width="7.5"
-                        height="8.5"
-                        rx="1.5"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.25"
-                      />
-                      <path
-                        d="M6 2.5 H11.5 A1.5 1.5 0 0 1 13 4 V10"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.25"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    <svg viewBox="0 0 16 16" className={styles.inspectorIconSvg}>
-                      <path
-                        d="M3.5 2.5 H10.8 L13 4.7 V13.5 H3.5 Z"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.25"
-                        strokeLinejoin="round"
-                      />
-                      <rect
-                        x="5.5"
-                        y="8.5"
-                        width="5"
-                        height="5"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.15"
-                      />
-                    </svg>
-                  </div>
-                </div>
-
-                {/* 3x2 Asset Grid (+ Slot + 5 Cinema Assets) */}
-                <div className={styles.inspectorGrid}>
-                  <button
-                    type="button"
-                    className={styles.inspectorAddSlot}
-                    aria-label="Añadir toma al carrusel"
-                  >
-                    +
-                  </button>
-                  {content.inspector.assets.map((asset, index) => (
-                    <div key={`${asset.src}-${index}`} className={styles.inspectorThumb}>
-                      <Image
-                        src={asset.src}
-                        alt={asset.alt}
-                        fill
-                        sizes="96px"
-                        className={styles.inspectorThumbImg}
-                      />
-                    </div>
-                  ))}
-                </div>
-
-                {/* Action Pill Pair */}
-                <div className={styles.inspectorActions}>
-                  <button
-                    type="button"
-                    className={styles.inspectorActionBtn}
-                    data-active={activeAction === "left" ? "true" : "false"}
-                    onClick={() =>
-                      setActiveAction((prev) => (prev === "left" ? null : "left"))
-                    }
-                  >
-                    {content.inspector.leftAction}
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.inspectorActionBtn}
-                    data-active={activeAction === "right" ? "true" : "false"}
-                    onClick={() =>
-                      setActiveAction((prev) => (prev === "right" ? null : "right"))
-                    }
-                  >
-                    {content.inspector.rightAction}
-                  </button>
-                </div>
-              </div>
-
-              {/* 3 Interactive Keyframe Parameter Sliders */}
-              <div className={styles.slidersStack}>
-                {content.inspector.sliders.map((slider) => {
-                  const val = sliderValues[slider.id] ?? slider.defaultValue;
-                  return (
-                    <div key={slider.id} className={styles.sliderRow}>
-                      <span
-                        className={styles.sliderFill}
-                        data-process-slider-fill
-                        style={{ transform: `scaleX(${val / 100})` }}
-                        aria-hidden="true"
-                      />
-
-                      <div className={styles.sliderMeta}>
-                        <span className={styles.sliderLabel}>{slider.label}</span>
-                        <span className={styles.sliderValue}>{val}/100</span>
-                      </div>
-
-                      {slider.showArrows && (
-                        <span
-                          className={styles.sliderArrows}
-                          style={{ left: `calc(${val}% - 12px)` }}
-                          aria-hidden="true"
-                        >
-                          ↔
-                        </span>
-                      )}
-
-                      <span
-                        className={styles.sliderDiamond}
-                        data-filled={slider.activeDiamond ? "true" : "false"}
-                        aria-hidden="true"
-                      />
-
-                      <input
-                        type="range"
-                        min={0}
-                        max={100}
-                        value={val}
-                        aria-label={`${slider.label} ${val} de 100`}
-                        className={styles.sliderRangeInput}
-                        onChange={(e) => {
-                          const nextVal = Number(e.currentTarget.value);
-                          setSliderValues((prev) => ({
-                            ...prev,
-                            [slider.id]: nextVal,
-                          }));
-                        }}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {enhanceStep && (
-              <div className={styles.stepCopy}>
-                <h3 className={styles.stepTitle}>{enhanceStep.title}</h3>
-                <p className={styles.stepDesc}>{renderHighlightedCopy(enhanceStep.description)}</p>
-              </div>
-            )}
-          </article>
-
-          {/* CARD 05 — COLOR (Exact Grading Suite Match: Toolbar + Cinema Preview + Primaries + Spectrum XY Pads + Density Curve) */}
+          {/* CARD 04 — COLOR (Exact Grading Suite Match: Cinema Preview + Primaries + Spectrum XY Pads + Density Curve) */}
           <article className={styles.stepColumn}>
             <div
               className={`${styles.cardFrame} ${styles.cardDark} ${styles.cardColorSuite}`}
               data-process-card
             >
-              {/* 1. Top Suite Toolbar */}
-              <div className={styles.colorTopBar}>
-                <button
-                  type="button"
-                  className={styles.colorToolIconBtn}
-                  aria-label="Añadir nodo de color"
-                >
-                  <svg viewBox="0 0 16 16" className={styles.colorSvgIcon} aria-hidden="true">
-                    <path
-                      d="M8 3.2 V12.8 M3.2 8 H12.8"
-                      stroke="currentColor"
-                      strokeWidth="1.35"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </button>
-
-                <div className={styles.colorTopIcons}>
-                  {/* Node wheel */}
-                  <button
-                    type="button"
-                    className={styles.colorToolIconBtn}
-                    aria-label="Rueda de color"
-                  >
-                    <svg viewBox="0 0 16 16" className={styles.colorSvgIcon} aria-hidden="true">
-                      <circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" strokeWidth="1.2" />
-                      <path d="M8 8 L8 3 M8 8 L12.3 10.5 M8 8 L3.7 10.5" stroke="currentColor" strokeWidth="1.1" />
-                    </svg>
-                  </button>
-
-                  {/* Active purple scopes pill */}
-                  <button
-                    type="button"
-                    className={styles.colorScopePillActive}
-                    aria-label="Monitor de forma de onda activo"
-                  >
-                    <svg viewBox="0 0 16 16" className={styles.colorSvgIcon} aria-hidden="true">
-                      <path
-                        d="M4.2 4.5 V11.5 M6.7 3.8 V12.2 M9.3 4.8 V11.2 M11.8 4 V12"
-                        stroke="currentColor"
-                        strokeWidth="1.45"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </button>
-
-                  {/* Camera + chevron */}
-                  <button
-                    type="button"
-                    className={styles.colorToolComboBtn}
-                    aria-label="Perfil de cámara"
-                  >
-                    <svg viewBox="0 0 18 14" className={styles.colorSvgIconWide} aria-hidden="true">
-                      <rect x="2" y="3.5" width="10.5" height="8" rx="1.6" fill="none" stroke="currentColor" strokeWidth="1.15" />
-                      <circle cx="7.2" cy="7.5" r="1.8" fill="none" stroke="currentColor" strokeWidth="1.1" />
-                      <path d="M14 5.8 L15.8 7.5 L17.6 5.8" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
-                    </svg>
-                  </button>
-
-                  {/* Monitor + chevron */}
-                  <button
-                    type="button"
-                    className={styles.colorToolComboBtn}
-                    aria-label="Salida de monitor"
-                  >
-                    <svg viewBox="0 0 18 14" className={styles.colorSvgIconWide} aria-hidden="true">
-                      <rect x="2" y="2.5" width="10.5" height="7" rx="1.3" fill="none" stroke="currentColor" strokeWidth="1.15" />
-                      <path d="M5.5 11.5 H9 M7.25 9.5 V11.5 M14 5.8 L15.8 7.5 L17.6 5.8" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
-                    </svg>
-                  </button>
-
-                  {/* Crop / Reticle */}
-                  <button
-                    type="button"
-                    className={styles.colorToolIconBtn}
-                    aria-label="Encuadre de visor"
-                  >
-                    <svg viewBox="0 0 16 16" className={styles.colorSvgIcon} aria-hidden="true">
-                      <path
-                        d="M3.5 6 V3.8 C3.5 3.6 3.6 3.5 3.8 3.5 H6 M10 3.5 H12.2 C12.4 3.5 12.5 3.6 12.5 3.8 V6 M12.5 10 V12.2 C12.5 12.4 12.4 12.5 12.2 12.5 H10 M6 12.5 H3.8 C3.6 12.5 3.5 12.4 3.5 12.2 V10"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.2"
-                        strokeLinecap="round"
-                      />
-                      <circle cx="8" cy="8" r="1.5" fill="currentColor" />
-                    </svg>
-                  </button>
-
-                  {/* Menu */}
-                  <button
-                    type="button"
-                    className={styles.colorToolIconBtn}
-                    aria-label="Menú de ajustes"
-                  >
-                    <svg viewBox="0 0 16 16" className={styles.colorSvgIcon} aria-hidden="true">
-                      <path
-                        d="M3 4.8 H13 M3 8 H13 M3 11.2 H13"
-                        stroke="currentColor"
-                        strokeWidth="1.25"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </button>
-
-                  {/* Info */}
-                  <button
-                    type="button"
-                    className={styles.colorToolIconBtn}
-                    aria-label="Información del nodo"
-                  >
-                    <svg viewBox="0 0 16 16" className={styles.colorSvgIcon} aria-hidden="true">
-                      <circle cx="8" cy="8" r="5.5" fill="currentColor" fillOpacity="0.88" />
-                      <path d="M8 7.3 V11" stroke="#111017" strokeWidth="1.35" strokeLinecap="round" />
-                      <circle cx="8" cy="5.2" r="0.85" fill="#111017" />
-                    </svg>
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  className={styles.colorExportBtn}
-                  data-exported={colorExported ? "true" : "false"}
-                  onClick={() => setColorExported((prev) => !prev)}
-                >
-                  <span>{colorExported ? "Exported" : content.colorSuite.exportLabel}</span>
-                  <svg viewBox="0 0 14 14" className={styles.colorExportIcon} aria-hidden="true">
-                    <path
-                      d="M7 2.5 V8.8 M4.4 6.4 L7 9 L9.6 6.4 M3 11.2 H11"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.3"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </button>
-              </div>
-
-              {/* 2. Cinema Preview + Scrubber Bar */}
+              {/* 1. Cinema Preview + Scrubber Bar */}
               <div className={styles.colorPlayerModule}>
                 <div className={styles.colorPreviewViewport}>
                   <video

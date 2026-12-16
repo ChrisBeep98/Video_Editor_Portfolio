@@ -19,6 +19,7 @@ import {
 } from "@/lib/motion";
 import { WORK_CONTENT, type WorkSectionContent } from "./work-content";
 import { WorkScreeningOverlay } from "./WorkScreeningOverlay";
+import { WorkVideoSkeleton } from "./WorkVideoSkeleton";
 import styles from "./WorkSection.module.css";
 
 interface WorkSectionProps {
@@ -65,12 +66,19 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
   const mobileCardRefs = useRef<(HTMLElement | null)[]>([]);
   const mobileCardInnerRefs = useRef<(HTMLDivElement | null)[]>([]);
   const mobileCardVeilRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const waitTimersRef = useRef<(number | null)[]>([]);
   const activeIndexRef = useRef(0);
 
   const projects = content.projects;
   const projectCount = projects.length;
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const [loadingMap, setLoadingMap] = useState<boolean[]>(() =>
+    projects.map(() => false)
+  );
+  const [bufferMap, setBufferMap] = useState<number[]>(() =>
+    projects.map(() => 0)
+  );
   const [revealed, setRevealed] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalInitialTime, setModalInitialTime] = useState(0);
@@ -391,18 +399,109 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const timers = waitTimersRef.current;
+    return () => {
+      timers.forEach((timerId) => {
+        if (timerId !== null) window.clearTimeout(timerId);
+      });
+    };
+  }, []);
+
+  const markVideoReady = useCallback((idx: number) => {
+    const pending = waitTimersRef.current[idx];
+    if (pending !== null && pending !== undefined) {
+      window.clearTimeout(pending);
+      waitTimersRef.current[idx] = null;
+    }
+    setLoadingMap((prev) => {
+      if (!prev[idx]) return prev;
+      const next = [...prev];
+      next[idx] = false;
+      return next;
+    });
+  }, []);
+
+  const scheduleVideoBuffering = useCallback(
+    (idx: number, immediate = false) => {
+      const pending = waitTimersRef.current[idx];
+      if (pending !== null && pending !== undefined) {
+        window.clearTimeout(pending);
+        waitTimersRef.current[idx] = null;
+      }
+
+      if (immediate) {
+        setLoadingMap((prev) => {
+          if (prev[idx]) return prev;
+          const next = [...prev];
+          next[idx] = true;
+          return next;
+        });
+        return;
+      }
+
+      waitTimersRef.current[idx] = window.setTimeout(() => {
+        waitTimersRef.current[idx] = null;
+        const el = videoRefs.current[idx];
+        if (el && el.readyState >= 3) return;
+        setLoadingMap((prev) => {
+          if (prev[idx]) return prev;
+          const next = [...prev];
+          next[idx] = true;
+          return next;
+        });
+      }, 180);
+    },
+    []
+  );
+
+  const updateVideoBuffer = useCallback(
+    (idx: number, videoEl: HTMLVideoElement) => {
+      const duration = videoEl.duration;
+      if (!Number.isFinite(duration) || duration <= 0 || videoEl.buffered.length === 0) {
+        return;
+      }
+      const bufferedEnd = videoEl.buffered.end(videoEl.buffered.length - 1);
+      const pct = clamp01(bufferedEnd / duration);
+      setBufferMap((prev) => {
+        if (Math.abs((prev[idx] ?? 0) - pct) < 0.03 && pct < 0.99) {
+          return prev;
+        }
+        const next = [...prev];
+        next[idx] = pct;
+        return next;
+      });
+    },
+    []
+  );
+
   // Play only active inline video when section is visible & revealed
   useEffect(() => {
     videoRefs.current.forEach((videoEl, idx) => {
       if (!videoEl) return;
       videoEl.muted = muted;
       if (idx === activeIndex && latentActive && revealed && !modalOpen) {
+        if (videoEl.readyState >= 3) {
+          markVideoReady(idx);
+        } else {
+          scheduleVideoBuffering(idx, true);
+        }
         void videoEl.play().catch(() => {});
       } else {
         videoEl.pause();
+        markVideoReady(idx);
       }
     });
-  }, [activeIndex, isMobileLayout, latentActive, modalOpen, muted, revealed]);
+  }, [
+    activeIndex,
+    isMobileLayout,
+    latentActive,
+    markVideoReady,
+    modalOpen,
+    muted,
+    revealed,
+    scheduleVideoBuffering,
+  ]);
 
   // Low-res canvas mirror: desktop/tablet only (Hardware Symphony: disabled on mobile & during screening)
   useEffect(() => {
@@ -708,22 +807,66 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
                             >
                               {project.media.type === "video" &&
                               project.media.videoSrc ? (
-                                <video
-                                  ref={(el) => {
-                                    videoRefs.current[index] = el;
-                                  }}
-                                  src={project.media.videoSrc}
-                                  poster={project.media.poster ?? project.media.src}
-                                  crossOrigin="anonymous"
-                                  muted={muted}
-                                  loop
-                                  playsInline
-                                  preload={isActive ? "auto" : "metadata"}
-                                  onLoadedMetadata={(e) =>
-                                    handleVideoMetadata(index, e.currentTarget)
-                                  }
-                                  className={styles.viewfinderVideo}
-                                />
+                                <>
+                                  <video
+                                    ref={(el) => {
+                                      videoRefs.current[index] = el;
+                                    }}
+                                    src={project.media.videoSrc}
+                                    poster={
+                                      project.media.poster ?? project.media.src
+                                    }
+                                    crossOrigin="anonymous"
+                                    muted={muted}
+                                    loop
+                                    playsInline
+                                    preload={
+                                      Math.abs(index - activeIndex) <= 1
+                                        ? "auto"
+                                        : "metadata"
+                                    }
+                                    onLoadStart={() => {
+                                      if (index === activeIndex) {
+                                        scheduleVideoBuffering(index, false);
+                                      }
+                                    }}
+                                    onWaiting={() =>
+                                      scheduleVideoBuffering(index, false)
+                                    }
+                                    onStalled={() =>
+                                      scheduleVideoBuffering(index, false)
+                                    }
+                                    onCanPlay={() => markVideoReady(index)}
+                                    onCanPlayThrough={() =>
+                                      markVideoReady(index)
+                                    }
+                                    onPlaying={() => markVideoReady(index)}
+                                    onError={() => markVideoReady(index)}
+                                    onProgress={(e) =>
+                                      updateVideoBuffer(index, e.currentTarget)
+                                    }
+                                    onLoadedMetadata={(e) => {
+                                      handleVideoMetadata(
+                                        index,
+                                        e.currentTarget
+                                      );
+                                      updateVideoBuffer(index, e.currentTarget);
+                                    }}
+                                    className={styles.viewfinderVideo}
+                                  />
+                                  <WorkVideoSkeleton
+                                    visible={
+                                      isActive &&
+                                      Boolean(loadingMap[index]) &&
+                                      !modalOpen
+                                    }
+                                    posterSrc={
+                                      project.media.poster ?? project.media.src
+                                    }
+                                    tint={project.backdropTint}
+                                    progress={bufferMap[index] ?? 0}
+                                  />
+                                </>
                               ) : (
                                 <Image
                                   src={project.media.src}
@@ -981,9 +1124,33 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
                                     preload={
                                       index <= activeIndex + 1 ? "auto" : "none"
                                     }
-                                    onLoadedMetadata={(e) =>
-                                      handleVideoMetadata(index, e.currentTarget)
+                                    onLoadStart={() => {
+                                      if (index === activeIndex) {
+                                        scheduleVideoBuffering(index, false);
+                                      }
+                                    }}
+                                    onWaiting={() =>
+                                      scheduleVideoBuffering(index, false)
                                     }
+                                    onStalled={() =>
+                                      scheduleVideoBuffering(index, false)
+                                    }
+                                    onCanPlay={() => markVideoReady(index)}
+                                    onCanPlayThrough={() =>
+                                      markVideoReady(index)
+                                    }
+                                    onPlaying={() => markVideoReady(index)}
+                                    onError={() => markVideoReady(index)}
+                                    onProgress={(e) =>
+                                      updateVideoBuffer(index, e.currentTarget)
+                                    }
+                                    onLoadedMetadata={(e) => {
+                                      handleVideoMetadata(
+                                        index,
+                                        e.currentTarget
+                                      );
+                                      updateVideoBuffer(index, e.currentTarget);
+                                    }}
                                     className={styles.mobileCardVideo}
                                   />
                                 ) : (
@@ -996,6 +1163,22 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
                                   />
                                 )}
                               </button>
+
+                              {project.media.type === "video" &&
+                                project.media.videoSrc && (
+                                  <WorkVideoSkeleton
+                                    visible={
+                                      isActive &&
+                                      Boolean(loadingMap[index]) &&
+                                      !modalOpen
+                                    }
+                                    posterSrc={
+                                      project.media.poster ?? project.media.src
+                                    }
+                                    tint={project.backdropTint}
+                                    progress={bufferMap[index] ?? 0}
+                                  />
+                                )}
 
                               {/* 4 white corner L-brackets */}
                               <span

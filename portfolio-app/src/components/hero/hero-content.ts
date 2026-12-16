@@ -47,9 +47,8 @@ export const HERO_CONTENT: HeroContent = {
   wordmarkLines: ["Christian", "Sandoval", "Moná"],
   nav: [
     { index: "01", label: "Trabajo", href: "#work" },
-    { index: "02", label: "Reels", href: "#reels" },
-    { index: "03", label: "Servicios", href: "#services" },
-    { index: "04", label: "Sobre mí", href: "#about" },
+    { index: "02", label: "Servicios", href: "#services" },
+    { index: "03", label: "Sobre mí", href: "#about" },
   ],
   headerCta: {
     label: "Agendar llamada",

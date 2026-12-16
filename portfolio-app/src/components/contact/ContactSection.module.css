@@ -1,3 +1,11 @@
+.contactAnchor {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+}
+
 .contactSection {
   --c-bg: #050505;
   --c-ink: #f2f0e9;
@@ -5,14 +13,37 @@
   --c-line: rgb(242 240 233 / 0.68);
   --c-line-soft: rgb(242 240 233 / 0.34);
 
-  position: relative;
-  z-index: 9;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
   width: 100%;
   min-height: 100svh;
+  min-height: 100dvh;
   background: var(--c-bg);
   color: var(--c-ink);
   font-family: var(--font-clean), var(--font-reading);
   overflow: clip;
+}
+
+.contactSection[data-offscreen="true"] * {
+  animation-play-state: paused !important;
+}
+
+.curtainContent {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  min-height: 100dvh;
+  transform-origin: center bottom;
+}
+
+.curtainVeil {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #000000;
+  pointer-events: none;
+  opacity: 0;
 }
 
 /* Upper 35mm Monochrome Analog Film Strip Backdrop */
@@ -39,7 +70,25 @@
 .filmPlateInner {
   width: 100%;
   height: 100%;
-  will-change: transform, opacity;
+}
+
+.filmBreathWrap {
+  width: 100%;
+  height: 100%;
+}
+
+.contactSection[data-latent-active="true"] .filmBreathWrap {
+  will-change: transform;
+  animation: contactFilmBreath 11s ease-in-out infinite alternate;
+}
+
+@keyframes contactFilmBreath {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.028) translate3d(0, -6px, 0);
+  }
 }
 
 .filmPlateImg {
@@ -78,6 +127,7 @@
   flex-direction: column;
   width: 100%;
   min-height: 100svh;
+  min-height: 100dvh;
   max-width: 1440px;
   margin-inline: auto;
   padding: clamp(1.35rem, 2.5vw, 2.2rem) var(--spacing-fluid-gutter-sm)
@@ -89,6 +139,10 @@
   display: inline-block;
   overflow: hidden;
   vertical-align: bottom;
+  padding-top: 0.06em;
+  margin-top: -0.06em;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
 }
 
 /* A. Center Composition pushed cleanly below the upper film visual */
@@ -117,13 +171,19 @@
   text-align: center;
 }
 
+.infoLabelMask {
+  display: inline-block;
+  overflow: hidden;
+  margin-bottom: 0.25rem;
+}
+
 .infoLabel {
+  display: inline-block;
   font-size: 0.6875rem;
   font-weight: 400;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--c-ink);
-  margin-bottom: 0.25rem;
 }
 
 .infoDisplay {
@@ -233,8 +293,14 @@
   margin-top: clamp(2.25rem, 4.8vw, 3.75rem);
 }
 
-.creditsEyebrow {
+.creditsEyebrowMask {
+  display: block;
+  overflow: hidden;
   margin: 0 0 clamp(1rem, 1.8vw, 1.45rem);
+}
+
+.creditsEyebrow {
+  margin: 0;
   font-size: 0.6875rem;
   font-weight: 400;
   letter-spacing: 0.36em;
@@ -434,8 +500,12 @@
     margin-inline: -8px;
   }
 
-  .creditsEyebrow {
+  .creditsEyebrowMask {
     margin-bottom: 0.95rem;
+  }
+
+  .creditsEyebrow {
+    margin-bottom: 0;
     font-size: clamp(0.57rem, 2.7vw, 0.72rem);
     letter-spacing: 0.14em;
     line-height: 1.3;
@@ -503,7 +573,25 @@
   }
 }
 
+@media (max-height: 580px) {
+  .contactSection {
+    position: relative;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .contactSection {
+    position: relative;
+  }
+
+  .curtainVeil {
+    display: none;
+  }
+
+  .contactSection[data-latent-active="true"] .filmBreathWrap {
+    animation: none;
+  }
+
   .emailPill,
   .emailPill svg,
   .socialPill,
