@@ -67,6 +67,7 @@ export function AboutSection({ content = ABOUT_CONTENT }: AboutSectionProps) {
       return;
     }
 
+    let mobileEntranceObserver: IntersectionObserver | undefined;
     const mm = gsap.matchMedia();
     const ctx = gsap.context(() => {
       const stageEl = stageScaleRef.current;
@@ -74,40 +75,59 @@ export function AboutSection({ content = ABOUT_CONTENT }: AboutSectionProps) {
       const bgShutter = bgShutterRef.current;
       const bgImg = bgImageRef.current;
       const portraitWrap = portraitWrapRef.current;
+      const isMobile = window.matchMedia("(max-width: 767px)").matches;
 
       const metaTargets = gsap.utils.toArray<HTMLElement>("[data-about-meta-birth]");
       const wordTargets = gsap.utils.toArray<HTMLElement>("[data-about-word]");
       const storyTargets = gsap.utils.toArray<HTMLElement>("[data-about-story-birth]");
 
       // Master Hierarchical Entrance Timeline (triggers when section cleanly enters view)
-      const entranceTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionEl,
-          start: TRIGGER.standard,
-          once: true,
-        },
-      });
+      const entranceTl = gsap.timeline(
+        isMobile
+          ? { paused: true }
+          : {
+              scrollTrigger: {
+                trigger: sectionEl,
+                start: TRIGGER.standard,
+                once: true,
+              },
+            }
+      );
 
       // Act 1 (0.00s): Background opens horizontally from center like an anamorphic shutter
       if (bgWrap) {
-        entranceTl.fromTo(
-          bgWrap,
-          { clipPath: "inset(0 50% 0 50%)" },
-          {
-            clipPath: "inset(0 0% 0 0%)",
-            duration: DUR.slow,
-            ease: EASE.inOut,
-            clearProps: "clipPath",
-          },
-          0
-        );
+        if (isMobile) {
+          entranceTl.fromTo(
+            bgWrap,
+            { scaleX: 0.04, transformOrigin: "center center" },
+            {
+              scaleX: 1,
+              duration: DUR.slow,
+              ease: EASE.inOut,
+              clearProps: "transform",
+            },
+            0
+          );
+        } else {
+          entranceTl.fromTo(
+            bgWrap,
+            { clipPath: "inset(0 50% 0 50%)" },
+            {
+              clipPath: "inset(0 0% 0 0%)",
+              duration: DUR.slow,
+              ease: EASE.inOut,
+              clearProps: "clipPath",
+            },
+            0
+          );
+        }
       }
 
       if (bgImg) {
         entranceTl.from(
           bgImg,
           {
-            scale: 1.16,
+            scale: isMobile ? 1.1 : 1.16,
             duration: DUR.cinematic,
             ease: EASE.dramatic,
             clearProps: "transform",
@@ -131,23 +151,39 @@ export function AboutSection({ content = ABOUT_CONTENT }: AboutSectionProps) {
 
       // Act 2 (0.48s): Portrait rises with cinematic weight & deceleration
       if (portraitWrap) {
-        entranceTl.fromTo(
-          portraitWrap,
-          {
-            clipPath: "inset(100% 0 0 0)",
-            yPercent: 22,
-            scale: 1.08,
-          },
-          {
-            clipPath: "inset(0% 0 0 0)",
-            yPercent: 0,
-            scale: 1,
-            duration: DUR.slow,
-            ease: EASE.dramatic,
-            clearProps: "clipPath,transform",
-          },
-          0.48
-        );
+        if (isMobile) {
+          entranceTl.fromTo(
+            portraitWrap,
+            { yPercent: 22, scale: 1.08, opacity: 0 },
+            {
+              yPercent: 0,
+              scale: 1,
+              opacity: 1,
+              duration: DUR.slow,
+              ease: EASE.dramatic,
+              clearProps: "transform,opacity",
+            },
+            0.48
+          );
+        } else {
+          entranceTl.fromTo(
+            portraitWrap,
+            {
+              clipPath: "inset(100% 0 0 0)",
+              yPercent: 22,
+              scale: 1.08,
+            },
+            {
+              clipPath: "inset(0% 0 0 0)",
+              yPercent: 0,
+              scale: 1,
+              duration: DUR.slow,
+              ease: EASE.dramatic,
+              clearProps: "clipPath,transform",
+            },
+            0.48
+          );
+        }
       }
 
       // Act 3 (0.92s): Monumental words emerge sequentially behind portrait ("DETRÁS -> DE -> LOS -> CORTES")
@@ -193,6 +229,19 @@ export function AboutSection({ content = ABOUT_CONTENT }: AboutSectionProps) {
           },
           1.54
         );
+      }
+
+      if (isMobile) {
+        mobileEntranceObserver = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              entranceTl.play(0);
+              mobileEntranceObserver?.disconnect();
+            }
+          },
+          { threshold: 0.01 }
+        );
+        mobileEntranceObserver.observe(sectionEl);
       }
 
       // Desktop & Tablet: Scrubbed Theater Stage Entry + 3-Plane Z-Depth Parallax (0 pins)
@@ -279,6 +328,10 @@ export function AboutSection({ content = ABOUT_CONTENT }: AboutSectionProps) {
       );
     }, sectionEl);
 
+    const refreshRaf = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+
     // Subtle cursor Z-separation on desktop fine pointers via gsap.quickTo
     let cleanupPointer: (() => void) | undefined;
     if (
@@ -324,6 +377,8 @@ export function AboutSection({ content = ABOUT_CONTENT }: AboutSectionProps) {
     }
 
     return () => {
+      window.cancelAnimationFrame(refreshRaf);
+      mobileEntranceObserver?.disconnect();
       cleanupPointer?.();
       mm.revert();
       ctx.revert();

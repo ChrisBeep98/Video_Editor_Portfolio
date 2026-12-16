@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type TransitionEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -37,6 +37,15 @@ export function ServicesSection({
     setExpandedId((prev) => (prev === id ? null : id));
   };
 
+  const refreshAfterDrawerTransition = (event: TransitionEvent<HTMLDivElement>) => {
+    if (
+      event.target === event.currentTarget &&
+      event.propertyName === "grid-template-rows"
+    ) {
+      ScrollTrigger.refresh();
+    }
+  };
+
   useEffect(() => {
     const sectionEl = sectionRef.current;
     if (!sectionEl || !("IntersectionObserver" in window)) return;
@@ -70,9 +79,94 @@ export function ServicesSection({
         "[data-services-lead-birth]"
       );
       const bandNodes = gsap.utils.toArray<HTMLElement>("[data-service-band]");
+      // Mobile: observe each band itself so its reveal cannot be consumed by the
+      // earlier arrival of the section or by stale ScrollTrigger measurements.
+      mm.add(
+        "(max-width: 767px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          const timelines: gsap.core.Timeline[] = [];
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
 
-      // Unified Desktop & Mobile Hardware-Symphony choreography (Curtain + Water-Mask Birth + Direct Scrub Parallax)
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+                const band = entry.target;
+                const index = bandNodes.indexOf(band as HTMLElement);
+                const fromLeft = index % 2 === 0;
+                const curtain = band.querySelector<HTMLElement>("[data-band-mobile-curtain]");
+                const words = band.querySelectorAll<HTMLElement>("[data-band-birth]");
+                const meta = band.querySelectorAll<HTMLElement>("[data-band-meta]");
+                const timeline = gsap.timeline();
+
+                if (curtain) {
+                  timeline.fromTo(
+                    curtain,
+                    { scaleX: 1, transformOrigin: fromLeft ? "left center" : "right center" },
+                    {
+                      scaleX: 0,
+                      duration: DUR.slow,
+                      ease: EASE.dramatic,
+                    }
+                  ).set(curtain, { visibility: "hidden" });
+                }
+
+                if (words.length > 0) {
+                  timeline.fromTo(
+                    words,
+                    {
+                      yPercent: REVEAL.birthPercent,
+                      y: 28,
+                      rotate: fromLeft ? 4 : -4,
+                      opacity: 0,
+                    },
+                    {
+                      yPercent: 0,
+                      y: 0,
+                      rotate: 0,
+                      opacity: 1,
+                      duration: DUR.birth,
+                      ease: EASE.dramatic,
+                      stagger: 0.12,
+                      clearProps: "transform,opacity",
+                    },
+                    0.12
+                  );
+                }
+
+                if (meta.length > 0) {
+                  timeline.fromTo(
+                    meta,
+                    { yPercent: REVEAL.birthPercent, opacity: 0 },
+                    {
+                      yPercent: 0,
+                      opacity: 1,
+                      duration: DUR.base,
+                      ease: EASE.dramatic,
+                      stagger: STAGGER.tight,
+                      clearProps: "transform,opacity",
+                    },
+                    0.22
+                  );
+                }
+
+                timelines.push(timeline);
+                observer.unobserve(band);
+              });
+            },
+            { threshold: 0.2, rootMargin: "0px 0px -12% 0px" }
+          );
+
+          bandNodes.forEach((band) => observer.observe(band));
+
+          return () => {
+            observer.disconnect();
+            timelines.forEach((timeline) => timeline.revert());
+          };
+        }
+      );
+
+      // Desktop retains the full curtain, staggered birth, and scrubbed parallax.
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
         if (leadBirths.length > 0) {
           gsap.from(leadBirths, {
             yPercent: REVEAL.birthPercent,
@@ -203,43 +297,12 @@ export function ServicesSection({
       });
     }, sectionEl);
 
-    let active = true;
-    const getSectionTop = () => sectionEl.getBoundingClientRect().top + window.scrollY;
-    let lastSectionTop = getSectionTop();
-    let resizeRaf = 0;
-
-    const scheduleRefresh = () => {
-      if (!active) return;
-      cancelAnimationFrame(resizeRaf);
-      resizeRaf = requestAnimationFrame(() => {
-        if (active) ScrollTrigger.refresh();
-      });
-    };
-
-    scheduleRefresh();
-    const syncTimer = window.setTimeout(scheduleRefresh, 280);
-    document.fonts?.ready?.then(scheduleRefresh);
-
-    const resizeObserver =
-      typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(() => {
-            const nextTop = getSectionTop();
-            if (Math.abs(nextTop - lastSectionTop) > 4) {
-              lastSectionTop = nextTop;
-              scheduleRefresh();
-            }
-          })
-        : null;
-
-    if (resizeObserver) {
-      resizeObserver.observe(document.documentElement);
-    }
+    let refreshRaf = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
 
     return () => {
-      active = false;
-      cancelAnimationFrame(resizeRaf);
-      window.clearTimeout(syncTimer);
-      resizeObserver?.disconnect();
+      window.cancelAnimationFrame(refreshRaf);
       mm.revert();
       ctx.revert();
     };
@@ -329,6 +392,11 @@ export function ServicesSection({
               className={styles.bandArticle}
             >
               <div data-band-curtain className={styles.bandSurface}>
+                <span
+                  className={styles.bandMobileCurtain}
+                  data-band-mobile-curtain
+                  aria-hidden="true"
+                />
                 <div className={styles.bandNoiseOverlay} aria-hidden="true" />
                 {/* Diegetic splice seam overlap indicator (A1 grid breakage) */}
                 <span className={styles.bandSeamTab} aria-hidden="true">
@@ -396,6 +464,7 @@ export function ServicesSection({
                   className={styles.bandDrawer}
                   data-open={isExpanded ? "true" : "false"}
                   aria-hidden={!isExpanded}
+                  onTransitionEnd={refreshAfterDrawerTransition}
                 >
                   <div className={styles.bandDrawerOverflow}>
                     <div className={styles.bandDrawerGrid}>

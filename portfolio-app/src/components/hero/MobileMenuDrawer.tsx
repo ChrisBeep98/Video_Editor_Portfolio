@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import { CONTACT_CONTENT } from "@/components/contact/contact-content";
 import { withBasePath } from "@/lib/asset-path";
 import { prefersReducedMotion } from "@/lib/motion";
 import type { HeroNavItem } from "./hero-content";
@@ -26,44 +27,68 @@ const MOBILE_NAV_LINKS = [
 
 const CAPABILITY_TAGS = ["Edición", "Postproducción", "Motion"] as const;
 
-type MobileSocialKey = "instagram" | "youtube" | "behance";
+type MobileSocialKey = "instagram" | "whatsapp" | "email";
 
 function MobileSocialIcon({ platform }: { platform: MobileSocialKey }) {
   if (platform === "instagram") {
     return (
       <svg
         viewBox="0 0 24 24"
-        width="13"
-        height="13"
+        width="13.5"
+        height="13.5"
         fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
+        strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
       >
-        <rect x="3" y="3" width="18" height="18" rx="5" />
-        <circle cx="12" cy="12" r="4" />
-        <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+        <defs>
+          <linearGradient
+            id="mobile-menu-ig-grad"
+            x1="3"
+            y1="21"
+            x2="21"
+            y2="3"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#F58529" />
+            <stop offset="50%" stopColor="#DD2A7B" />
+            <stop offset="100%" stopColor="#8134AF" />
+          </linearGradient>
+        </defs>
+        <rect
+          x="3"
+          y="3"
+          width="18"
+          height="18"
+          rx="5"
+          stroke="url(#mobile-menu-ig-grad)"
+        />
+        <circle cx="12" cy="12" r="4" stroke="url(#mobile-menu-ig-grad)" />
+        <circle cx="17.2" cy="6.8" r="1" fill="#F58529" stroke="none" />
       </svg>
     );
   }
 
-  if (platform === "youtube") {
+  if (platform === "whatsapp") {
     return (
       <svg
         viewBox="0 0 24 24"
         width="14"
         height="14"
         fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
+        stroke="#25D366"
+        strokeWidth="1.75"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
       >
-        <rect x="2.5" y="5" width="19" height="14" rx="4" />
-        <polygon points="10 9.2 15.6 12 10 14.8" fill="currentColor" stroke="none" />
+        <path d="M20 11.5a8.5 8.5 0 0 1-12.5 7.45L3 20.5l1.55-4.4A8.5 8.5 0 1 1 20 11.5Z" />
+        <path
+          d="M9.3 8.8c.2-.4.4-.4.6-.4h.5c.2 0 .4.1.5.4l.65 1.5c.1.2.1.4 0 .6l-.4.45c-.15.2-.15.4 0 .6.4.8 1.05 1.4 1.85 1.8.2.1.4.1.6 0l.55-.45c.2-.15.4-.15.6 0l1.45.65c.2.1.3.3.3.5v.5c0 .3-.2.6-.5.7-.5.2-1.4.4-2.75-.2-1.55-.7-2.95-2.1-3.65-3.65-.6-1.35-.4-2.25-.2-2.75Z"
+          fill="#25D366"
+          stroke="none"
+        />
       </svg>
     );
   }
@@ -74,18 +99,24 @@ function MobileSocialIcon({ platform }: { platform: MobileSocialKey }) {
       width="14"
       height="14"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
+      stroke="#38BDF8"
+      strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M3.5 17V7h4.2a2.4 2.4 0 0 1 0 4.8H3.5m4.5 0a2.6 2.6 0 0 1 0 5.2H3.5" />
-      <path d="M14.5 14h6a3 3 0 1 0-.7 2" />
-      <line x1="15.5" y1="8.2" x2="19.5" y2="8.2" />
+      <rect x="3" y="5.2" width="18" height="13.6" rx="2.4" />
+      <polyline points="4 6.5 12 13 20 6.5" />
     </svg>
   );
 }
+
+const INSTAGRAM_LINK = CONTACT_CONTENT.social.links.find(
+  (item) => item.platform === "instagram"
+);
+const WHATSAPP_LINK = CONTACT_CONTENT.social.links.find(
+  (item) => item.platform === "whatsapp"
+);
 
 const SOCIAL_PILLS: readonly {
   platform: MobileSocialKey;
@@ -97,22 +128,24 @@ const SOCIAL_PILLS: readonly {
   {
     platform: "instagram",
     label: "IG",
-    fullName: "Instagram",
-    href: "https://www.instagram.com/christiansandovalmona/",
+    fullName: INSTAGRAM_LINK?.label ?? "Instagram",
+    href: INSTAGRAM_LINK?.href ?? "https://www.instagram.com/christiansandovalmona/",
     external: true,
   },
   {
-    platform: "youtube",
-    label: "YT",
-    fullName: "Ver proyectos y reels",
-    href: "#work",
-    external: false,
+    platform: "whatsapp",
+    label: "WA",
+    fullName: WHATSAPP_LINK?.label ?? "WhatsApp",
+    href:
+      WHATSAPP_LINK?.href ??
+      "https://api.whatsapp.com/send/?phone=573107135820&text&type=phone_number&app_absent=0",
+    external: true,
   },
   {
-    platform: "behance",
-    label: "BE",
-    fullName: "Contacto y archivo",
-    href: "#contact",
+    platform: "email",
+    label: "EMAIL",
+    fullName: `Enviar correo a ${CONTACT_CONTENT.inquiries.email}`,
+    href: `mailto:${CONTACT_CONTENT.inquiries.email}`,
     external: false,
   },
 ];
@@ -352,7 +385,7 @@ export function MobileMenuDrawer({
                   className={styles.mobileDrawerPill}
                   aria-label={pill.fullName}
                   onClick={(event) => {
-                    if (!pill.external) {
+                    if (pill.href.startsWith("#")) {
                       event.preventDefault();
                       handleAnchorClick(pill.href);
                     }

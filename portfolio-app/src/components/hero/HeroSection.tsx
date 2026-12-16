@@ -123,7 +123,7 @@ export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
 
     const applyScroll = () => {
       rafId = 0;
-      const scrollable = Math.max(1, window.innerHeight);
+      const scrollable = Math.max(1, curtainEl.offsetHeight || window.innerHeight);
       const p = clamp01(window.scrollY / scrollable);
 
       if (reduced) {
@@ -297,7 +297,10 @@ export function HeroSection({ content = HERO_CONTENT }: HeroSectionProps) {
 
                   <div
                     className={styles.mobilePosterCredits}
-                    aria-label="Edición cinematográfica para marcas y creadores — films corporativos y formato corto, editados para retención y etalonados como cine."
+                    role="group"
+                    aria-label={content.mobileSlate.credits
+                      .map(([left, right]) => `${left}, ${right}`)
+                      .join(". ")}
                   >
                     {content.mobileSlate.credits.map(([left, right], idx) => (
                       <div

@@ -33,7 +33,7 @@ export const ABOUT_CONTENT: AboutContent = {
   storyCol1:
     "Llegué a la edición de video atrapado por cómo el ritmo, la luz y un buen corte transforman por completo lo que sientes al ver una escena. Empecé probando secuencias hasta entender que montar es construir intención y pulso.",
   storyCol2:
-    "Hoy trabajo mano a mano con marcas, creadores y proyectos de viaje, cuidando el montaje, el diseño sonoro y el etalonaje de principio a fin para que cada pieza retenga con identidad propia.",
+    "Hoy trabajo junto a marcas, creadores y proyectos de viaje. Me enfoco en el montaje, el sonido y la imagen para que cada pieza tenga un estilo propio.",
   backgroundImage: {
     src: withBasePath("/media/About%20christian/Background.webp"),
     alt: "Fondo azul profundo con haces de luz ámbar y textura de película 35mm",

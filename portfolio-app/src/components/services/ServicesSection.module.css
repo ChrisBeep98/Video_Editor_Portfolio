@@ -5,6 +5,7 @@
   background: var(--color-surface-bg-base);
   color: var(--color-text-primary);
   overflow-x: clip;
+  overflow-anchor: none;
 }
 
 /* Top header-clearance bar so fixed HeroHeader stays high-contrast before Band 1 */
@@ -188,6 +189,10 @@
   width: 100%;
   background: var(--band-bg);
   color: var(--band-fg);
+}
+
+.bandMobileCurtain {
+  display: none;
 }
 
 .bandNoiseOverlay {
@@ -701,6 +706,22 @@
 
 /* Mobile (<= 767px): Desktop-matched band cadence, hide numbers/subtitles + right-align split bands */
 @media (max-width: 767px) {
+  .bandMobileCurtain {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: block;
+    background: var(--band-bg);
+    pointer-events: none;
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .bandNoiseOverlay {
+    filter: none;
+    opacity: 0.36;
+  }
+
   .bandTrigger {
     display: flex;
     flex-direction: column;
@@ -750,6 +771,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .bandMobileCurtain {
+    display: none;
+  }
+
   .bandSurface,
   .bandTitleRow,
   .bandSeamTab,

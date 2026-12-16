@@ -1790,12 +1790,28 @@
 
 /* Mobile (< 640px): Framed 35mm cinema still dissolving into obsidian + centered slate */
 @media (max-width: 639px) {
+  /* Keep the mobile screening-room look while avoiding full-frame paint effects. */
+  .heroSection {
+    box-shadow: none;
+  }
+
   .mediaBackdrop {
     inset: 0 0 auto 0;
     height: clamp(315px, 56svh, 500px);
     border-radius: 0;
     background: var(--color-surface-bg-base);
     box-shadow: none;
+    animation: heroMobileMediaReveal 800ms var(--ease-awwwards) both;
+  }
+
+  .heroNoiseOverlay {
+    filter: none;
+    mix-blend-mode: screen;
+    opacity: 0.36;
+  }
+
+  .mediaFrame[data-latent-active="true"] {
+    animation: heroMediaZoom 2100ms var(--ease-awwwards) 0ms both;
   }
 
   .mediaElement {
@@ -1990,6 +2006,11 @@
   .mobilePosterCreditRight {
     color: var(--color-text-secondary);
   }
+}
+
+@keyframes heroMobileMediaReveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @media (max-width: 359px) {

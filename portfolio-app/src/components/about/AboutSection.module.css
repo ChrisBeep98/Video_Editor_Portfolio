@@ -7,6 +7,7 @@
   background: var(--color-surface-bg-base);
   color: var(--color-text-primary);
   overflow: hidden;
+  overflow-anchor: none;
 }
 
 .stageScaleFrame {
@@ -380,6 +381,29 @@
   .aboutSection {
     height: auto;
     min-height: 100svh;
+  }
+
+  .stageScaleFrame,
+  .bgLayer,
+  .bgBleedFrame,
+  .bgBreathFrame,
+  .bgShutterVeil,
+  .word1Slot,
+  .word2Slot,
+  .word3Slot,
+  .word4Slot,
+  .portraitLayer,
+  .portraitBreathFrame {
+    will-change: auto;
+  }
+
+  .aboutNoiseOverlay {
+    filter: none;
+    opacity: 0.36;
+  }
+
+  .portraitImage {
+    filter: drop-shadow(0 0.75rem 1.5rem rgb(9 12 18 / 0.38));
   }
 
   .stageGrid {
