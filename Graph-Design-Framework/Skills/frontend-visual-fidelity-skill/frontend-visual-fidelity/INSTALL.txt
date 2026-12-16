@@ -1,0 +1,9 @@
+INSTALL
+
+Copy the entire frontend-visual-fidelity folder into your coding agent's skills directory.
+Do not separate SKILL.md from references/.
+
+Invoke it with:
+  Use the frontend-visual-fidelity skill to implement this attached UI reference.
+
+The bundled atlas is the default visual-language guide. The latest task-specific screenshot always controls the component's actual content and layout.

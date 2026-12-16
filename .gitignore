@@ -1,0 +1,9 @@
+# Build outputs & dependencies at repo root
+/.next/
+/node_modules/
+/out/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.tsbuildinfo

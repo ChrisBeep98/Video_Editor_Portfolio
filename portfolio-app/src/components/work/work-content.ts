@@ -1,3 +1,5 @@
+import { withBasePath } from "@/lib/asset-path";
+
 export interface WorkProjectItem {
   id: string;
   index: string;
@@ -43,9 +45,9 @@ export const WORK_CONTENT: WorkSectionContent = {
       year: "2026",
       aspectRatio: 9 / 16,
       media: {
-        src: "/media/work-05-entrevistas.jpg",
-        poster: "/media/work-05-entrevistas.jpg",
-        videoSrc: "/media/Portfolio%20Videos/Mente_Podcast_01.mp4",
+        src: withBasePath("/media/work-05-entrevistas.jpg"),
+        poster: withBasePath("/media/work-05-entrevistas.jpg"),
+        videoSrc: withBasePath("/media/Portfolio%20Videos/Mente_Podcast_01.mp4"),
         alt: "Clip editorial de podcast en formato vertical 9:16",
         type: "video",
       },
@@ -60,9 +62,9 @@ export const WORK_CONTENT: WorkSectionContent = {
       year: "2026",
       aspectRatio: 16 / 9,
       media: {
-        src: "/media/work-01-corporativo.jpg",
-        poster: "/media/work-01-corporativo.jpg",
-        videoSrc: "/media/Portfolio%20Videos/Nodo_Arquitecture_01.mp4",
+        src: withBasePath("/media/work-01-corporativo.jpg"),
+        poster: withBasePath("/media/work-01-corporativo.jpg"),
+        videoSrc: withBasePath("/media/Portfolio%20Videos/Nodo_Arquitecture_01.mp4"),
         alt: "Pieza de arquitectura en formato horizontal 16:9",
         type: "video",
       },
@@ -77,9 +79,9 @@ export const WORK_CONTENT: WorkSectionContent = {
       year: "2026",
       aspectRatio: 9 / 16,
       media: {
-        src: "/media/work-03-reels.jpg",
-        poster: "/media/work-03-reels.jpg",
-        videoSrc: "/media/Portfolio%20Videos/Reel_01_Long-part.mp4",
+        src: withBasePath("/media/work-03-reels.jpg"),
+        poster: withBasePath("/media/work-03-reels.jpg"),
+        videoSrc: withBasePath("/media/Portfolio%20Videos/Reel_01_Long-part.mp4"),
         alt: "Reel corto dinámico en formato vertical 9:16",
         type: "video",
       },
@@ -94,9 +96,9 @@ export const WORK_CONTENT: WorkSectionContent = {
       year: "2026",
       aspectRatio: 9 / 16,
       media: {
-        src: "/media/work-02-marca.jpg",
-        poster: "/media/work-02-marca.jpg",
-        videoSrc: "/media/Portfolio%20Videos/Reel_02_Second-part.mp4",
+        src: withBasePath("/media/work-02-marca.jpg"),
+        poster: withBasePath("/media/work-02-marca.jpg"),
+        videoSrc: withBasePath("/media/Portfolio%20Videos/Reel_02_Second-part.mp4"),
         alt: "Segunda pieza de reel corto en formato vertical 9:16",
         type: "video",
       },
@@ -111,9 +113,9 @@ export const WORK_CONTENT: WorkSectionContent = {
       year: "2026",
       aspectRatio: 9 / 16,
       media: {
-        src: "/media/work-04-producto.jpg",
-        poster: "/media/work-04-producto.jpg",
-        videoSrc: "/media/Portfolio%20Videos/VID-20261117-WA0004.mp4",
+        src: withBasePath("/media/work-04-producto.jpg"),
+        poster: withBasePath("/media/work-04-producto.jpg"),
+        videoSrc: withBasePath("/media/Portfolio%20Videos/VID-20261117-WA0004.mp4"),
         alt: "Pieza de montaje vertical en formato 9:16",
         type: "video",
       },

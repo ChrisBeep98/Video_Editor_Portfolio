@@ -1,3 +1,5 @@
+import { withBasePath } from "@/lib/asset-path";
+
 export interface ContactCreditItem {
   roleLines: [string, string];
   name: string;
@@ -41,7 +43,7 @@ export interface ContactSectionContent {
 
 export const CONTACT_CONTENT: ContactSectionContent = {
   visual: {
-    src: "/media/contact-film-strip.jpg",
+    src: withBasePath("/media/contact-film-strip.jpg"),
     alt: "Tira de película analógica Kodak de 35 mm en blanco y negro con perforaciones",
   },
   inquiries: {

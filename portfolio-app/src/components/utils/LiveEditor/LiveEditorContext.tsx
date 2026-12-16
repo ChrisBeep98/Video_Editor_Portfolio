@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { withBasePath } from "@/lib/asset-path";
 import type {
   PortfolioButtonSize,
   PortfolioButtonVariant,
@@ -174,8 +175,8 @@ export const DEFAULT_LIVE_STATE: LiveEditorState = {
     mediaContrast: 1.06,
     mediaSaturate: 1.04,
     mediaSourceType: "image",
-    mediaSrc: "/media/hero-cinema-still.jpg",
-    introThumbSrc: "/media/hero-reel.gif",
+    mediaSrc: withBasePath("/media/hero-cinema-still.jpg"),
+    introThumbSrc: withBasePath("/media/hero-reel.gif"),
     introCardWidth: 188,
     introCardMediaHeight: 210,
     showIntroCard: true,

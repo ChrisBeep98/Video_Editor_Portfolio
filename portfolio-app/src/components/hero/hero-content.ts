@@ -1,3 +1,5 @@
+import { withBasePath } from "@/lib/asset-path";
+
 export interface HeroNavItem {
   index: string;
   label: string;
@@ -67,7 +69,7 @@ export const HERO_CONTENT: HeroContent = {
   introCard: {
     title: "Hola, soy Christian",
     subtitle: "Editor & Colorista",
-    thumbSrc: "/media/hero-reel.gif",
+    thumbSrc: withBasePath("/media/hero-reel.gif"),
   },
   supportingSegments: [
     { text: "Edición cinematográfica", highlight: true },
@@ -89,9 +91,9 @@ export const HERO_CONTENT: HeroContent = {
     ],
   },
   media: {
-    src: "/media/hero-cinema-still.jpg",
+    src: withBasePath("/media/hero-cinema-still.jpg"),
     alt: "Fotograma cinematográfico en 35mm con iluminación ámbar direccional y sombras azul profundo",
-    poster: "/media/hero-cinema-still.jpg",
+    poster: withBasePath("/media/hero-cinema-still.jpg"),
     type: "image",
   },
 };

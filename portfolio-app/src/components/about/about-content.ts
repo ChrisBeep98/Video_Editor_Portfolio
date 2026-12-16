@@ -1,3 +1,5 @@
+import { withBasePath } from "@/lib/asset-path";
+
 export interface AboutContent {
   roleTitle: string;
   roleSubtitle: string;
@@ -33,11 +35,11 @@ export const ABOUT_CONTENT: AboutContent = {
   storyCol2:
     "Hoy trabajo mano a mano con marcas, creadores y proyectos de viaje, cuidando el montaje, el diseño sonoro y el etalonaje de principio a fin para que cada pieza retenga con identidad propia.",
   backgroundImage: {
-    src: "/media/About%20christian/Background.png",
+    src: withBasePath("/media/About%20christian/Background.png"),
     alt: "Fondo azul profundo con haces de luz ámbar y textura de película 35mm",
   },
   portraitImage: {
-    src: "/media/About%20christian/christian%20PNG.png",
+    src: withBasePath("/media/About%20christian/christian%20PNG.png"),
     alt: "Retrato de Christian Sandoval Moná iluminado con luz lateral ámbar",
   },
 };

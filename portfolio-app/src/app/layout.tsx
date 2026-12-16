@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Inter, Jost, Six_Caps } from "next/font/google";
 import localFont from "next/font/local";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
+import { withBasePath } from "@/lib/asset-path";
 
 const harmera = localFont({
   src: "./fonts/Harmera.otf",
@@ -49,6 +50,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body
         className={`${harmera.variable} ${jost.variable} ${sixCaps.variable} ${inter.variable}`}
+        style={
+          {
+            "--noise-texture-url": `url("${withBasePath("/media/Textures/NOise_TExture.png")}")`,
+          } as CSSProperties
+        }
       >
         <SmoothScrollProvider />
         {children}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
@@ -16,6 +16,7 @@ import {
   type ProcessContent,
   type ProcessDeliveryPreset,
   type ProcessDeliveryPresetId,
+  type ProcessSoundTrackId,
 } from "./process-content";
 import styles from "./ProcessSection.module.css";
 
@@ -24,10 +25,91 @@ interface ProcessSectionProps {
   theme?: "light" | "dark";
 }
 
+const SOUND_SCRUBBER_BARS = [
+  6, 6, 8, 8, 10, 14, 18, 14, 20, 26, 22, 30, 38, 30, 44, 54, 42, 62, 74, 58,
+  46, 68, 84, 92, 72, 54, 66, 82, 62, 48, 56, 70, 58, 44, 52, 68, 86, 94, 78,
+  62, 76, 66, 50, 58, 46, 36, 42, 32, 24, 28, 20, 16, 18, 12, 10, 8, 8, 6, 6, 6,
+] as const;
+
+type ScrubberTone = ProcessSoundTrackId | "neutral";
+
+const SOUND_STREAM_EVENTS: readonly {
+  id: ProcessSoundTrackId;
+  left: string;
+}[] = [
+  { id: "musica", left: "17%" },
+  { id: "ambiente", left: "40%" },
+  { id: "foley", left: "65%" },
+  { id: "sfx", left: "87%" },
+];
+
+function getScrubberBarTone(index: number): ScrubberTone {
+  if (index >= 6 && index <= 14) return "musica";
+  if (index >= 20 && index <= 28) return "ambiente";
+  if (index >= 35 && index <= 43) return "foley";
+  if (index >= 49 && index <= 56) return "sfx";
+  return "neutral";
+}
+
+function SoundStemGlyph({ trackId }: { trackId: ProcessSoundTrackId }) {
+  if (trackId === "musica") {
+    return (
+      <svg viewBox="0 0 18 18" className={styles.soundGlyphSvg} aria-hidden="true">
+        <path
+          d="M7 13.2 V4.5 L14.5 3.1 V11.8"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="5.2" cy="13.5" r="1.9" fill="currentColor" />
+        <circle cx="12.7" cy="12.1" r="1.9" fill="currentColor" />
+      </svg>
+    );
+  }
+  if (trackId === "ambiente") {
+    return (
+      <svg viewBox="0 0 18 18" className={styles.soundGlyphSvg} aria-hidden="true">
+        <path
+          d="M3 5.5 Q5.5 3.6 8 5.5 T13 5.5 T15.2 5.2 M3 9.2 Q5.5 7.3 8 9.2 T13 9.2 T15.2 8.9 M3 12.9 Q5.5 11 8 12.9 T13 12.9 T15.2 12.6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.45"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+  if (trackId === "foley") {
+    return (
+      <svg viewBox="0 0 18 18" className={styles.soundGlyphSvg} aria-hidden="true">
+        <path
+          d="M3.5 7.5 V10.5 M6.2 5.2 V12.8 M9 3.6 V14.4 M11.8 5.6 V12.4 M14.5 7.4 V10.6"
+          stroke="currentColor"
+          strokeWidth="1.55"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 18 18" className={styles.soundGlyphSvg} aria-hidden="true">
+      <path
+        d="M8.5 2.5 L9.8 6.8 L14 8.2 L9.8 9.6 L8.5 13.8 L7.2 9.6 L3 8.2 L7.2 6.8 Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      <circle cx="13.8" cy="13.3" r="1.1" fill="currentColor" />
+    </svg>
+  );
+}
+
 /**
- * Section 5 ("Mi Proceso"): 3-card editorial UI showcase ("Importar · Editar · Perfeccionar")
- * featuring pure interactive UI widgets (segmented media picker, right-bleeding NLE timeline,
- * and 3D asset inspector with keyframe diamond sliders) backed by AWWWARDS-RUBRIC choreography.
+ * Section 5 ("Mi Proceso"): 7-card editorial UI showcase ("Importar · Sound Design · Editar · Perfeccionar · Color · Motion · Delivery")
+ * featuring pure interactive UI widgets backed by AWWWARDS-RUBRIC choreography.
  */
 export function ProcessSection({
   content = PROCESS_CONTENT,
@@ -39,6 +121,9 @@ export function ProcessSection({
   const deliveryVideoRef = useRef<HTMLVideoElement | null>(null);
 
   const [latentActive, setLatentActive] = useState(false);
+  const [soundPlaying, setSoundPlaying] = useState(true);
+  const [activeSoundTrackId, setActiveSoundTrackId] =
+    useState<ProcessSoundTrackId>("foley");
   const [isPlaying, setIsPlaying] = useState(false);
   const [selectedClipId, setSelectedClipId] = useState<string>("clip-3d");
   const [activeAction, setActiveAction] = useState<"left" | "right" | null>(null);
@@ -118,6 +203,9 @@ export function ProcessSection({
         const sliderFills = gsap.utils.toArray<HTMLElement>(
           "[data-process-slider-fill]"
         );
+        const soundPills = gsap.utils.toArray<HTMLElement>(
+          "[data-sound-pill]"
+        );
         const topFloat = gsap.utils.toArray<HTMLElement>(
           "[data-process-float-top]"
         );
@@ -189,6 +277,22 @@ export function ProcessSection({
             scrollTrigger: {
               trigger: sliderFills[0],
               start: "top 90%",
+              once: true,
+            },
+          });
+        }
+
+        if (soundPills.length > 0) {
+          gsap.from(soundPills, {
+            y: 16,
+            opacity: 0,
+            duration: DUR.base,
+            ease: EASE.dramatic,
+            stagger: STAGGER.tight,
+            clearProps: "transform,opacity,willChange",
+            scrollTrigger: {
+              trigger: soundPills[0],
+              start: "top 88%",
               once: true,
             },
           });
@@ -282,12 +386,30 @@ export function ProcessSection({
     }
   }, [latentActive, deliveryPreviewActive]);
 
-  const importStep = content.steps[0];
-  const editStep = content.steps[1];
-  const enhanceStep = content.steps[2];
-  const colorStep = content.steps[3];
-  const motionStep = content.steps[4];
-  const deliveryStep = content.steps[5];
+  const importStep = content.steps.find((step) => step.id === "import");
+  const soundStep = content.steps.find((step) => step.id === "sound");
+  const editStep = content.steps.find((step) => step.id === "edit");
+  const enhanceStep = content.steps.find((step) => step.id === "enhance");
+  const colorStep = content.steps.find((step) => step.id === "color");
+  const motionStep = content.steps.find((step) => step.id === "motion");
+  const deliveryStep = content.steps.find((step) => step.id === "delivery");
+
+  const activeSoundTrack =
+    content.soundSuite.tracks.find((t) => t.id === activeSoundTrackId) ??
+    content.soundSuite.tracks[2];
+  const soundPinPositions: Record<ProcessSoundTrackId, string> = {
+    musica: "12%",
+    ambiente: "37.3%",
+    foley: "62.7%",
+    sfx: "88%",
+  };
+  const soundPinX = soundPinPositions[activeSoundTrack.id];
+  const soundBarPhaseClasses = [
+    styles.soundBarP0,
+    styles.soundBarP1,
+    styles.soundBarP2,
+    styles.soundBarP3,
+  ] as const;
 
   const activeColorLook =
     content.colorSuite.looks.find((l) => l.id === colorLookId) ??
@@ -453,6 +575,166 @@ export function ProcessSection({
               <div className={styles.stepCopy}>
                 <h3 className={styles.stepTitle}>{importStep.title}</h3>
                 <p className={styles.stepDesc}>{importStep.description}</p>
+              </div>
+            )}
+          </article>
+
+          {/* CARD 02 — SOUND DESIGN (Minimalist Iridescent Wave + Single Glass Scrubber + 4 Bottom Stem Pills) */}
+          <article className={styles.stepColumn}>
+            <div
+              className={`${styles.cardFrame} ${styles.cardDark} ${styles.cardSoundStage}`}
+              data-process-card
+              data-playing={soundPlaying ? "true" : "false"}
+              style={{ "--sound-pin-x": soundPinX } as CSSProperties}
+            >
+              {/* Zone A: Expansive Iridescent 3D Wave + Top-Left Ripple Chip */}
+              <div className={styles.soundHeroZone}>
+                <div className={styles.soundWaveBackdrop} aria-hidden="true">
+                  <Image
+                    src={content.soundSuite.heroWaveSrc}
+                    alt={content.soundSuite.heroWaveAlt}
+                    fill
+                    unoptimized
+                    sizes="(max-width: 767px) 92vw, 46vw"
+                    className={styles.soundWaveImg}
+                  />
+                </div>
+
+                {/* Minimal Top-Left Monochrome Ripple Pill */}
+                <div className={styles.soundSourceChip} aria-hidden="true">
+                  <div className={styles.soundSourceThumb}>
+                    <Image
+                      src={content.soundSuite.rippleThumbSrc}
+                      alt={content.soundSuite.rippleThumbAlt}
+                      fill
+                      sizes="56px"
+                      className={styles.soundSourceImg}
+                    />
+                  </div>
+                  <span className={styles.soundSourceSpacer} />
+                  <span className={styles.soundSourceDots}>
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                </div>
+              </div>
+
+              {/* Zone B: Minimalist Floating Timecode Pin + Glass Scrubber + 4 Stem Pills */}
+              <div className={styles.soundBottomDock}>
+                <div className={styles.soundFloatingPin} aria-hidden="true">
+                  <span className={styles.soundFloatingTime}>
+                    {activeSoundTrack.timecode}
+                  </span>
+                  <span className={styles.soundFloatingNeedle} />
+                </div>
+
+                <div className={styles.soundScrubberBar}>
+                  <span className={styles.soundScrubberGlint} aria-hidden="true" />
+                  <button
+                    type="button"
+                    className={styles.soundPlayBtn}
+                    onClick={() => setSoundPlaying((prev) => !prev)}
+                    aria-label={
+                      soundPlaying
+                        ? "Pausar diseño sonoro"
+                        : "Reproducir diseño sonoro"
+                    }
+                  >
+                    {soundPlaying ? (
+                      <svg viewBox="0 0 16 16" className={styles.soundPlaySvg} aria-hidden="true">
+                        <rect x="4" y="3.5" width="2.4" height="9" rx="0.8" fill="currentColor" />
+                        <rect x="9.6" y="3.5" width="2.4" height="9" rx="0.8" fill="currentColor" />
+                      </svg>
+                    ) : (
+                      <svg viewBox="0 0 16 16" className={styles.soundPlaySvg} aria-hidden="true">
+                        <path d="M5 3.5 L12.5 8 L5 12.5 Z" fill="currentColor" />
+                      </svg>
+                    )}
+                  </button>
+
+                  <span className={styles.soundScrubberTime}>
+                    {content.soundSuite.timecode.split(" / ")[0]}{" "}
+                    <span className={styles.soundScrubberTimeTotal}>
+                      / {content.soundSuite.timecode.split(" / ")[1]}
+                    </span>
+                  </span>
+
+                  <div className={styles.soundScrubberWaveWrap} aria-hidden="true">
+                    <div className={styles.soundWaveTrackLeftSlow}>
+                      {[0, 1].map((copy) => (
+                        <div key={copy} className={styles.soundWaveTileHalf}>
+                          {SOUND_STREAM_EVENTS.map((ev) => (
+                            <span
+                              key={ev.id}
+                              className={styles.soundEventChip}
+                              data-tone={ev.id}
+                              style={{ left: ev.left }}
+                            >
+                              <SoundStemGlyph trackId={ev.id} />
+                            </span>
+                          ))}
+                          <svg
+                            viewBox="0 0 300 32"
+                            preserveAspectRatio="none"
+                            className={styles.soundWaveTileSvg}
+                          >
+                            {SOUND_SCRUBBER_BARS.map((h, i) => {
+                              const bh = (h / 100) * 19;
+                              return (
+                                <rect
+                                  key={i}
+                                  x={i * 5 + 1.5}
+                                  y={12 + (20 - bh) / 2}
+                                  width="1.2"
+                                  height={bh}
+                                  rx="0.6"
+                                  fill="currentColor"
+                                  data-tone={getScrubberBarTone(i)}
+                                  className={`${styles.soundScrubberRect} ${soundBarPhaseClasses[i % 4]}`}
+                                />
+                              );
+                            })}
+                          </svg>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <span
+                    className={styles.soundScrubberBadge}
+                    data-track={activeSoundTrack.id}
+                  >
+                    {activeSoundTrack.badge}
+                  </span>
+                </div>
+
+                <div className={styles.soundPillsDock}>
+                  {content.soundSuite.tracks.map((track) => {
+                    const isActive = track.id === activeSoundTrack.id;
+                    return (
+                      <button
+                        key={track.id}
+                        type="button"
+                        onClick={() => setActiveSoundTrackId(track.id)}
+                        className={styles.soundStemPill}
+                        data-active={isActive ? "true" : "false"}
+                        data-track={track.id}
+                        data-sound-pill
+                      >
+                        <SoundStemGlyph trackId={track.id} />
+                        <span>{track.pillLabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {soundStep && (
+              <div className={styles.stepCopy}>
+                <h3 className={styles.stepTitle}>{soundStep.title}</h3>
+                <p className={styles.stepDesc}>{soundStep.description}</p>
               </div>
             )}
           </article>
@@ -1086,65 +1368,15 @@ export function ProcessSection({
                 {/* Left Player */}
                 <div className={styles.motionPlayerBox}>
                   <div className={styles.motionStage}>
-                    {/* Radial Indigo Tunnel / Kinetic Rings Backdrop + Slanted "MO" Kinetic Type */}
-                    <svg
-                      viewBox="0 0 360 190"
-                      className={styles.motionCanvasSvg}
-                      preserveAspectRatio="xMidYMid slice"
-                      aria-hidden="true"
-                    >
-                      <defs>
-                        <radialGradient id="motionVortexBg" cx="56%" cy="48%" r="65%">
-                          <stop offset="0%" stopColor="#6948ff" stopOpacity="0.88" />
-                          <stop offset="48%" stopColor="#2c1c72" stopOpacity="0.82" />
-                          <stop offset="100%" stopColor="#090a10" stopOpacity="1" />
-                        </radialGradient>
-                        <linearGradient id="motionMoFill" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#ffffff" />
-                          <stop offset="72%" stopColor="#e5e8f2" />
-                          <stop offset="100%" stopColor="#b8c0d4" />
-                        </linearGradient>
-                      </defs>
-
-                      <rect width="360" height="190" fill="#07080d" />
-                      <ellipse cx="198" cy="96" rx="145" ry="94" fill="url(#motionVortexBg)" opacity="0.92" />
-
-                      {/* Concentric Tunnel Ribbons */}
-                      {[136, 118, 100, 84, 68, 52, 38].map((r, idx) => (
-                        <ellipse
-                          key={r}
-                          cx={198 - idx * 2}
-                          cy={96 + idx * 1.5}
-                          rx={r}
-                          ry={r * 0.72}
-                          fill="none"
-                          stroke="#7b5cff"
-                          strokeOpacity={0.18 + idx * 0.07}
-                          strokeWidth={4 - idx * 0.35}
-                        />
-                      ))}
-
-                      {/* Slanted High-Contrast White "MO" Display Letters */}
-                      <g
-                        transform={
-                          motionPlaying
-                            ? "translate(6, -3) scale(1.03) skewX(-15)"
-                            : "skewX(-15)"
-                        }
-                      >
-                        <text
-                          x="64"
-                          y="162"
-                          fill="url(#motionMoFill)"
-                          fontSize="156"
-                          fontWeight="900"
-                          letterSpacing="-12"
-                          fontFamily="system-ui, -apple-system, sans-serif"
-                        >
-                          MO
-                        </text>
-                      </g>
-                    </svg>
+                    {/* Animated Sphere-to-Tunnel Motion Typography GIF */}
+                    <Image
+                      src={content.motionSuite.previewGifSrc}
+                      alt={content.motionSuite.previewGifAlt}
+                      fill
+                      unoptimized
+                      sizes="(max-width: 767px) 85vw, 32vw"
+                      className={styles.motionStageGif}
+                    />
 
                     {/* Player HUD Overlay */}
                     <div className={styles.motionPlayerHud}>

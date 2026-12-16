@@ -1,10 +1,25 @@
+import { withBasePath } from "@/lib/asset-path";
+
 export type ProcessCardKind =
   | "import"
+  | "sound"
   | "edit"
   | "enhance"
   | "color"
   | "motion"
   | "delivery";
+
+export type ProcessSoundTrackId = "musica" | "ambiente" | "foley" | "sfx";
+
+export interface ProcessSoundTrackSpec {
+  id: ProcessSoundTrackId;
+  label: string;
+  pillLabel: string;
+  badge: string;
+  timecode: string;
+  playheadPct: number;
+  scrubberPct: number;
+}
 
 export type ProcessImportTab = "Vídeos" | "Imágenes" | "Audio";
 
@@ -100,6 +115,18 @@ export interface ProcessContent {
     tabs: readonly ProcessImportTab[];
     tiles: readonly ProcessImportTileSpec[];
   };
+  soundSuite: {
+    heroWaveSrc: string;
+    heroWaveAlt: string;
+    rippleThumbSrc: string;
+    rippleThumbAlt: string;
+    timecode: string;
+    durationLabel: string;
+    durationValue: string;
+    durationUnit: string;
+    rulerMarks: readonly string[];
+    tracks: readonly ProcessSoundTrackSpec[];
+  };
   timeline: {
     timecode: string;
     durationLabel: string;
@@ -126,6 +153,8 @@ export interface ProcessContent {
     looks: readonly ProcessColorLookPreset[];
   };
   motionSuite: {
+    previewGifSrc: string;
+    previewGifAlt: string;
     timecode: string;
     playheadBadge: string;
     resolution: string;
@@ -155,7 +184,7 @@ export const PROCESS_CONTENT: ProcessContent = {
   eyebrow: "(04) — MI PROCESO",
   headline: "DE LA IDEA AL CORTE FINAL",
   subtitle:
-    "De material bruto a pieza lista para publicar, en seis etapas claras.",
+    "De material bruto a pieza lista para publicar, en siete etapas claras.",
   steps: [
     {
       id: "import",
@@ -165,36 +194,43 @@ export const PROCESS_CONTENT: ProcessContent = {
         "Reúno videos, fotografía, música y dirección creativa desde cualquier fuente, listos al instante.",
     },
     {
-      id: "edit",
+      id: "sound",
       index: "02",
+      title: "Sound Design",
+      description:
+        "Diseño sonoro inmersivo. Música, ambientes, SFX y efectos sincronizados al frame.",
+    },
+    {
+      id: "edit",
+      index: "03",
       title: "Editar",
       description:
         "Montaje preciso en línea de tiempo con control de ritmo, velocidad, locución y motion graphics.",
     },
     {
       id: "enhance",
-      index: "03",
+      index: "04",
       title: "Perfeccionar",
       description:
         "Capas de animación, transiciones y profundidad espacial para elevar cada frame.",
     },
     {
       id: "color",
-      index: "04",
+      index: "05",
       title: "Color",
       description:
         "Corrección y color grading. Exposición, contraste, tonos y atmósfera cinematográfica.",
     },
     {
       id: "motion",
-      index: "05",
+      index: "06",
       title: "Motion",
       description:
         "Motion graphics y animación. Transiciones, títulos, efectos y elementos gráficos.",
     },
     {
       id: "delivery",
-      index: "06",
+      index: "07",
       title: "Delivery",
       description:
         "Exportación y entrega. Render, formatos, optimización y versiones finales.",
@@ -206,50 +242,99 @@ export const PROCESS_CONTENT: ProcessContent = {
       {
         id: "tile-1",
         slotClass: "importSlot1",
-        src: "/media/import-art-01.jpg",
+        src: withBasePath("/media/import-art-01.jpg"),
         alt: "Superficie 3D azul hielo inflada con trazo naranja en relieve",
       },
       {
         id: "tile-2",
         slotClass: "importSlot2",
-        src: "/media/work-03-reels.jpg",
+        src: withBasePath("/media/work-03-reels.jpg"),
         alt: "Bailarina saltando bajo un haz de luz volumétrica dorada",
       },
       {
         id: "tile-3",
         slotClass: "importSlot3",
-        src: "/media/import-art-03.jpg",
+        src: withBasePath("/media/import-art-03.jpg"),
         alt: "Caballos al galope en trama de semitonos azul cobalto",
       },
       {
         id: "tile-4",
         slotClass: "importSlot4",
-        src: "/media/import-art-02.jpg",
+        src: withBasePath("/media/import-art-02.jpg"),
         alt: "Tipografía expresiva blanca WILD en contraste sobre negro",
       },
       {
         id: "tile-5",
         slotClass: "importSlot5",
-        src: "/media/import-art-04.jpg",
+        src: withBasePath("/media/import-art-04.jpg"),
         alt: "Texto JUSTIFIED tras vidrio estriado con refracción cromática",
       },
       {
         id: "tile-6",
         slotClass: "importSlot6",
-        src: "/media/work-01-corporativo.jpg",
+        src: withBasePath("/media/work-01-corporativo.jpg"),
         alt: "Retrato editorial cinematográfico en primer plano con luz cálida",
       },
       {
         id: "tile-7",
         slotClass: "importSlot7",
-        src: "/media/import-art-05.jpg",
+        src: withBasePath("/media/import-art-05.jpg"),
         alt: "Gráfica tipográfica repetitiva DEPT. ART en tinta roja sobre papel",
       },
       {
         id: "tile-8",
         slotClass: "importSlot8",
-        src: "/media/work-02-marca.jpg",
+        src: withBasePath("/media/work-02-marca.jpg"),
         alt: "Escena nocturna cinematográfica en callejón con lluvia y neón",
+      },
+    ],
+  },
+  soundSuite: {
+    heroWaveSrc: withBasePath("/media/My%20process/sound.gif"),
+    heroWaveAlt: "Animación de onda acústica en bucle sobre escenario oscuro",
+    rippleThumbSrc: withBasePath("/media/sound-ripple-thumb.jpg"),
+    rippleThumbAlt: "Ondas concéntricas monocromáticas de agua",
+    timecode: "00:01.25 / 00:12",
+    durationLabel: "Dur",
+    durationValue: "5s",
+    durationUnit: "sec",
+    rulerMarks: ["0s", "1s", "2s", "3s", "4s"],
+    tracks: [
+      {
+        id: "musica",
+        label: "Música",
+        pillLabel: "Música",
+        badge: "MÚS",
+        timecode: "00:42",
+        playheadPct: 26,
+        scrubberPct: 30,
+      },
+      {
+        id: "ambiente",
+        label: "Ambiente",
+        pillLabel: "Ambiente",
+        badge: "AMB",
+        timecode: "01:18",
+        playheadPct: 42,
+        scrubberPct: 44,
+      },
+      {
+        id: "foley",
+        label: "SFX",
+        pillLabel: "SFX",
+        badge: "SFX",
+        timecode: "01:55",
+        playheadPct: 52,
+        scrubberPct: 56,
+      },
+      {
+        id: "sfx",
+        label: "Efectos",
+        pillLabel: "Efectos",
+        badge: "FX",
+        timecode: "02:34",
+        playheadPct: 74,
+        scrubberPct: 72,
       },
     ],
   },
@@ -265,24 +350,24 @@ export const PROCESS_CONTENT: ProcessContent = {
       { id: "clip-audio", icon: "audio", label: "Honey on the Wind", offsetClass: "clipC" },
     ],
     filmstripSrcs: [
-      "/media/work-01-corporativo.jpg",
-      "/media/work-02-marca.jpg",
-      "/media/work-03-reels.jpg",
-      "/media/work-04-producto.jpg",
-      "/media/work-05-entrevistas.jpg",
-      "/media/work-01-corporativo.jpg",
-      "/media/work-03-reels.jpg",
+      withBasePath("/media/work-01-corporativo.jpg"),
+      withBasePath("/media/work-02-marca.jpg"),
+      withBasePath("/media/work-03-reels.jpg"),
+      withBasePath("/media/work-04-producto.jpg"),
+      withBasePath("/media/work-05-entrevistas.jpg"),
+      withBasePath("/media/work-01-corporativo.jpg"),
+      withBasePath("/media/work-03-reels.jpg"),
     ],
   },
   inspector: {
     title: "3D Carousel",
     subtitle: "Select up to 20 assets",
     assets: [
-      { src: "/media/work-04-producto.jpg", alt: "Detalle macro luminoso para edición" },
-      { src: "/media/work-05-entrevistas.jpg", alt: "Encuadre cálido de entrevista" },
-      { src: "/media/work-03-reels.jpg", alt: "Composición dinámica vertical" },
-      { src: "/media/work-01-corporativo.jpg", alt: "Encuadre cinematográfico en azul" },
-      { src: "/media/work-02-marca.jpg", alt: "Toma de producto con luz lateral" },
+      { src: withBasePath("/media/work-04-producto.jpg"), alt: "Detalle macro luminoso para edición" },
+      { src: withBasePath("/media/work-05-entrevistas.jpg"), alt: "Encuadre cálido de entrevista" },
+      { src: withBasePath("/media/work-03-reels.jpg"), alt: "Composición dinámica vertical" },
+      { src: withBasePath("/media/work-01-corporativo.jpg"), alt: "Encuadre cinematográfico en azul" },
+      { src: withBasePath("/media/work-02-marca.jpg"), alt: "Toma de producto con luz lateral" },
     ],
     leftAction: "Manage",
     rightAction: "Remove BG",
@@ -293,7 +378,7 @@ export const PROCESS_CONTENT: ProcessContent = {
     ],
   },
   colorSuite: {
-    previewSrc: "/media/work-01-corporativo.jpg",
+    previewSrc: withBasePath("/media/work-01-corporativo.jpg"),
     previewAlt: "Comparativa Antes y Después de corrección cromática y look cinematográfico",
     timecode: "00:01:25 / 00:02:10",
     specBadge: "4K · 24 FPS",
@@ -331,6 +416,8 @@ export const PROCESS_CONTENT: ProcessContent = {
     ],
   },
   motionSuite: {
+    previewGifSrc: withBasePath("/media/motion-sphere-tunnel.gif"),
+    previewGifAlt: "Animación tipográfica en bucle de esfera MOTION hacia túnel",
     timecode: "00:01:25 / 00:12",
     playheadBadge: "01:25",
     resolution: "4K",
@@ -348,8 +435,8 @@ export const PROCESS_CONTENT: ProcessContent = {
     ],
   },
   deliverySuite: {
-    previewSrc: "/media/work-01-corporativo.jpg",
-    previewVideoSrc: "/media/Portfolio%20Videos/Nodo_Arquitecture_01.mp4",
+    previewSrc: withBasePath("/media/work-01-corporativo.jpg"),
+    previewVideoSrc: withBasePath("/media/Portfolio%20Videos/Nodo_Arquitecture_01.mp4"),
     previewAlt: "Pieza de arquitectura 16:9 lista para exportación y entrega",
     panelTitle: "Exportar",
     renderTitle: "Renderizando...",
