@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { PortfolioButton } from "@/components/ui/PortfolioButton";
+import { withBasePath } from "@/lib/asset-path";
 import { prefersReducedMotion } from "@/lib/motion";
 import type { HeroNavItem } from "./hero-content";
 import styles from "./HeroSection.module.css";
@@ -10,31 +10,123 @@ import styles from "./HeroSection.module.css";
 interface MobileMenuDrawerProps {
   open: boolean;
   onClose: () => void;
-  nav: HeroNavItem[];
-  ctaLabel: string;
-  ctaHref: string;
+  nav?: HeroNavItem[];
+  ctaLabel?: string;
+  ctaHref?: string;
   returnFocusRef?: React.RefObject<HTMLButtonElement | null>;
 }
 
-const SOCIAL_PILLS = [
-  { label: "IG", fullName: "Instagram" },
-  { label: "YT", fullName: "YouTube" },
-  { label: "LI", fullName: "LinkedIn" },
+const MOBILE_NAV_LINKS = [
+  { label: "INICIO", href: "#top" },
+  { label: "PROYECTOS", href: "#work" },
+  { label: "MI PROCESO", href: "#process" },
+  { label: "SOBRE MÍ", href: "#about" },
+  { label: "CONTACTO", href: "#contact" },
 ] as const;
+
+const CAPABILITY_TAGS = ["Edición", "Postproducción", "Motion"] as const;
+
+type MobileSocialKey = "instagram" | "youtube" | "behance";
+
+function MobileSocialIcon({ platform }: { platform: MobileSocialKey }) {
+  if (platform === "instagram") {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        width="13"
+        height="13"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+
+  if (platform === "youtube") {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        width="14"
+        height="14"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="2.5" y="5" width="19" height="14" rx="4" />
+        <polygon points="10 9.2 15.6 12 10 14.8" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3.5 17V7h4.2a2.4 2.4 0 0 1 0 4.8H3.5m4.5 0a2.6 2.6 0 0 1 0 5.2H3.5" />
+      <path d="M14.5 14h6a3 3 0 1 0-.7 2" />
+      <line x1="15.5" y1="8.2" x2="19.5" y2="8.2" />
+    </svg>
+  );
+}
+
+const SOCIAL_PILLS: readonly {
+  platform: MobileSocialKey;
+  label: string;
+  fullName: string;
+  href: string;
+  external: boolean;
+}[] = [
+  {
+    platform: "instagram",
+    label: "IG",
+    fullName: "Instagram",
+    href: "https://www.instagram.com/christiansandovalmona/",
+    external: true,
+  },
+  {
+    platform: "youtube",
+    label: "YT",
+    fullName: "Ver proyectos y reels",
+    href: "#work",
+    external: false,
+  },
+  {
+    platform: "behance",
+    label: "BE",
+    fullName: "Contacto y archivo",
+    href: "#contact",
+    external: false,
+  },
+];
 
 const CLOSE_EXIT_MS = 200;
 
 /**
- * Full-screen smoked dark frosted-glass mobile navigation overlay portaled to document.body.
- * Uses fast Awwwards text-birth & curtain choreography, aligned close trigger coordinates,
- * symmetrical row dividers, single-row bottom CTAs, and a 2-line indented signature.
+ * Full-viewport 2px-inset rounded liquid-glass mobile navigation card portaled to document.body.
+ * Preserves pure translucent backdrop-filter glass with internal specular edge refractions,
+ * curved optical caustic filaments, 5 Harmera display links, social pills, and an arched cinema dome.
  */
 export function MobileMenuDrawer({
   open,
   onClose,
-  nav,
-  ctaLabel,
-  ctaHref,
   returnFocusRef,
 }: MobileMenuDrawerProps) {
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -71,9 +163,6 @@ export function MobileMenuDrawer({
   useEffect(() => {
     if (!open) return;
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
     const win = window as unknown as {
       lenis?: {
         stop?: () => void;
@@ -84,8 +173,23 @@ export function MobileMenuDrawer({
     win.lenis?.stop?.();
 
     const focusTimer = window.setTimeout(() => {
-      closeButtonRef.current?.focus();
+      closeButtonRef.current?.focus({ preventScroll: true });
     }, 30);
+
+    const preventBgScroll = (event: WheelEvent | TouchEvent) => {
+      const drawerEl = document.getElementById("mobile-nav-drawer");
+      if (!drawerEl) return;
+      const innerEl = drawerEl.querySelector<HTMLElement>("[data-drawer-scroll]");
+      if (
+        innerEl &&
+        event.target instanceof Node &&
+        innerEl.contains(event.target) &&
+        innerEl.scrollHeight > innerEl.clientHeight
+      ) {
+        return;
+      }
+      event.preventDefault();
+    };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -99,14 +203,17 @@ export function MobileMenuDrawer({
       }
     };
 
+    document.addEventListener("wheel", preventBgScroll, { passive: false });
+    document.addEventListener("touchmove", preventBgScroll, { passive: false });
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("resize", handleResize, { passive: true });
 
     return () => {
       window.clearTimeout(focusTimer);
+      document.removeEventListener("wheel", preventBgScroll);
+      document.removeEventListener("touchmove", preventBgScroll);
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("resize", handleResize);
-      document.body.style.overflow = prevOverflow;
       win.lenis?.start?.();
     };
   }, [open, onClose, requestAnimatedClose]);
@@ -124,8 +231,20 @@ export function MobileMenuDrawer({
     };
     window.requestAnimationFrame(() => {
       win.lenis?.start?.();
-      if (href.startsWith("#") && win.lenis?.scrollTo) {
-        win.lenis.scrollTo(href);
+      if (href === "#top") {
+        if (win.lenis?.scrollTo) {
+          win.lenis.scrollTo(0);
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        return;
+      }
+      if (href.startsWith("#")) {
+        if (win.lenis?.scrollTo) {
+          win.lenis.scrollTo(href);
+        } else {
+          document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+        }
       }
     });
   };
@@ -140,104 +259,148 @@ export function MobileMenuDrawer({
       aria-modal="true"
       aria-label="Menú de navegación"
     >
-      <div className={styles.mobileDrawerInner}>
-        <div className={styles.mobileDrawerTop}>
-          <button
-            ref={closeButtonRef}
-            type="button"
-            className={styles.mobileDrawerCloseBtn}
-            aria-label="Cerrar menú"
-            onClick={requestAnimatedClose}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              width="22"
-              height="22"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <line x1="5" y1="5" x2="19" y2="19" />
-              <line x1="19" y1="5" x2="5" y2="19" />
-            </svg>
-          </button>
-        </div>
+      {/* Subtle internal liquid-glass ambient edge refraction */}
+      <div className={styles.mobileDrawerGlassFX} aria-hidden="true">
+        <span className={styles.glassBloomTop} />
+        <span className={styles.glassBloomLeft} />
+        <span className={styles.glassBloomRight} />
+        <span className={styles.glassBloomLowerLeft} />
+        <span className={styles.glassBloomDomeHalo} />
+      </div>
 
-        <nav className={styles.mobileDrawerNav} aria-label="Navegación móvil">
-          {nav.map((item, index) => (
-            <div
-              key={item.label}
-              className={styles.mobileDrawerNavMask}
-              style={{ "--enter-delay": `${50 + index * 40}ms` } as CSSProperties}
+      <div className={styles.mobileDrawerInner} data-drawer-scroll>
+          <div className={styles.mobileDrawerTop}>
+            <span className={styles.mobileDrawerMenuLabel}>MENÚ</span>
+
+            <button
+              ref={closeButtonRef}
+              type="button"
+              className={styles.mobileDrawerCloseBtn}
+              aria-label="Cerrar menú"
+              onClick={requestAnimatedClose}
             >
-              <a
-                href={item.href}
-                className={styles.mobileDrawerNavLink}
-                style={{ "--enter-delay": `${70 + index * 42}ms` } as CSSProperties}
-                onClick={() => handleAnchorClick(item.href)}
+              <svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                aria-hidden="true"
               >
-                <span className={styles.mobileDrawerNavWord}>{item.label}</span>
-                <span className={styles.mobileDrawerNavIndex}>({item.index})</span>
-              </a>
-            </div>
-          ))}
-        </nav>
+                <line x1="5" y1="5" x2="19" y2="19" />
+                <line x1="19" y1="5" x2="5" y2="19" />
+              </svg>
+            </button>
+          </div>
 
-        <div className={styles.mobileDrawerBottom}>
-          <div className={styles.mobileDrawerActionsRow}>
+          <div className={styles.mobileDrawerMain}>
+            <nav className={styles.mobileDrawerNav} aria-label="Navegación móvil">
+              {MOBILE_NAV_LINKS.map((item, index) => (
+                <div key={item.label} className={styles.mobileDrawerNavMask}>
+                  <a
+                    href={item.href}
+                    className={styles.mobileDrawerNavLink}
+                    style={{ "--enter-delay": `${55 + index * 38}ms` } as CSSProperties}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      handleAnchorClick(item.href);
+                    }}
+                  >
+                    <span className={styles.mobileDrawerNavWord}>{item.label}</span>
+                    <span className={styles.mobileDrawerNavArrow} aria-hidden="true">
+                      <svg
+                        viewBox="0 0 22 14"
+                        width="22"
+                        height="14"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.45"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <line x1="1" y1="7" x2="20" y2="7" />
+                        <polyline points="14 1.5 20 7 14 12.5" />
+                      </svg>
+                    </span>
+                  </a>
+                </div>
+              ))}
+            </nav>
+
+            <p className={styles.mobileDrawerTagline}>
+              {CAPABILITY_TAGS.map((tag, idx) => (
+                <span key={tag} className={styles.mobileDrawerTagItem}>
+                  {idx > 0 && (
+                    <span className={styles.mobileDrawerTagDot} aria-hidden="true">
+                      •
+                    </span>
+                  )}
+                  <span>{tag}</span>
+                </span>
+              ))}
+            </p>
+
             <div className={styles.mobileDrawerPills}>
               {SOCIAL_PILLS.map((pill) => (
                 <a
                   key={pill.label}
-                  href={ctaHref}
+                  href={pill.href}
+                  target={pill.external ? "_blank" : undefined}
+                  rel={pill.external ? "noopener noreferrer" : undefined}
                   className={styles.mobileDrawerPill}
                   aria-label={pill.fullName}
-                  onClick={() => handleAnchorClick(ctaHref)}
+                  onClick={(event) => {
+                    if (!pill.external) {
+                      event.preventDefault();
+                      handleAnchorClick(pill.href);
+                    }
+                  }}
                 >
+                  <MobileSocialIcon platform={pill.platform} />
                   <span>{pill.label}</span>
                   <span aria-hidden="true">↗</span>
                 </a>
               ))}
             </div>
-
-            <PortfolioButton
-              variant="capsule-primary"
-              size="standard"
-              gradient="var(--gradient-mask-capsule)"
-              href={ctaHref}
-              className={styles.mobileDrawerCapsuleBtn}
-              onClick={() => handleAnchorClick(ctaHref)}
-            >
-              {ctaLabel}
-            </PortfolioButton>
           </div>
 
-          <div className={styles.mobileDrawerNote}>
-            <span className={styles.mobileDrawerNoteIcon} aria-hidden="true">
-              <svg
-                viewBox="0 0 16 16"
-                width="14"
-                height="14"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M3 3v6.5h9.5" />
-                <path d="M9.5 6.5 12.5 9.5 9.5 12.5" />
-              </svg>
-            </span>
-            <p className={styles.mobileDrawerNoteText}>
-              <span className={styles.mobileDrawerNoteStrong}>Christian Sandoval</span> —
-              <br />
-              Editor y UI Designer
-            </p>
+          <div className={styles.mobileDrawerDomeStage}>
+            <svg
+              className={styles.mobileDrawerArcSvg}
+              viewBox="0 0 360 194"
+              aria-hidden="true"
+            >
+              <defs>
+                <path
+                  id="mobileMenuDomeArc"
+                  d="M 15,194 A 165,165 0 0,1 345,194"
+                />
+              </defs>
+              <text className={styles.mobileDrawerArcText}>
+                <textPath
+                  href="#mobileMenuDomeArc"
+                  startOffset="50%"
+                  textAnchor="middle"
+                >
+                  EDITOR DE VIDEO • EDITOR DE VIDEO • EDITOR DE VIDEO
+                </textPath>
+              </text>
+            </svg>
+
+            <div className={styles.mobileDrawerDome}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={withBasePath("/media/mobile-menu-camera.webp")}
+                alt="Cámara cinematográfica modular en estudio oscuro"
+                className={styles.mobileDrawerDomeImg}
+                decoding="async"
+              />
+              <span className={styles.mobileDrawerDomeLight} aria-hidden="true" />
+            </div>
           </div>
         </div>
-      </div>
     </div>,
     document.body
   );

@@ -36,8 +36,8 @@
 }
 
 .siteHeaderFixed:has([data-menu-open="true"]) {
-  z-index: 230;
-  mix-blend-mode: normal;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .curtainTrack {
@@ -714,58 +714,163 @@
   outline-offset: 2px;
 }
 
-/* Full-screen smoked dark frosted-glass mobile menu overlay */
+/* Full-viewport 2px-inset rounded liquid-glass mobile menu card */
 .mobileDrawerOverlay {
   position: fixed;
-  inset: 0;
-  z-index: 220;
-  width: 100%;
-  height: 100dvh;
-  min-height: 100svh;
-  padding: 16px var(--spacing-fluid-gutter-sm) 24px;
+  inset: 2px;
+  z-index: 240;
+  border-radius: 32px;
+  overflow: hidden;
   pointer-events: auto;
-  overflow-y: auto;
-  background: linear-gradient(
-    180deg,
-    rgb(9 12 18 / 0.84) 0%,
-    rgb(17 20 27 / 0.76) 52%,
-    rgb(9 12 18 / 0.88) 100%
-  );
-  -webkit-backdrop-filter: blur(32px) saturate(135%);
-  backdrop-filter: blur(32px) saturate(135%);
+  background: rgb(12 16 24 / 0.26);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  border: 0.6px solid rgb(255 255 255 / 0.45);
+  box-shadow:
+    inset 0 0.6px 1px rgb(255 255 255 / 0.58),
+    inset 0 -0.6px 1.2px rgb(255 255 255 / 0.34),
+    inset 1px 0 14px rgb(255 255 255 / 0.12),
+    inset -1px 0 14px rgb(255 255 255 / 0.14),
+    inset 0 0 42px rgb(255 255 255 / 0.06);
   color: var(--color-text-primary);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
-  animation: mobileDrawerCurtain 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  overscroll-behavior: contain;
+  animation: mobileDrawerCurtain 240ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .mobileDrawerOverlay[data-closing="true"] {
   pointer-events: none;
-  animation: mobileDrawerCurtainOut 200ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: mobileDrawerCurtainOut 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* Internal liquid-glass optical refractions, edge mist & curved caustics */
+.mobileDrawerGlassFX {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  mix-blend-mode: screen;
+}
+
+.glassBloomTop,
+.glassBloomLeft,
+.glassBloomRight,
+.glassBloomLowerLeft,
+.glassBloomDomeHalo {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.glassBloomTop {
+  top: -12%;
+  right: 4%;
+  width: 78%;
+  height: 28%;
+  background: radial-gradient(
+    ellipse at center,
+    rgb(255 255 255 / 0.28) 0%,
+    rgb(195 212 255 / 0.12) 48%,
+    transparent 74%
+  );
+  filter: blur(26px);
+  transform: rotate(12deg);
+}
+
+.glassBloomLeft {
+  top: 22%;
+  left: -18%;
+  width: 44%;
+  height: 52%;
+  background: radial-gradient(
+    ellipse at center,
+    rgb(255 255 255 / 0.2) 0%,
+    rgb(200 216 255 / 0.07) 55%,
+    transparent 76%
+  );
+  filter: blur(24px);
+}
+
+.glassBloomRight {
+  top: 28%;
+  right: -16%;
+  width: 48%;
+  height: 46%;
+  background: radial-gradient(
+    ellipse at center,
+    rgb(218 228 255 / 0.24) 0%,
+    rgb(168 186 255 / 0.1) 52%,
+    transparent 76%
+  );
+  filter: blur(26px);
+}
+
+.glassBloomLowerLeft {
+  bottom: 14%;
+  left: -14%;
+  width: 46%;
+  height: 30%;
+  background: radial-gradient(
+    ellipse at center,
+    rgb(255 255 255 / 0.2) 0%,
+    rgb(190 208 255 / 0.08) 54%,
+    transparent 76%
+  );
+  filter: blur(24px);
+  transform: rotate(-18deg);
+}
+
+.glassBloomDomeHalo {
+  bottom: 12%;
+  right: 8%;
+  width: 42%;
+  height: 22%;
+  background: radial-gradient(
+    ellipse at center,
+    rgb(225 234 255 / 0.2) 0%,
+    rgb(165 186 255 / 0.08) 52%,
+    transparent 76%
+  );
+  filter: blur(28px);
 }
 
 .mobileDrawerInner {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   width: 100%;
-  min-height: 100%;
-  gap: var(--spacing-static-4);
+  height: 100%;
+  padding: 22px 24px 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  gap: clamp(0.5rem, 1.8svh, 1.15rem);
 }
 
 .mobileDrawerTop {
   display: flex;
-  align-items: flex-start;
-  justify-content: flex-end;
-  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.5rem;
+}
+
+.mobileDrawerMenuLabel {
+  font-family: var(--typography-family-data);
+  font-size: 0.75rem;
+  font-weight: var(--typography-weight-medium);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-text-primary);
+  animation: mobileDrawerRiseIn 260ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
 }
 
 .mobileDrawerCloseBtn {
   display: inline-grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin-top: -0.45rem;
-  margin-right: -0.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-right: -0.45rem;
   padding: 0;
   border: 0;
   border-radius: var(--shape-radius-pill);
@@ -785,22 +890,20 @@
   transform: rotate(90deg);
 }
 
+.mobileDrawerMain {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-block: auto;
+  padding-top: clamp(0.25rem, 1svh, 0.75rem);
+}
+
 .mobileDrawerNav {
   position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
-  margin-block: auto;
-}
-
-.mobileDrawerNav::before {
-  content: "";
-  display: block;
-  width: 100%;
-  height: var(--shape-border-width-hairline);
-  background: color-mix(in srgb, var(--color-text-primary) 16%, transparent);
-  transform-origin: left center;
-  animation: mobileDrawerRuleDraw 320ms cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+  gap: clamp(0.18rem, 0.85svh, 0.5rem);
 }
 
 .mobileDrawerNavMask {
@@ -809,50 +912,45 @@
   align-items: center;
   width: 100%;
   overflow: hidden;
-  padding-block: clamp(0.75rem, 1.85svh, 1rem);
-}
-
-.mobileDrawerNavMask::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  height: var(--shape-border-width-hairline);
-  background: color-mix(in srgb, var(--color-text-primary) 16%, transparent);
-  transform-origin: left center;
-  animation: mobileDrawerRuleDraw 340ms cubic-bezier(0.16, 1, 0.3, 1) var(--enter-delay, 60ms) both;
+  padding-block: 0.08rem;
 }
 
 .mobileDrawerNavLink {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   width: 100%;
   text-decoration: none;
+  color: var(--color-text-primary);
   animation: mobileDrawerTextBirth 380ms cubic-bezier(0.16, 1, 0.3, 1) var(--enter-delay, 70ms) both;
-  transition: transform var(--motion-duration-micro) var(--motion-easing-snap);
+  transition:
+    transform var(--motion-duration-micro) var(--motion-easing-snap),
+    color var(--motion-duration-micro) var(--motion-easing-snap);
 }
 
 .mobileDrawerNavWord {
   display: block;
   font-family: var(--font-display), var(--font-reading);
-  font-size: clamp(4.25rem, 22vw, 6.25rem);
+  font-size: clamp(4.15rem, 19.2vw, 5.75rem);
   font-weight: 400;
-  line-height: 0.72;
-  padding-top: 0.1em;
-  letter-spacing: 0.012em;
+  line-height: 0.83;
+  padding-top: 0.08em;
+  letter-spacing: 0.015em;
   text-transform: uppercase;
-  color: var(--color-brand-yellow);
+  color: var(--color-text-primary);
   transition: color var(--motion-duration-micro) var(--motion-easing-snap);
 }
 
-.mobileDrawerNavIndex {
-  padding-top: 0.14em;
-  font-family: var(--typography-family-data);
-  font-size: var(--typography-scale-body-xs-font-size);
-  font-weight: var(--typography-weight-medium);
-  letter-spacing: 0.08em;
-  color: var(--color-text-muted);
+.mobileDrawerNavArrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgb(255 255 255 / 0.86);
+  flex-shrink: 0;
+  transition:
+    transform var(--motion-duration-micro) var(--motion-easing-snap),
+    color var(--motion-duration-micro) var(--motion-easing-snap);
 }
 
 .mobileDrawerNavLink:hover,
@@ -862,48 +960,64 @@
 
 .mobileDrawerNavLink:hover .mobileDrawerNavWord,
 .mobileDrawerNavLink:active .mobileDrawerNavWord {
-  color: var(--color-text-primary);
+  color: var(--color-text-white-100);
 }
 
-.mobileDrawerBottom {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-static-4);
+.mobileDrawerNavLink:hover .mobileDrawerNavArrow,
+.mobileDrawerNavLink:active .mobileDrawerNavArrow {
+  transform: translateX(4px);
+  color: var(--color-text-white-100);
 }
 
-.mobileDrawerActionsRow {
+.mobileDrawerTagline {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 0.5rem;
-  width: 100%;
+  margin: clamp(0.85rem, 2.6svh, 1.5rem) 0 0;
+  font-family: var(--typography-family-data);
+  font-size: clamp(0.6875rem, 3vw, 0.8rem);
+  font-weight: var(--typography-weight-regular);
+  letter-spacing: 0.05em;
+  color: rgb(243 233 204 / 0.78);
   animation: mobileDrawerRiseIn 340ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+.mobileDrawerTagItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mobileDrawerTagDot {
+  opacity: 0.6;
 }
 
 .mobileDrawerPills {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 0.35rem;
-  flex-shrink: 0;
+  gap: 0.65rem;
+  margin-top: clamp(0.75rem, 2svh, 1.15rem);
+  animation: mobileDrawerRiseIn 340ms cubic-bezier(0.16, 1, 0.3, 1) 210ms both;
 }
 
 .mobileDrawerPill {
   display: inline-flex;
   align-items: center;
-  gap: 0.22rem;
+  justify-content: center;
+  gap: 0.38rem;
   height: 2.15rem;
-  padding: 0 0.62rem;
-  border: var(--shape-border-width-hairline) solid
-    color-mix(in srgb, var(--color-text-primary) 28%, transparent);
+  padding: 0 0.9rem;
+  border: 0.6px solid rgb(255 255 255 / 0.34);
   border-radius: var(--shape-radius-pill);
-  background: rgb(255 255 255 / 0.05);
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 0.6px 0 rgb(255 255 255 / 0.24);
   color: var(--color-text-primary);
   font-family: var(--typography-family-data);
-  font-size: 0.6875rem;
+  font-size: 0.7rem;
   font-weight: var(--typography-weight-medium);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
@@ -920,71 +1034,104 @@
   color: var(--color-surface-bg-base);
 }
 
-.mobileDrawerCapsuleBtn {
+.mobileDrawerDomeStage {
+  position: relative;
+  width: min(350px, 88vw);
+  aspect-ratio: 360 / 194;
+  margin: 0 auto;
   flex-shrink: 0;
-  white-space: nowrap;
-  min-height: 2.15rem !important;
-  padding: 0.22rem 0.28rem 0.22rem 0.85rem !important;
-  font-size: 0.72rem !important;
-  letter-spacing: 0.01em !important;
-  font-weight: 500 !important;
-  text-transform: none !important;
-  gap: 0.45rem !important;
+  animation: mobileDrawerRiseIn 380ms cubic-bezier(0.16, 1, 0.3, 1) 230ms both;
 }
 
-.mobileDrawerCapsuleBtn span:last-child {
-  width: 1.7rem;
+.mobileDrawerArcSvg {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
 }
 
-.mobileDrawerNote {
-  display: inline-grid;
-  grid-template-columns: auto auto;
-  align-items: start;
-  align-self: flex-end;
-  justify-content: end;
-  column-gap: 0.55rem;
-  animation: mobileDrawerRiseIn 340ms cubic-bezier(0.16, 1, 0.3, 1) 220ms both;
+.mobileDrawerArcText {
+  font-family: var(--typography-family-data);
+  font-size: 9.2px;
+  font-weight: var(--typography-weight-medium);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  fill: rgb(243 233 204 / 0.88);
 }
 
-.mobileDrawerNoteIcon {
-  display: inline-flex;
-  margin-top: 0.18rem;
-  color: var(--color-brand-yellow);
+.mobileDrawerDome {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 1;
+  transform: translateX(-50%);
+  width: 82%;
+  aspect-ratio: 2 / 1;
+  border-radius: 999px 999px 0 0;
+  overflow: hidden;
+  border: 0.6px solid rgb(255 255 255 / 0.34);
+  border-bottom: 0;
+  background: #0b1019;
+  box-shadow:
+    inset 0 0.6px 4px rgb(255 255 255 / 0.34),
+    0 -6px 28px rgb(210 225 255 / 0.14);
 }
 
-.mobileDrawerNoteText {
-  margin: 0;
-  font-family: var(--font-reading);
-  font-size: var(--typography-scale-body-xs-font-size);
-  font-weight: var(--typography-weight-light);
-  line-height: 1.45;
-  color: var(--color-text-secondary);
+.mobileDrawerDomeImg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 48% 58%;
+  filter: brightness(1.25) contrast(1.16);
 }
 
-.mobileDrawerNoteStrong {
-  font-weight: var(--typography-weight-regular);
-  color: var(--color-text-primary);
+.mobileDrawerDomeLight {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgb(225 236 255 / 0.34) 0%,
+    rgb(145 174 255 / 0.2) 46%,
+    transparent 78%
+  );
+  mix-blend-mode: screen;
+}
+
+@media (max-height: 700px) {
+  .mobileDrawerNavWord {
+    font-size: clamp(3.2rem, 15vw, 4.25rem);
+  }
+
+  .mobileDrawerDomeStage {
+    width: min(265px, 72vw);
+  }
 }
 
 @keyframes mobileDrawerCurtain {
   from {
-    opacity: 0;
-    clip-path: inset(0 0 100% 0);
+    transform: translate3d(0, 10px, 0) scale(0.985);
   }
   to {
-    opacity: 1;
-    clip-path: inset(0 0 0% 0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes mobileDrawerCurtainOut {
   from {
     opacity: 1;
-    clip-path: inset(0 0 0% 0);
+    transform: scale(1);
   }
   to {
     opacity: 0;
-    clip-path: inset(0 0 100% 0);
+    transform: scale(0.985);
   }
 }
 
@@ -1914,12 +2061,12 @@
   .mobilePosterCreditRow,
   .mobileDrawerOverlay,
   .mobileDrawerOverlay[data-closing="true"],
+  .mobileDrawerMenuLabel,
   .mobileDrawerCloseBtn,
-  .mobileDrawerNav::before,
-  .mobileDrawerNavMask::after,
   .mobileDrawerNavLink,
-  .mobileDrawerActionsRow,
-  .mobileDrawerNote,
+  .mobileDrawerTagline,
+  .mobileDrawerPills,
+  .mobileDrawerDomeStage,
   .recDot[data-latent-active="true"] {
     animation: none;
     clip-path: none;
@@ -1931,6 +2078,11 @@
     opacity: 0;
   }
 
+  .mobileDrawerNavLink,
+  .mobileDrawerNavWord,
+  .mobileDrawerNavArrow,
+  .mobileDrawerPill,
+  .mobileDrawerCloseBtn,
   .navLink::after,
   .navTextTrack span,
   .headerCtaBtn,
