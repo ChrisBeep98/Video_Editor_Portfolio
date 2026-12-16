@@ -1,59 +1,418 @@
-export interface ProcessStep {
+export type ProcessCardKind =
+  | "import"
+  | "edit"
+  | "enhance"
+  | "color"
+  | "motion"
+  | "delivery";
+
+export type ProcessImportTab = "Vídeos" | "Imágenes" | "Audio";
+
+export type ProcessImportSlotClass =
+  | "importSlot1"
+  | "importSlot2"
+  | "importSlot3"
+  | "importSlot4"
+  | "importSlot5"
+  | "importSlot6"
+  | "importSlot7"
+  | "importSlot8";
+
+export interface ProcessImportTileSpec {
+  id: string;
+  slotClass: ProcessImportSlotClass;
+  src: string;
+  alt: string;
+}
+
+export interface ProcessStepItem {
+  id: ProcessCardKind;
   index: string;
   title: string;
-  details: string;
-  closing: string;
+  description: string;
+}
+
+export type ProcessStep = ProcessStepItem;
+
+export interface ProcessSliderSpec {
+  id: string;
+  label: string;
+  defaultValue: number;
+  activeDiamond?: boolean;
+  showArrows?: boolean;
+}
+
+export interface ProcessTrackClip {
+  id: string;
+  icon: "text" | "carousel" | "audio";
+  label: string;
+  offsetClass: "clipA" | "clipB" | "clipC";
+}
+
+export interface ProcessColorLookPreset {
+  id: "original" | "frio" | "calido" | "teal" | "nocturno";
+  label: string;
+  filter: string;
+}
+
+export interface ProcessColorWheelSpec {
+  id: "sombras" | "medios" | "luces";
+  label: string;
+  hueAngle: number;
+}
+
+export interface ProcessMotionLayerSpec {
+  id: string;
+  glyph: "text" | "anim" | "transition" | "fx";
+  label: string;
+}
+
+export type ProcessDeliveryPresetId = "master" | "web" | "social";
+
+export interface ProcessDeliveryPreset {
+  id: ProcessDeliveryPresetId;
+  title: string;
+  ratio: "16:9" | "9:16";
+  badge: string;
+  codec: string;
+  resolution: string;
+  fps: string;
+  quality: string;
+  fileName: string;
+  sizeLabel: string;
+  formatIdx: number;
+  resolutionIdx: number;
+  fpsIdx: number;
+  qualityIdx: number;
+}
+
+export interface ProcessDeliverySettingSpec {
+  label: string;
+  options: readonly string[];
 }
 
 export interface ProcessContent {
-  headlineLines: [string, string];
-  ctaLabel: string;
-  ctaHref: string;
-  backgroundImage: {
-    src: string;
-    alt: string;
+  eyebrow: string;
+  headline: string;
+  subtitle: string;
+  steps: ProcessStepItem[];
+  importSuite: {
+    tabs: readonly ProcessImportTab[];
+    tiles: readonly ProcessImportTileSpec[];
   };
-  steps: ProcessStep[];
+  timeline: {
+    timecode: string;
+    durationLabel: string;
+    durationValue: string;
+    durationUnit: string;
+    rulerMarks: readonly string[];
+    clips: ProcessTrackClip[];
+    filmstripSrcs: readonly string[];
+  };
+  inspector: {
+    title: string;
+    subtitle: string;
+    assets: readonly { src: string; alt: string }[];
+    leftAction: string;
+    rightAction: string;
+    sliders: ProcessSliderSpec[];
+  };
+  colorSuite: {
+    previewSrc: string;
+    previewAlt: string;
+    timecode: string;
+    specBadge: string;
+    wheels: readonly ProcessColorWheelSpec[];
+    looks: readonly ProcessColorLookPreset[];
+  };
+  motionSuite: {
+    timecode: string;
+    playheadBadge: string;
+    resolution: string;
+    rulerMarks: readonly string[];
+    params: readonly { label: string; value: string }[];
+    layers: readonly ProcessMotionLayerSpec[];
+  };
+  deliverySuite: {
+    previewSrc: string;
+    previewVideoSrc: string;
+    previewAlt: string;
+    panelTitle: string;
+    renderTitle: string;
+    renderDoneTitle: string;
+    defaultProgress: number;
+    presets: readonly ProcessDeliveryPreset[];
+    settings: {
+      format: ProcessDeliverySettingSpec;
+      resolution: ProcessDeliverySettingSpec;
+      fps: ProcessDeliverySettingSpec;
+      quality: ProcessDeliverySettingSpec;
+    };
+  };
 }
 
 export const PROCESS_CONTENT: ProcessContent = {
-  headlineLines: ["MI", "PROCESO"],
-  ctaLabel: "Explorar proyectos",
-  ctaHref: "#work",
-  backgroundImage: {
-    src: "/media/process-bts-still.jpg",
-    alt: "Escena nocturna de rodaje cinematográfico con iluminación cálida, C-stand y difusor softbox",
-  },
+  eyebrow: "(04) — MI PROCESO",
+  headline: "DE LA IDEA AL CORTE FINAL",
+  subtitle:
+    "De material bruto a pieza lista para publicar, en seis etapas claras.",
   steps: [
     {
+      id: "import",
       index: "01",
-      title: "DISCOVER",
-      details: "Brief, objetivos, audiencia y dirección creativa.",
-      closing: "Entender qué queremos comunicar.",
+      title: "Importar",
+      description:
+        "Reúno videos, fotografía, música y dirección creativa desde cualquier fuente, listos al instante.",
     },
     {
+      id: "edit",
       index: "02",
-      title: "STORY",
-      details: "Selección de material, narrativa y estructura.",
-      closing: "Encontrar la historia que merece ser contada.",
+      title: "Editar",
+      description:
+        "Montaje preciso en línea de tiempo con control de ritmo, velocidad, locución y motion graphics.",
     },
     {
+      id: "enhance",
       index: "03",
-      title: "EDIT",
-      details: "Montaje, ritmo, transiciones y motion graphics.",
-      closing: "Construir la experiencia visual.",
+      title: "Perfeccionar",
+      description:
+        "Capas de animación, transiciones y profundidad espacial para elevar cada frame.",
     },
     {
+      id: "color",
       index: "04",
-      title: "REFINE",
-      details: "Color grading, sound design y detalles finales.",
-      closing: "Perfeccionar cada elemento.",
+      title: "Color",
+      description:
+        "Corrección y color grading. Exposición, contraste, tonos y atmósfera cinematográfica.",
     },
     {
+      id: "motion",
       index: "05",
-      title: "DELIVER",
-      details: "Exportación, formatos y entrega final.",
-      closing: "La pieza lista para su plataforma.",
+      title: "Motion",
+      description:
+        "Motion graphics y animación. Transiciones, títulos, efectos y elementos gráficos.",
+    },
+    {
+      id: "delivery",
+      index: "06",
+      title: "Delivery",
+      description:
+        "Exportación y entrega. Render, formatos, optimización y versiones finales.",
     },
   ],
+  importSuite: {
+    tabs: ["Vídeos", "Imágenes", "Audio"],
+    tiles: [
+      {
+        id: "tile-1",
+        slotClass: "importSlot1",
+        src: "/media/import-art-01.jpg",
+        alt: "Superficie 3D azul hielo inflada con trazo naranja en relieve",
+      },
+      {
+        id: "tile-2",
+        slotClass: "importSlot2",
+        src: "/media/work-03-reels.jpg",
+        alt: "Bailarina saltando bajo un haz de luz volumétrica dorada",
+      },
+      {
+        id: "tile-3",
+        slotClass: "importSlot3",
+        src: "/media/import-art-03.jpg",
+        alt: "Caballos al galope en trama de semitonos azul cobalto",
+      },
+      {
+        id: "tile-4",
+        slotClass: "importSlot4",
+        src: "/media/import-art-02.jpg",
+        alt: "Tipografía expresiva blanca WILD en contraste sobre negro",
+      },
+      {
+        id: "tile-5",
+        slotClass: "importSlot5",
+        src: "/media/import-art-04.jpg",
+        alt: "Texto JUSTIFIED tras vidrio estriado con refracción cromática",
+      },
+      {
+        id: "tile-6",
+        slotClass: "importSlot6",
+        src: "/media/work-01-corporativo.jpg",
+        alt: "Retrato editorial cinematográfico en primer plano con luz cálida",
+      },
+      {
+        id: "tile-7",
+        slotClass: "importSlot7",
+        src: "/media/import-art-05.jpg",
+        alt: "Gráfica tipográfica repetitiva DEPT. ART en tinta roja sobre papel",
+      },
+      {
+        id: "tile-8",
+        slotClass: "importSlot8",
+        src: "/media/work-02-marca.jpg",
+        alt: "Escena nocturna cinematográfica en callejón con lluvia y neón",
+      },
+    ],
+  },
+  timeline: {
+    timecode: "00:01.25 / 00:12",
+    durationLabel: "Dur",
+    durationValue: "5s",
+    durationUnit: "sec",
+    rulerMarks: ["0s", "1s"],
+    clips: [
+      { id: "clip-title", icon: "text", label: "Intro & Título", offsetClass: "clipA" },
+      { id: "clip-3d", icon: "carousel", label: "3D Carousel", offsetClass: "clipB" },
+      { id: "clip-audio", icon: "audio", label: "Honey on the Wind", offsetClass: "clipC" },
+    ],
+    filmstripSrcs: [
+      "/media/work-01-corporativo.jpg",
+      "/media/work-02-marca.jpg",
+      "/media/work-03-reels.jpg",
+      "/media/work-04-producto.jpg",
+      "/media/work-05-entrevistas.jpg",
+      "/media/work-01-corporativo.jpg",
+      "/media/work-03-reels.jpg",
+    ],
+  },
+  inspector: {
+    title: "3D Carousel",
+    subtitle: "Select up to 20 assets",
+    assets: [
+      { src: "/media/work-04-producto.jpg", alt: "Detalle macro luminoso para edición" },
+      { src: "/media/work-05-entrevistas.jpg", alt: "Encuadre cálido de entrevista" },
+      { src: "/media/work-03-reels.jpg", alt: "Composición dinámica vertical" },
+      { src: "/media/work-01-corporativo.jpg", alt: "Encuadre cinematográfico en azul" },
+      { src: "/media/work-02-marca.jpg", alt: "Toma de producto con luz lateral" },
+    ],
+    leftAction: "Manage",
+    rightAction: "Remove BG",
+    sliders: [
+      { id: "rot-a", label: "Rotation", defaultValue: 73, activeDiamond: true, showArrows: true },
+      { id: "rot-b", label: "Rotation", defaultValue: 38, activeDiamond: false, showArrows: false },
+      { id: "tilt", label: "Tilt", defaultValue: 73, activeDiamond: false, showArrows: false },
+    ],
+  },
+  colorSuite: {
+    previewSrc: "/media/work-01-corporativo.jpg",
+    previewAlt: "Comparativa Antes y Después de corrección cromática y look cinematográfico",
+    timecode: "00:01:25 / 00:02:10",
+    specBadge: "4K · 24 FPS",
+    wheels: [
+      { id: "sombras", label: "SOMBRAS", hueAngle: 0 },
+      { id: "medios", label: "MEDIOS TONOS", hueAngle: 18 },
+      { id: "luces", label: "ALTAS LUCES", hueAngle: -24 },
+    ],
+    looks: [
+      {
+        id: "original",
+        label: "ORIGINAL",
+        filter: "saturate(0.45) contrast(0.88) brightness(1.0)",
+      },
+      {
+        id: "frio",
+        label: "FRÍO",
+        filter: "saturate(1.1) contrast(1.12) brightness(1.02) hue-rotate(-14deg)",
+      },
+      {
+        id: "calido",
+        label: "CÁLIDO",
+        filter: "saturate(1.28) contrast(1.16) brightness(1.06) sepia(0.24)",
+      },
+      {
+        id: "teal",
+        label: "TEAL",
+        filter: "saturate(1.32) contrast(1.18) brightness(1.03) hue-rotate(-22deg)",
+      },
+      {
+        id: "nocturno",
+        label: "NOCTURNO",
+        filter: "saturate(1.15) contrast(1.2) brightness(0.92) hue-rotate(36deg)",
+      },
+    ],
+  },
+  motionSuite: {
+    timecode: "00:01:25 / 00:12",
+    playheadBadge: "01:25",
+    resolution: "4K",
+    rulerMarks: ["0s", "1s", "2s", "3s", "4s"],
+    params: [
+      { label: "X", value: "0.00" },
+      { label: "Y", value: "-12.00" },
+      { label: "S", value: "108%" },
+    ],
+    layers: [
+      { id: "layer-title", glyph: "text", label: "Título" },
+      { id: "layer-anim", glyph: "anim", label: "Animación" },
+      { id: "layer-trans", glyph: "transition", label: "Transición" },
+      { id: "layer-fx", glyph: "fx", label: "Efectos" },
+    ],
+  },
+  deliverySuite: {
+    previewSrc: "/media/work-01-corporativo.jpg",
+    previewVideoSrc: "/media/Portfolio%20Videos/Nodo_Arquitecture_01.mp4",
+    previewAlt: "Pieza de arquitectura 16:9 lista para exportación y entrega",
+    panelTitle: "Exportar",
+    renderTitle: "Renderizando...",
+    renderDoneTitle: "Entrega lista",
+    defaultProgress: 78,
+    presets: [
+      {
+        id: "master",
+        title: "Master 4K",
+        ratio: "16:9",
+        badge: "4K",
+        codec: "ProRes 422",
+        resolution: "3840 × 2160",
+        fps: "24 fps",
+        quality: "Master",
+        fileName: "Master_4K_Final.mov",
+        sizeLabel: "6.8 GB",
+        formatIdx: 1,
+        resolutionIdx: 0,
+        fpsIdx: 0,
+        qualityIdx: 1,
+      },
+      {
+        id: "web",
+        title: "Web HD",
+        ratio: "16:9",
+        badge: "HD",
+        codec: "H.264",
+        resolution: "1920 × 1080",
+        fps: "24 fps",
+        quality: "Alta",
+        fileName: "Web_HD_Stream.mp4",
+        sizeLabel: "382 MB",
+        formatIdx: 0,
+        resolutionIdx: 1,
+        fpsIdx: 0,
+        qualityIdx: 0,
+      },
+      {
+        id: "social",
+        title: "Social 9:16",
+        ratio: "9:16",
+        badge: "9:16",
+        codec: "H.265",
+        resolution: "1080 × 1920",
+        fps: "30 fps",
+        quality: "Web",
+        fileName: "Social_9x16_Cut.mp4",
+        sizeLabel: "298 MB",
+        formatIdx: 2,
+        resolutionIdx: 2,
+        fpsIdx: 1,
+        qualityIdx: 2,
+      },
+    ],
+    settings: {
+      format: { label: "Formato", options: ["H.264", "ProRes 422", "H.265"] },
+      resolution: {
+        label: "Resolución",
+        options: ["3840 × 2160", "1920 × 1080", "1080 × 1920"],
+      },
+      fps: { label: "FPS", options: ["24 fps", "30 fps", "60 fps"] },
+      quality: { label: "Calidad", options: ["Alta", "Master", "Web"] },
+    },
+  },
 };
