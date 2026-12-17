@@ -1902,6 +1902,24 @@
     align-self: start;
   }
 
+  .mobileMenuButton line {
+    transform-box: fill-box;
+    transform-origin: right center;
+    animation: mobileMenuBarEnter 520ms var(--ease-awwwards) var(--bar-delay) both;
+  }
+
+  .mobileMenuButton line:nth-child(1) {
+    --bar-delay: 720ms;
+  }
+
+  .mobileMenuButton line:nth-child(2) {
+    --bar-delay: 790ms;
+  }
+
+  .mobileMenuButton line:nth-child(3) {
+    --bar-delay: 860ms;
+  }
+
   .slotHeaderSpacer {
     grid-column: 1 / -1;
     grid-row: 1;
@@ -2015,6 +2033,17 @@
   to { opacity: 1; }
 }
 
+@keyframes mobileMenuBarEnter {
+  from {
+    opacity: 0;
+    transform: scaleX(0.12);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
 @media (max-width: 359px) {
   .mobilePosterCredits {
     width: 98%;
@@ -2085,6 +2114,7 @@
   .mobileDrawerOverlay,
   .mobileDrawerOverlay[data-closing="true"],
   .mobileDrawerMenuLabel,
+  .mobileMenuButton line,
   .mobileDrawerCloseBtn,
   .mobileDrawerNavLink,
   .mobileDrawerTagline,

@@ -136,12 +136,13 @@ export function HeroHeader({
               height="22"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.65"
+              strokeWidth="1.67"
               strokeLinecap="round"
               aria-hidden="true"
             >
-              <line x1="3" y1="8.5" x2="21" y2="8.5" />
-              <line x1="8" y1="15.5" x2="21" y2="15.5" />
+              <line x1="3" y1="5" x2="21" y2="5" />
+              <line x1="6" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="19" x2="21" y2="19" />
             </svg>
           </button>
         </div>
