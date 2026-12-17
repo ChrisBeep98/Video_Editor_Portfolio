@@ -19,7 +19,7 @@ interface MobileMenuDrawerProps {
 
 const MOBILE_NAV_LINKS = [
   { label: "INICIO", href: "#top" },
-  { label: "PROYECTOS", href: "#work" },
+  { label: "EDITS & REELS", href: "#work" },
   { label: "MI PROCESO", href: "#process" },
   { label: "SOBRE MÍ", href: "#about" },
   { label: "CONTACTO", href: "#contact" },
