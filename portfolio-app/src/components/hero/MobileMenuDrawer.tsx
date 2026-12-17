@@ -400,37 +400,34 @@ export function MobileMenuDrawer({
           </div>
 
           <div className={styles.mobileDrawerDomeStage}>
-            <svg
-              className={styles.mobileDrawerArcSvg}
-              viewBox="0 0 360 194"
-              aria-hidden="true"
-            >
-              <defs>
-                <path
-                  id="mobileMenuDomeArc"
-                  d="M 15,194 A 165,165 0 0,1 345,194"
-                />
-              </defs>
-              <text className={styles.mobileDrawerArcText}>
-                <textPath
-                  href="#mobileMenuDomeArc"
-                  startOffset="50%"
-                  textAnchor="middle"
-                >
-                  EDITOR DE VIDEO • EDITOR DE VIDEO • EDITOR DE VIDEO
-                </textPath>
-              </text>
-            </svg>
+            <div className={styles.mobileDrawerOrbit}>
+              <svg
+                className={styles.mobileDrawerArcSvg}
+                viewBox="0 0 360 360"
+                aria-hidden="true"
+              >
+                <defs>
+                  <path
+                    id="mobileMenuDomeCircle"
+                    d="M 180 22 A 158 158 0 1 1 179.99 22"
+                  />
+                </defs>
+                <text className={styles.mobileDrawerArcText}>
+                  <textPath href="#mobileMenuDomeCircle" startOffset="0%">
+                    {"EDITOR DE VIDEO • ".repeat(9)}
+                  </textPath>
+                </text>
+              </svg>
 
-            <div className={styles.mobileDrawerDome}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={withBasePath("/media/mobile-menu-camera.webp")}
-                alt="Cámara cinematográfica modular en estudio oscuro"
-                className={styles.mobileDrawerDomeImg}
-                decoding="async"
-              />
-              <span className={styles.mobileDrawerDomeLight} aria-hidden="true" />
+              <div className={styles.mobileDrawerDome}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={withBasePath("/media/header/header-Menu_expanded.gif")}
+                  alt="Animación tipográfica tridimensional con la palabra MOOD"
+                  className={styles.mobileDrawerDomeImg}
+                  decoding="async"
+                />
+              </div>
             </div>
           </div>
         </div>

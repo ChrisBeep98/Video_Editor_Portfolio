@@ -490,7 +490,7 @@
   content: "";
   position: absolute;
   right: 0;
-  bottom: 0;
+  bottom: -40%;
   left: 0;
   height: var(--shape-border-width-hairline);
   background: var(--color-text-white-100);
@@ -1036,28 +1036,41 @@
 
 .mobileDrawerDomeStage {
   position: relative;
-  width: min(350px, 88vw);
-  aspect-ratio: 360 / 194;
+  width: min(280px, 74vw);
+  aspect-ratio: 2 / 1;
   margin: 0 auto;
   flex-shrink: 0;
+  overflow: hidden;
   animation: mobileDrawerRiseIn 380ms cubic-bezier(0.16, 1, 0.3, 1) 230ms both;
 }
 
+.mobileDrawerOrbit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 200%;
+}
+
 .mobileDrawerArcSvg {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 2;
   display: block;
   width: 100%;
   height: 100%;
   pointer-events: none;
   overflow: visible;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mobileDrawerTextOrbit 22s linear infinite;
 }
 
 .mobileDrawerArcText {
   font-family: var(--typography-family-data);
-  font-size: 9.2px;
+  font-size: 8.2px;
   font-weight: var(--typography-weight-medium);
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   fill: rgb(243 233 204 / 0.88);
 }
@@ -1065,19 +1078,18 @@
 .mobileDrawerDome {
   position: absolute;
   left: 50%;
-  bottom: 0;
+  top: 50%;
   z-index: 1;
-  transform: translateX(-50%);
-  width: 82%;
-  aspect-ratio: 2 / 1;
-  border-radius: 999px 999px 0 0;
+  width: 64%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
   overflow: hidden;
-  border: 0.6px solid rgb(255 255 255 / 0.34);
-  border-bottom: 0;
-  background: #0b1019;
+  border: 1px solid rgb(255 255 255 / 0.36);
+  border-radius: 50%;
+  background: #2ea8ef;
   box-shadow:
-    inset 0 0.6px 4px rgb(255 255 255 / 0.34),
-    0 -6px 28px rgb(210 225 255 / 0.14);
+    inset 0 0 0 1px rgb(4 11 24 / 0.2),
+    0 0 28px rgb(46 168 239 / 0.2);
 }
 
 .mobileDrawerDomeImg {
@@ -1086,23 +1098,13 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 48% 58%;
-  filter: brightness(1.25) contrast(1.16);
+  object-fit: contain;
 }
 
-.mobileDrawerDomeLight {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background: radial-gradient(
-    circle at 50% 42%,
-    rgb(225 236 255 / 0.34) 0%,
-    rgb(145 174 255 / 0.2) 46%,
-    transparent 78%
-  );
-  mix-blend-mode: screen;
+@keyframes mobileDrawerTextOrbit {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (max-height: 700px) {
@@ -1111,7 +1113,7 @@
   }
 
   .mobileDrawerDomeStage {
-    width: min(265px, 72vw);
+    width: min(205px, 58vw);
   }
 }
 
@@ -2088,6 +2090,7 @@
   .mobileDrawerTagline,
   .mobileDrawerPills,
   .mobileDrawerDomeStage,
+  .mobileDrawerArcSvg,
   .recDot[data-latent-active="true"] {
     animation: none;
     clip-path: none;
