@@ -17,8 +17,8 @@
   bottom: 0;
   z-index: 2;
   width: 100%;
+  overflow-anchor: none;
   min-height: 100svh;
-  min-height: 100dvh;
   background: var(--c-bg);
   color: var(--c-ink);
   font-family: var(--font-clean), var(--font-reading);
@@ -33,7 +33,6 @@
   position: relative;
   width: 100%;
   min-height: 100svh;
-  min-height: 100dvh;
   transform-origin: center bottom;
 }
 
@@ -127,7 +126,6 @@
   flex-direction: column;
   width: 100%;
   min-height: 100svh;
-  min-height: 100dvh;
   max-width: 1440px;
   margin-inline: auto;
   padding: clamp(1.35rem, 2.5vw, 2.2rem) var(--spacing-fluid-gutter-sm)

@@ -78,7 +78,7 @@ export const HERO_CONTENT: HeroContent = {
   ],
   headlineText: "FRAME A FRAME",
   mobileSlate: {
-    eyebrow: "EDITOR & COLORISTA",
+    eyebrow: "EDITOR DE VIDEO",
     titleLines: ["FRAME", "A FRAME"],
     credits: [
       ["EDICIÓN DE VIDEO", "PARA MARCAS"],

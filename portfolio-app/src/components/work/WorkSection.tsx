@@ -244,7 +244,10 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
 
     const syncMobileStack = () => {
       rafId = 0;
-      const vh = Math.max(1, window.innerHeight);
+      const vh = Math.max(
+        1,
+        mobileCardRefs.current[0]?.offsetHeight ?? window.innerHeight
+      );
       let currentActive = 0;
 
       for (let i = 0; i < projectCount; i++) {
@@ -304,7 +307,10 @@ export function WorkSection({ content = WORK_CONTENT }: WorkSectionProps) {
 
       if (isMobileLayout && sectionRef.current) {
         setActiveIndex(clamped);
-        const vh = Math.max(1, window.innerHeight);
+        const vh = Math.max(
+          1,
+          mobileCardRefs.current[0]?.offsetHeight ?? window.innerHeight
+        );
         const sectionDocTop =
           window.scrollY + sectionRef.current.getBoundingClientRect().top;
         const targetY =
